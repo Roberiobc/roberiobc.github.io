@@ -1,6 +1,6 @@
 // Abre rápido e funciona sem internet: usa a cópia salva e atualiza em segundo plano.
-const CACHE = "rbc-calc-v4";
-const ARQUIVOS = ["./","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
+const CACHE = "rbc-calc-v5";
+const ARQUIVOS = ["./","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","instalar.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, {cache:"reload"}))))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("rbc-calc-") && k !== CACHE).map(k => caches.delete(k)))));
