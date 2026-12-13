@@ -105,6 +105,7 @@ dialog ol{margin:12px 0 16px 20px}
 dialog li{margin-bottom:8px}
 @media(min-width:860px){.home-grade{grid-template-columns:1.25fr 1fr;gap:24px}.heroi{padding:38px 34px}}
 </style>
+<script src="instalar.js"></script>
 </head>
 <body>
 <header><div><img src="icon-192.png" alt="" class="simbolo"><span><h1>RBC_Check Loja</h1><p>RBC Gestão Inteligente</p></span><img src="marca.png" alt="Logotipo RBC" class="logo"></div></header>
@@ -240,21 +241,6 @@ const contato=`<div class="contato"><strong>Quer este checklist com a cara da su
 <div class="linha"><a class="btn" href="https://wa.me/5511959445883?text=${encodeURIComponent("Olá, Robério! Quero personalizar o RBC_Check Loja para a minha empresa.")}" target="_blank" rel="noopener">WhatsApp (11) 95944-5883</a>
 <a class="btn" href="mailto:roberiobc@gmail.com?subject=${encodeURIComponent("Personalizar o RBC_Check Loja")}">roberiobc@gmail.com</a></div></div>`;
 
-let convite=null; // pedido de instalação oferecido pelo navegador
-function instalado(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
-function ajuda(titulo,passos){
-  const d=document.createElement("dialog");
-  d.innerHTML=`<h3>${titulo}</h3><ol>${passos.map(p=>`<li>${p}</li>`).join("")}</ol><button class="principal cheio">Entendi</button>`;
-  d.querySelector("button").onclick=()=>d.close();d.onclose=()=>d.remove();document.body.appendChild(d);d.showModal();
-}
-async function baixarApp(){
-  if(convite){const c=convite;convite=null;await c.prompt();return}
-  const ua=navigator.userAgent, ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  if(/FBAN|FBAV|Instagram|WhatsApp|; wv\)/.test(ua))return ajuda("Abra no navegador",["Abra o menu deste aplicativo.",`Escolha <b>Abrir no ${ios?"Safari":"Chrome"}</b>.`,"Toque em <b>Baixar o app</b> de novo."]);
-  if(ios)return ajuda("Instalar no iPhone ou iPad",["No Safari, toque em <b>Compartilhar</b>.","Escolha <b>Adicionar à Tela de Início</b>.","Toque em <b>Adicionar</b>."]);
-  if(/Android/.test(ua))return ajuda("Instalar no Android",["No Chrome, toque nos <b>três pontos ⋮</b>.","Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.","Confirme em <b>Instalar</b>."]);
-  ajuda("Instalar no computador",["No Chrome ou no Edge, clique no ícone de <b>instalar</b> no fim da barra de endereço, ou abra o menu do navegador.","Escolha <b>Instalar RBC_Check Loja</b>.","Se já estiver instalado, abra pelo menu Iniciar."]);
-}
 function inicio(){
   const ultimas=[...new Map(historico.map(v=>[v.filial.toLowerCase(),v])).values()];
   document.body.classList.add("home");
@@ -263,7 +249,7 @@ function inicio(){
     <section class="heroi"><h2>Visite a loja e meça a gestão</h2>
     <p>Faça o check-in, responda o checklist e saia sabendo o nível em <b>organização</b> e <b>vendas</b>.</p>
     <div class="acoes"><button class="principal" id="novo">${atual?"Continuar visita: "+esc(atual.filial):"NOVO"}</button>
-    ${instalado()?"":`<button class="secundario" id="baixarApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Baixar o app</button>`}</div></section>
+    ${!window.RBCInstalar||RBCInstalar.instalado()?"":`<button class="secundario" id="baixarApp" data-baixar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>${RBCInstalar.rotulo}</button>`}</div></section>
     ${historico.length?`<h2>Mapa das lojas</h2><div class="caixa">${mapa(ultimas.map(v=>({r:v.filial,o:v.org,v:v.ven})))}<p class="suave">Última visita de cada loja.</p></div>
     <h2>Visitas feitas</h2><div>${[...historico].reverse().map(v=>`<button class="visita" style="margin-bottom:8px" data-id="${v.entrada}"><span>${esc(v.filial)}<br><span class="suave">${dataBR(v.entrada)} · ${esc(v.gerente||"sem gerente informado")}</span></span><b>Org ${n1(v.org)}<br>Ven ${n1(v.ven)}</b></button>`).join("")}</div>
     <button class="cheio" id="csv">Baixar histórico para Excel</button>`:""}
@@ -276,7 +262,7 @@ function inicio(){
       <li><b>Resultado</b><span>Assinatura do gestor, notas e plano de ação.</span></li></ol></div>
     ${contato}
   </div></div>`;
-  if($("baixarApp"))$("baixarApp").onclick=baixarApp;
+  if($("baixarApp"))$("baixarApp").onclick=RBCInstalar.instalar;
   $("novo").onclick=()=>ir(atual?checklist:checkin);
   tela.querySelectorAll(".visita").forEach(b=>b.onclick=()=>ir(()=>resultado(historico.find(v=>v.entrada==b.dataset.id))));
   if($("csv"))$("csv").onclick=csv;
@@ -448,8 +434,6 @@ function csv(){
   baixar(new Blob(["﻿"+[cab,...lin].map(l=>l.map(cel).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),"RBC_Check_historico.csv");
 }
 inicio();
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();convite=e});
-addEventListener("appinstalled",()=>{convite=null;const b=$("baixarApp");if(b)b.remove();ajuda("App instalado",["Procure o ícone <b>RBC_Check</b> no seu aparelho."])});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
