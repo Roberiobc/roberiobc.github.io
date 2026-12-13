@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RBC_Calc. Margem</title>
+<title>RBC_Calc. Margem%</title>
 <meta name="description" content="Calculadora de preço de venda, margem e desconto para o varejo.">
 <meta name="theme-color" content="#04163f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -29,7 +29,7 @@
   .abas button[aria-selected="true"]{background:var(--marinho);color:#fff}
   .caixa{background:#fff;border-radius:16px;padding:18px;margin-top:12px;border:1px solid var(--linha)}
   label{display:block;font-size:.8rem;font-weight:700;color:var(--suave);margin:12px 0 5px}
-  .caixa>label:first-child{margin-top:0}
+  .chamada{font-size:1.08rem;line-height:1.35;color:var(--marinho);border-left:4px solid var(--ouro);padding-left:10px;margin-bottom:14px}
   .campo{display:flex;align-items:center;gap:8px;border:2px solid var(--linha);border-radius:12px;padding:0 12px}
   .campo:focus-within{border-color:var(--azul)}
   .campo b{color:var(--azul)}
@@ -64,7 +64,7 @@
 <body>
 <header><div class="col">
   <a href="../">← RBC Gestão Inteligente</a>
-  <h1>RBC_Calc. <span>Margem</span></h1>
+  <h1>RBC_Calc. <span>Margem%</span></h1>
   <p>Preço, margem e desconto na hora.</p>
   <button type="button" class="baixar" id="baixar" aria-expanded="false" aria-controls="ajuda" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Baixar o app</button>
   <div class="ajuda" id="ajuda" role="status" hidden></div>
@@ -78,6 +78,7 @@
   </div>
 
   <div class="caixa">
+    <h2 class="chamada" id="chamada">Crie o preço pela margem desejada.</h2>
     <label for="custo">Custo do produto</label>
     <div class="campo"><b>R$</b><input type="text" id="custo" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
 
@@ -122,6 +123,11 @@
 const $ = id => document.getElementById(id);
 const todos = s => document.querySelectorAll(s);
 let aba = "preco", resumo = "";
+const chamadas = {
+  preco:"Crie o preço pela margem desejada.",
+  margem:"Descubra a margem do seu preço de venda.",
+  desconto:"Simule o desconto sem perder a sua margem."
+};
 
 // aceita 10,50 · 10.50 · 1.234,56 · 1.234
 function num(id){
@@ -198,6 +204,7 @@ todos(".atalhos button").forEach(b => {
 });
 todos("[data-aba]").forEach(b => b.onclick = () => {
   aba = b.dataset.aba;
+  $("chamada").textContent = chamadas[aba];
   todos("[data-aba]").forEach(x => x.setAttribute("aria-selected", x === b));
   todos("[data-de]").forEach(x => x.hidden = !x.dataset.de.split(" ").includes(aba));
   calcular();
@@ -210,7 +217,7 @@ $("limpar").onclick = () => {
 $("enviar").onclick = async e => {
   const botao = e.currentTarget;
   if(!resumo) return $("custo").focus();
-  const texto = "RBC_Calc. Margem\n" + resumo;
+  const texto = "RBC_Calc. Margem%\n" + resumo;
   try{
     if(navigator.share) await navigator.share({text:texto});
     else { await navigator.clipboard.writeText(texto); botao.textContent = "Copiado!"; setTimeout(() => botao.textContent = "Compartilhar", 1500); }
