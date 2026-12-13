@@ -53,6 +53,11 @@
   .acoes button.cheio{background:var(--ouro);border-color:var(--ouro)}
   button:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
   footer{text-align:center;color:var(--suave);font-size:.78rem;margin-top:18px;line-height:1.5}
+  .baixar{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;font:inherit;font-weight:800;font-size:1.05rem;padding:13px;border:0;border-radius:999px;background:var(--ouro);color:var(--marinho);cursor:pointer}
+  .baixar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .baixar:focus-visible{outline-color:#fff}
+  .ajuda{background:#fff;color:var(--texto);border-radius:14px;padding:14px 16px;margin-top:10px;font-size:.92rem}
+  .ajuda ol{padding-left:20px;margin-top:6px}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -61,6 +66,8 @@
   <a href="../">← RBC Gestão Inteligente</a>
   <h1>RBC_Calc. <span>Margem</span></h1>
   <p>Preço, margem e desconto na hora.</p>
+  <button type="button" class="baixar" id="baixar" aria-expanded="false" aria-controls="ajuda" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Baixar o app</button>
+  <div class="ajuda" id="ajuda" role="status" hidden></div>
 </div></header>
 
 <main class="col">
@@ -210,6 +217,31 @@ $("enviar").onclick = async e => {
   }catch(_){}
 };
 calcular();
+
+// Botão "Baixar o app": some quando o app já está aberto pelo ícone instalado
+let convite = null;
+const instalado = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+$("baixar").hidden = instalado;
+function passos(){
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if(/FBAN|FBAV|Instagram|; wv\)|WhatsApp|Line\//.test(ua))
+    return ["Abra o menu deste aplicativo.", `Escolha <b>Abrir no ${ios ? "Safari" : "Chrome"}</b>.`, "Toque em <b>Baixar o app</b> de novo."];
+  if(ios) return ["Toque em <b>Compartilhar</b> (quadrado com seta para cima).", "Escolha <b>Adicionar à Tela de Início</b>.", "Toque em <b>Adicionar</b>."];
+  if(/Android/.test(ua)) return ["Toque no menu <b>⋮</b> do navegador.", "Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.", "Confirme em <b>Instalar</b>."];
+  return ["No Chrome ou Edge, clique no ícone de <b>instalar</b> na barra de endereço, ou abra o menu do navegador.", "Para usar no celular, abra este mesmo endereço nele."];
+}
+function abrirAjuda(html){
+  $("ajuda").innerHTML = html; $("ajuda").hidden = false;
+  $("baixar").setAttribute("aria-expanded","true");
+}
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); convite = e; });
+addEventListener("appinstalled", () => { convite = null; $("baixar").hidden = true; abrirAjuda("✅ App instalado. Procure o ícone <b>RBC_Calc</b> no seu aparelho."); });
+$("baixar").onclick = async () => {
+  if(convite){ const c = convite; convite = null; c.prompt(); return; }
+  if(!$("ajuda").hidden){ $("ajuda").hidden = true; $("baixar").setAttribute("aria-expanded","false"); return; }
+  abrirAjuda(`<b>Para instalar:</b><ol>${passos().map(p => `<li>${p}</li>`).join("")}</ol>`);
+};
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
