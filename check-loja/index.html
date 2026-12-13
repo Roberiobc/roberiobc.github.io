@@ -59,6 +59,10 @@ summary{font-size:.86rem;color:var(--azul);cursor:pointer}
 .veredito{border-left:6px solid var(--ouro)}
 .veredito strong{display:block;font-size:1.15rem;color:var(--marinho);margin-bottom:4px}
 svg.mapa{width:100%;height:auto;display:block}
+#ass{display:block;width:100%;aspect-ratio:5/2;background:#fff;border:2px dashed var(--suave);border-radius:12px;margin-top:10px;touch-action:none}
+.assinado{display:block;width:100%;max-width:360px;border-bottom:2px solid var(--texto);margin-top:8px}
+.status{background:#fff5dc;color:var(--meio);border-radius:14px;padding:16px;text-align:center;font-weight:800;font-size:1.15rem;margin-bottom:12px}
+.status.ok{background:var(--bom);color:#fff}
 ul.pontos{list-style:none}
 ul.pontos li{padding:8px 0;border-bottom:1px solid var(--linha);font-size:.92rem}
 .visita{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;border:1px solid var(--linha);text-align:left;margin-bottom:8px;font-weight:500}
@@ -88,7 +92,6 @@ const OPS={
   comando:[["Ótimo",10],["Regular",7],["Ruim",0]]
 };
 const NUM={ // números: faixas de pontuação
-  cartoes:{dica:"Acima de 20 = 10 · de 16 a 20 = 7 · até 15 = 0",pts:v=>v>20?10:v>15?7:0},
   troco:{dica:"Valor em R$. Acima de 1.400 = 10 · acima de 1.000 = 7 · até 1.000 = 0",pts:v=>v>1400?10:v>1000?7:0},
   caixa:{dica:"Nota de 1 a 10. Acima de 7 = 10 · 6 e 7 = 5 · até 5 = 0",min:1,max:10,pts:v=>v>7?10:v>5?5:0},
   balcao:{dica:"Nota de 1 a 10. Acima de 7 = 10 · 6 e 7 = 7 · até 5 = 0",min:1,max:10,pts:v=>v>7?10:v>5?7:0},
@@ -103,7 +106,7 @@ const ORG=[
 ["o5",3,"boa","Como está a setorização? Os adesivos batem com os produtos?"],
 ["o6",3,"boa","Como está o PVPS (primeiro a vencer, primeiro a sair)? Observe no mínimo 10 produtos"],
 ["o7",5,"bem","Como a equipe está trabalhando a planilha de quarentena? Quantos itens foram vendidos?"],
-["o8",5,"sim","A loja bateu os 20 itens?"],
+["o8",5,"sim","Confira o estoque de 10 produtos. Bateram?"],
 ["o9",3,"sim","A equipe segue o padrão de apresentação pessoal (cabelos presos, uniformes limpos)?"],
 ["o10",3,"boa","Como está a organização da área interna (banheiros, aplicação, estoque, cozinha, DML, serviço)?"],
 ["o11",3,"boa","Como está a limpeza da área interna (banheiros, aplicação, estoque, cozinha, DML, serviço)?"],
@@ -120,7 +123,7 @@ const ORG=[
 ["o22",3,"sim","O supervisor já recebeu a escala de folga e o quadro desta loja?"],
 ["o23",3,"sim","O check-out (área dos caixas) está organizado e limpo?"],
 ["o24",3,"clima","Existe harmonia na equipe da loja?"],
-["o25",3,"sim","A loja cumpre o horário de abertura e fechamento?"],
+["o25",3,"sim","A loja cumpre o horário de abertura e fechamento? Ver relatório de monitoramento."],
 ["o26",3,"sim","O gerente mantém arquivo de cada colaborador (avaliações, advertências)?"],
 ["o27",3,"sim","Vencidos e avariados estão separados, lacrados e etiquetados?"],
 ["o28",3,"comando","Como é o comando gerencial da loja (gerente e subgerentes)?"]
@@ -130,9 +133,9 @@ const VEN=[
 ["v2",8,"sim","A loja projeta bater 100% da meta geral? Compare o % vendido com o % do mês já passado"],
 ["v3",4,"sim","A equipe aborda o cliente com cestinhas?"],
 ["v4",4,"boa","Como está a loja em relação às campanhas em vigor?"],
-["v5",6,"cartoes","Quantos cartões da rede a loja fez até hoje no mês?"],
+["v5",6,"sim","A loja tem uma média diária de pelo menos 3 cartões da empresa captados?"],
 ["v6",6,"troco","Quanto a loja fez de troco premiado até hoje no mês?"],
-["v7",4,"sim","O gerente entregou ao menos três atas de vendas e campanhas, uma delas pós-reunião gerencial?"],
+["v7",4,"sim","O gestor tem feito reuniões de piso com a equipe duas vezes ao dia?"],
 ["v8",4,"sim","Os produtos de mídia estão sendo bem explorados pelo gestor?"],
 ["v9",4,"sim","A loja está vendendo bem os produtos da semana?"],
 ["v10",4,"sim","Cestões e fila inteligente estão bem expostos, atrativos e bem precificados?"],
@@ -175,16 +178,20 @@ function perfil(o,v){
 const nivel=(o,v)=>{const m=(o+v)/2;return m>=9?"Ouro":m>=CORTE?"Prata":m>=5?"Bronze":"Crítico"};
 const cor=x=>x>=CORTE?"var(--bom)":x>=5?"var(--meio)":"var(--ruim)";
 
+const QUADS=[ // x, y, fundo, ícone, nome, leitura
+  [0,0,"#dbe8fb","❓","Interrogação","organiza, falta vender"],[1,0,"#d5efdf","⭐","Estrela","vende e organiza"],
+  [0,1,"#f9dcd9","🍍","Abacaxi","rever a gestão"],[1,1,"#fcecc0","🐄","Vaca leiteira","vende, falta organizar"]];
+const escala=n=>n<=CORTE?n/CORTE*.5:.5+(n-CORTE)/(10-CORTE)*.5; // 0 a 1, com o corte em 0,5
+const quadrante=(o,v)=>QUADS.find(q=>q[0]===(v>=CORTE?1:0)&&q[1]===(o>=CORTE?0:1));
 function mapa(lista){
-  const X=v=>40+v*30, Y=o=>320-o*30, c=X(CORTE), l=Y(CORTE);
-  const q=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+  const X=v=>40+escala(v)*300, Y=o=>320-escala(o)*300;
   const t=(x,y,s,a="start",e="")=>`<text x="${x}" y="${y}" font-size="11" text-anchor="${a}" fill="#56607a" ${e}>${s}</text>`;
-  return `<svg class="mapa" viewBox="0 0 352 356" role="img" aria-label="Mapa da gestão: vendas no eixo horizontal, organização no vertical">
-  ${q(40,20,c-40,l-20,"#e8effb")}${q(c,20,340-c,l-20,"#dff1e6")}${q(40,l,c-40,320-l,"#fbe5e3")}${q(c,l,340-c,320-l,"#fdf1d2")}
-  ${t(46,35,"Organizado")}${t(334,35,"Excelente","end")}${t(46,312,"Rever")}${t(334,312,"Vendedor","end")}
-  ${[0,2,4,6,8,10].map(i=>t(X(i),334,i,"middle")+t(32,Y(i)+4,i,"end")).join("")}
-  ${t(190,350,"Vendas","middle",'font-weight="700"')}${t(12,170,"Organização","middle",'font-weight="700" transform="rotate(-90 12 170)"')}
-  ${lista.map(p=>`<circle cx="${X(p.v)}" cy="${Y(p.o)}" r="8" fill="#04163f" stroke="#f5b417" stroke-width="3"><title>${esc(p.r)}: vendas ${n1(p.v)}, organização ${n1(p.o)}</title></circle>`+(lista.length>1?t(Math.min(Math.max(X(p.v),62),318),Y(p.o)-12,esc(p.r.slice(0,12)),"middle"):"")).join("")}
+  return `<svg class="mapa" viewBox="0 0 352 356" role="img" aria-label="Matriz da gestão: vendas no eixo horizontal, organização no vertical">
+  ${QUADS.map(q=>{const x=40+q[0]*150,y=20+q[1]*150,c=x+75,topo=y+(q[1]?104:14);return `<rect x="${x}" y="${y}" width="150" height="150" fill="${q[2]}" stroke="#fff" stroke-width="3"/>
+    <text x="${c}" y="${topo+10}" font-size="18" text-anchor="middle">${q[3]}</text>${t(c,topo+27,q[4],"middle",'font-weight="700" style="fill:#04163f"')}${t(c,topo+39,q[5],"middle",'style="font-size:9.5px"')}`}).join("")}
+  ${[0,CORTE,10].map(i=>t(X(i),334,i,"middle")+t(32,Y(i)+4,i,"end")).join("")}
+  ${t(190,350,"Vendas →","middle",'font-weight="700"')}${t(12,170,"Organização →","middle",'font-weight="700" transform="rotate(-90 12 170)"')}
+  ${lista.map(p=>`<circle cx="${X(p.v)}" cy="${Y(p.o)}" r="10" fill="#04163f" stroke="#f5b417" stroke-width="4"><title>${esc(p.r)}: vendas ${n1(p.v)}, organização ${n1(p.o)}</title></circle>`+(lista.length>1?t(Math.min(Math.max(X(p.v),62),318),Y(p.o)-14,esc(p.r.slice(0,12)),"middle"):"")).join("")}
   </svg>`;
 }
 function ir(f){barra.hidden=true;f();scrollTo(0,0)}
@@ -268,14 +275,49 @@ function checkout(){
     alert("Faltam "+(fo.length+fv.length)+" respostas. Elas estão marcadas em vermelho.");
     $(l[0][0]).scrollIntoView({block:"center"});return;
   }
-  if(!confirm("Encerrar a visita e registrar o check-out?"))return;
+  ir(assinatura);
+}
+function assinatura(){
+  tela.innerHTML=`<h2>Assinatura do gestor</h2><div class="caixa">
+  <p class="suave">${esc(atual.filial)} · ${dataBR(atual.entrada)}. O gestor assina com o dedo no espaço em branco.</p>
+  <canvas id="ass" width="600" height="240" aria-label="Espaço para a assinatura do gestor"></canvas>
+  <label for="nomeGestor">Nome do gestor</label><input id="nomeGestor" value="${esc(atual.gerente)}">
+  <div class="linha"><button id="limpa">Limpar assinatura</button></div></div>
+  <div class="linha"><button id="volta">Voltar ao checklist</button><button class="principal" id="fim">Finalizar e enviar</button></div>`;
+  const c=$("ass"),g=c.getContext("2d");let desenhando=false;
+  g.lineWidth=4;g.lineCap=g.lineJoin="round";g.strokeStyle="#04163f";
+  if(atual.assinatura){const im=new Image();im.onload=()=>g.drawImage(im,0,0);im.src=atual.assinatura}
+  const xy=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+  c.onpointerdown=e=>{desenhando=true;c.setPointerCapture(e.pointerId);const[x,y]=xy(e);g.beginPath();g.moveTo(x,y);g.lineTo(x+.1,y);g.stroke()};
+  c.onpointermove=e=>{if(!desenhando)return;g.lineTo(...xy(e));g.stroke()};
+  c.onpointerup=c.onpointercancel=()=>{if(desenhando){desenhando=false;atual.assinatura=c.toDataURL("image/png");salvar()}};
+  $("nomeGestor").oninput=e=>{atual.gerente=e.target.value;salvar()};
+  $("limpa").onclick=()=>{g.clearRect(0,0,c.width,c.height);delete atual.assinatura;salvar()};
+  $("volta").onclick=()=>ir(checklist);
+  $("fim").onclick=finalizar;
+}
+function finalizar(){
+  if(!atual.assinatura&&!confirm("Finalizar sem a assinatura do gestor?"))return;
   const v=atual;v.saida=Date.now();v.org=Math.round(nota(ORG,v.resp)*10)/10;v.ven=Math.round(nota(VEN,v.resp)*10)/10;
   historico.push(v);gravar("rbc-check-historico",historico);atual=null;
   try{localStorage.removeItem("rbc-check-atual")}catch(e){}
   gps("gpsOut",v);ir(()=>resultado(v));
+  enviar(v);
+}
+function marcarEnviado(v){
+  v.enviado=Date.now();gravar("rbc-check-historico",historico);
+  const e=$("status");if(e){e.className="status ok";e.textContent="✅ Finalizado e enviado"}
+}
+async function enviar(v){ // abre o compartilhamento do celular com o relatório em JPG
+  try{
+    const arq=new File([await relatorio(v)],nomeArquivo(v),{type:"image/jpeg"});
+    if(!navigator.canShare||!navigator.canShare({files:[arq]}))return;
+    await navigator.share({files:[arq],title:"RBC_Check Loja · "+v.filial});
+    marcarEnviado(v);
+  }catch(e){} // cancelado ou indisponível: o aviso de envio pendente continua na tela
 }
 function analise(v){
-  const todos=[...ORG,...VEN].map(it=>({it,p:pontos(it,v.resp[it[0]]),area:it[0][0]==="o"?"Organização":"Vendas"}));
+  const todos=[...ORG,...VEN].map(it=>({it,p:pontos(it,v.resp[it[0]]),area:it[0][0]==="o"?"Organização":"Vendas"})).filter(x=>x.p!==null);
   return{fortes:a=>todos.filter(x=>x.area===a&&x.p===10).sort((a,b)=>b.it[1]-a.it[1]).slice(0,3),
     melhorar:todos.filter(x=>x.p<10).sort((a,b)=>b.it[1]*(10-b.p)-a.it[1]*(10-a.p))};
 }
@@ -283,44 +325,58 @@ const resposta=(it,v)=>(it[2]==="troco"?"R$ ":"")+v.resp[it[0]];
 function resultado(v){
   const a=analise(v),[titulo,frase]=perfil(v.org,v.ven),docs=DOCS.filter((d,i)=>!v.docs[i]);
   const lf=(n)=>a.fortes(n).map(x=>`<li><b>${n}:</b> ${x.it[3]} <span class="suave">(${esc(resposta(x.it,v))})</span></li>`).join("");
-  tela.innerHTML=`<h2>${esc(v.filial)} · ${dataBR(v.entrada)}</h2>
+  const q=quadrante(v.org,v.ven);
+  tela.innerHTML=`<div id="status" class="status ${v.enviado?"ok":""}" role="status">${v.enviado?"✅ Finalizado e enviado":"Finalizado. Falta enviar o relatório."}</div>
+  <h2>${esc(v.filial)} · ${dataBR(v.entrada)}</h2>
   <div class="ticket"><div><b>${hora(v.entrada)}</b><span>Check-in</span></div><div><b>${hora(v.saida)}</b><span>Check-out</span></div><div><b>${duracao(v)}</b><span>na loja</span></div></div>
   <p class="suave" style="margin-top:6px">Gerente: ${esc(v.gerente||"não informado")} · Supervisor: ${esc(v.supervisor)}<br>Local da entrada: <span id="gps-gpsIn">${local(v.gpsIn)}</span> · saída: <span id="gps-gpsOut">${local(v.gpsOut)}</span></p>
   <div class="notas"><div>Organização<b style="color:${cor(v.org)}">${n1(v.org)}</b></div><div>Vendas<b style="color:${cor(v.ven)}">${n1(v.ven)}</b></div></div>
   <div class="caixa veredito"><strong>${titulo}</strong>${frase}<p class="suave" style="margin-top:6px">Nível geral: ${nivel(v.org,v.ven)} (média ${n1((v.org+v.ven)/2)}). Área forte a partir de ${CORTE},0.</p></div>
-  <div class="caixa">${mapa([{r:v.filial,o:v.org,v:v.ven}])}</div>
+  <div class="caixa"><b>Matriz da gestão: ${q[3]} ${q[4]}</b>${mapa([{r:v.filial,o:v.org,v:v.ven}])}</div>
+  <div class="caixa"><b>Assinatura do gestor</b>${v.assinatura?`<img class="assinado" src="${esc(v.assinatura)}" alt="Assinatura do gestor">`:'<p class="suave">Não assinado.</p>'}<p class="suave">${esc(v.gerente||"")}</p></div>
   <h2>Pontos fortes</h2><div class="caixa"><ul class="pontos">${lf("Organização")+lf("Vendas")||"<li>Nenhum item com nota máxima.</li>"}</ul></div>
   <h2>Plano de ação</h2><p class="suave" style="margin-bottom:8px">Ordenado pelo que mais pesa na nota. Escreva o que fazer, quem e até quando.</p>
   ${a.melhorar.map(x=>`<div class="caixa item"><p>${x.it[3]}</p><p class="suave" style="font-weight:400">${x.area} · resposta: ${esc(resposta(x.it,v))}${v.obs[x.it[0]]?" · "+esc(v.obs[x.it[0]]):""}</p><input data-plano="${x.it[0]}" value="${esc(v.plano[x.it[0]])}" placeholder="O que fazer, quem e prazo" aria-label="Plano de ação"></div>`).join("")||'<div class="caixa">Nada a corrigir.</div>'}
   ${docs.length?`<div class="caixa"><b>Documentos não confirmados</b><p class="suave">${docs.join(", ")}</p></div>`:""}
   ${v.geral?`<div class="caixa"><b>Observações</b><p>${esc(v.geral)}</p></div>`:""}
-  <div class="linha"><button class="principal" id="img">Salvar imagem (JPG)</button><button id="zap">Enviar resumo no WhatsApp</button></div>
+  <div class="linha"><button class="principal" id="env">Enviar relatório</button><button id="zap">Enviar resumo no WhatsApp</button></div>
+  <div class="linha"><button id="img">Salvar imagem (JPG)</button></div>
   <div class="linha"><button id="volta">Voltar ao início</button><button id="apaga">Excluir visita</button></div>
   ${contato}`;
   tela.querySelectorAll("[data-plano]").forEach(i=>i.oninput=()=>{v.plano[i.dataset.plano]=i.value;gravar("rbc-check-historico",historico)});
   $("volta").onclick=()=>ir(inicio);
   $("apaga").onclick=()=>{if(confirm("Excluir esta visita do histórico? Não dá para desfazer.")){historico=historico.filter(x=>x!==v);gravar("rbc-check-historico",historico);ir(inicio)}};
-  $("zap").onclick=()=>{const plano=a.melhorar.slice(0,5).map(x=>"• "+(v.plano[x.it[0]]||x.it[3])).join("\n");
+  $("env").onclick=async()=>{if(navigator.canShare)enviar(v);else{baixar(await relatorio(v),nomeArquivo(v));alert("Imagem salva. Anexe no WhatsApp ou no e-mail para enviar.")}};
+  $("zap").onclick=()=>{marcarEnviado(v);const plano=a.melhorar.slice(0,5).map(x=>"• "+(v.plano[x.it[0]]||x.it[3])).join("\n");
     open("https://wa.me/?text="+encodeURIComponent(`📋 *RBC_Check Loja* — ${v.filial}\n📅 ${dataBR(v.entrada)} · ${hora(v.entrada)} às ${hora(v.saida)} (${duracao(v)})\n👤 Gerente: ${v.gerente||"-"}\n\n🗂️ *Organização: ${n1(v.org)}*\n🛒 *Vendas: ${n1(v.ven)}*\n⭐ *${titulo}* — ${frase}\n${plano?"\n🎯 *Prioridades:*\n"+plano:""}`),"_blank")};
-  $("img").onclick=()=>imagem(v);
+  $("img").onclick=async()=>baixar(await relatorio(v),nomeArquivo(v));
 }
-function imagem(v){
+const nomeArquivo=v=>"RBC_Check "+v.filial.replace(/[^\p{L}\p{N} _-]/gu,"")+".jpg";
+async function relatorio(v){
   const a=analise(v),[titulo,frase]=perfil(v.org,v.ven),W=1080;
-  const c=document.createElement("canvas"),g=c.getContext("2d");c.width=W;c.height=1800;
+  const c=document.createElement("canvas"),g=c.getContext("2d");c.width=W;c.height=2900;
   const font=(s,w=400)=>g.font=`${w} ${s}px system-ui,Roboto,sans-serif`;
   function quebra(txt,x,y,max,alt){let l="";for(const p of txt.split(" ")){if(g.measureText(l+p).width>max&&l){g.fillText(l,x,y);y+=alt;l=""}l+=p+" "}g.fillText(l,x,y);return y+alt}
-  g.fillStyle="#fff";g.fillRect(0,0,W,1800);g.fillStyle="#04163f";g.fillRect(0,0,W,210);g.fillStyle="#f5b417";g.fillRect(0,210,W,10);
+  g.fillStyle="#fff";g.fillRect(0,0,W,2900);g.fillStyle="#04163f";g.fillRect(0,0,W,210);g.fillStyle="#f5b417";g.fillRect(0,210,W,10);
   g.fillStyle="#fff";font(58,800);g.fillText("RBC_Check Loja",50,90);font(32);g.fillText((v.filial+" · "+dataBR(v.entrada)).slice(0,55),50,142);
   g.fillText(`Check-in ${hora(v.entrada)} · check-out ${hora(v.saida)} · ${duracao(v)}`,50,185);
   g.fillStyle="#1b2540";font(30);g.fillText(("Gerente: "+(v.gerente||"-")+" · Supervisor: "+v.supervisor).slice(0,62),50,275);
   [["Organização",v.org,50],["Vendas",v.ven,560]].forEach(([r,n,x])=>{g.fillStyle="#f3f5fa";g.fillRect(x,310,470,200);g.fillStyle="#1b2540";g.textAlign="center";font(34,600);g.fillText(r,x+235,362);g.fillStyle=n>=CORTE?"#14764a":n>=5?"#8f6200":"#b3261e";font(120,800);g.fillText(n1(n),x+235,480);g.textAlign="left"});
   g.fillStyle="#04163f";font(46,800);let y=quebra(titulo+" · nível "+nivel(v.org,v.ven),50,580,980,54);font(32);g.fillStyle="#1b2540";y=quebra(frase,50,y,980,44);
+  y+=20;const L=340,x0=(W-L*2)/2,y0=y;g.textAlign="center";
+  QUADS.forEach(q=>{const x=x0+q[0]*L,t=y0+q[1]*L,m=t+(q[1]?L-120:55);g.fillStyle=q[2];g.fillRect(x+2,t+2,L-4,L-4);
+    g.fillStyle="#04163f";font(40);g.fillText(q[3],x+L/2,m);font(32,800);g.fillText(q[4],x+L/2,m+48);font(24);g.fillStyle="#56607a";g.fillText(q[5],x+L/2,m+84)});
+  g.beginPath();g.arc(x0+escala(v.ven)*L*2,y0+L*2-escala(v.org)*L*2,20,0,7);g.fillStyle="#04163f";g.fill();g.lineWidth=8;g.strokeStyle="#f5b417";g.stroke();
+  g.fillStyle="#1b2540";font(28,700);g.fillText("Vendas →",W/2,y0+L*2+40);g.save();g.translate(x0-24,y0+L);g.rotate(-Math.PI/2);g.fillText("Organização →",0,0);g.restore();g.textAlign="left";y=y0+L*2+60;
   const secao=(t,itens)=>{y+=36;g.fillStyle="#04163f";font(38,800);g.fillText(t,50,y);y+=50;font(29);g.fillStyle="#1b2540";itens.forEach(s=>y=quebra("• "+s,50,y,980,40)+6)};
   secao("Pontos fortes",[...a.fortes("Organização").slice(0,2),...a.fortes("Vendas").slice(0,2)].map(x=>x.it[3]));
   secao("Prioridades",a.melhorar.slice(0,5).map(x=>v.plano[x.it[0]]||x.it[3]));
-  const out=document.createElement("canvas");out.width=W;out.height=Math.min(1800,y+60);const o=out.getContext("2d");o.drawImage(c,0,0);
+  y+=40;g.fillStyle="#04163f";font(38,800);g.fillText("Assinatura do gestor",50,y);y+=20;
+  if(v.assinatura){const im=new Image();im.src=v.assinatura;try{await im.decode();g.drawImage(im,50,y,500,200)}catch(e){}}
+  y+=200;g.fillStyle="#1b2540";g.fillRect(50,y,620,2);font(28);g.fillText(v.gerente||"Gestor",50,y+38);y+=60;
+  const out=document.createElement("canvas");out.width=W;out.height=Math.min(2900,y+60);const o=out.getContext("2d");o.drawImage(c,0,0);
   o.fillStyle="#56607a";o.font="26px system-ui,sans-serif";o.fillText("RBC Gestão Inteligente",50,out.height-24);
-  out.toBlob(b=>baixar(b,"RBC_Check "+v.filial.replace(/[^\p{L}\p{N} _-]/gu,"")+".jpg"),"image/jpeg",.92);
+  return new Promise(ok=>out.toBlob(ok,"image/jpeg",.92));
 }
 function baixar(blob,nome){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function csv(){
