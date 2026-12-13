@@ -212,7 +212,7 @@ function inicio(){
   const ultimas=[...new Map(historico.map(v=>[v.filial.toLowerCase(),v])).values()];
   tela.innerHTML=`
   <div class="caixa"><p>Faça o check-in na loja, responda o checklist e saia sabendo o nível da gestão em <b>organização</b> e <b>vendas</b>.</p>
-  <div class="linha"><button class="principal cheio" id="novo">${atual?"Continuar visita: "+esc(atual.filial):"Nova visita"}</button></div></div>
+  <div class="linha"><button class="principal cheio" id="novo">${atual?"Continuar visita: "+esc(atual.filial):"NOVO"}</button></div></div>
   ${historico.length?`<h2>Mapa das lojas</h2><div class="caixa">${mapa(ultimas.map(v=>({r:v.filial,o:v.org,v:v.ven})))}<p class="suave">Última visita de cada loja.</p></div>
   <h2>Visitas feitas</h2>${[...historico].reverse().map(v=>`<button class="visita" data-id="${v.entrada}"><span>${esc(v.filial)}<br><span class="suave">${dataBR(v.entrada)} · ${esc(v.gerente||"sem gerente informado")}</span></span><b>Org ${n1(v.org)}<br>Ven ${n1(v.ven)}</b></button>`).join("")}
   <button class="cheio" id="csv">Baixar histórico para Excel</button>`:""}
@@ -326,7 +326,8 @@ function resultado(v){
   const a=analise(v),[titulo,frase]=perfil(v.org,v.ven),docs=DOCS.filter((d,i)=>!v.docs[i]);
   const lf=(n)=>a.fortes(n).map(x=>`<li><b>${n}:</b> ${x.it[3]} <span class="suave">(${esc(resposta(x.it,v))})</span></li>`).join("");
   const q=quadrante(v.org,v.ven);
-  tela.innerHTML=`<div id="status" class="status ${v.enviado?"ok":""}" role="status">${v.enviado?"✅ Finalizado e enviado":"Finalizado. Falta enviar o relatório."}</div>
+  tela.innerHTML=`<div id="status" class="status ${v.enviado?"ok":""}" role="status">${v.enviado?"✅ Finalizado e enviado":"💾 Salvo e finalizado. Falta enviar o relatório."}</div>
+  <button class="principal cheio" id="outra">NOVO</button>
   <h2>${esc(v.filial)} · ${dataBR(v.entrada)}</h2>
   <div class="ticket"><div><b>${hora(v.entrada)}</b><span>Check-in</span></div><div><b>${hora(v.saida)}</b><span>Check-out</span></div><div><b>${duracao(v)}</b><span>na loja</span></div></div>
   <p class="suave" style="margin-top:6px">Gerente: ${esc(v.gerente||"não informado")} · Supervisor: ${esc(v.supervisor)}<br>Local da entrada: <span id="gps-gpsIn">${local(v.gpsIn)}</span> · saída: <span id="gps-gpsOut">${local(v.gpsOut)}</span></p>
@@ -344,6 +345,7 @@ function resultado(v){
   <div class="linha"><button id="volta">Voltar ao início</button><button id="apaga">Excluir visita</button></div>
   ${contato}`;
   tela.querySelectorAll("[data-plano]").forEach(i=>i.oninput=()=>{v.plano[i.dataset.plano]=i.value;gravar("rbc-check-historico",historico)});
+  $("outra").onclick=()=>ir(atual?checklist:checkin);
   $("volta").onclick=()=>ir(inicio);
   $("apaga").onclick=()=>{if(confirm("Excluir esta visita do histórico? Não dá para desfazer.")){historico=historico.filter(x=>x!==v);gravar("rbc-check-historico",historico);ir(inicio)}};
   $("env").onclick=async()=>{if(navigator.canShare)enviar(v);else{baixar(await relatorio(v),nomeArquivo(v));alert("Imagem salva. Anexe no WhatsApp ou no e-mail para enviar.")}};
