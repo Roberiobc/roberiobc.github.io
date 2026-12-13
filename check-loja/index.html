@@ -173,14 +173,14 @@ function perfil(o,v){
   if(O&&V)return["Excelente gestão","O gestor é bom em vendas e é bom na organização. Mantenha o ritmo e use esta loja como referência."];
   if(V)return["Forte em vendas","O gestor é bom em vendas, mas precisa trabalhar a organização."];
   if(O)return["Forte em organização","O gestor é bom na organização, mas precisa trabalhar mais a parte de vendas."];
-  return["Rever o caso do gestor","Organização e vendas estão abaixo do esperado. Monte um plano de ação com prazo curto e volte à loja."];
+  return["Gestão em desenvolvimento","Organização e vendas estão abaixo do esperado. Monte um plano de ação com prazo curto e volte à loja."];
 }
 const nivel=(o,v)=>{const m=(o+v)/2;return m>=9?"Ouro":m>=CORTE?"Prata":m>=5?"Bronze":"Crítico"};
 const cor=x=>x>=CORTE?"var(--bom)":x>=5?"var(--meio)":"var(--ruim)";
 
 const QUADS=[ // x, y, fundo, ícone, nome, leitura
-  [0,0,"#dbe8fb","❓","Interrogação","organiza, falta vender"],[1,0,"#d5efdf","⭐","Estrela","vende e organiza"],
-  [0,1,"#f9dcd9","🍍","Abacaxi","rever a gestão"],[1,1,"#fcecc0","🐄","Vaca leiteira","vende, falta organizar"]];
+  [0,0,"#dbe8fb","🗂️","Destaque operacional","organiza, pode vender mais"],[1,0,"#d5efdf","🏆","Excelência","vende e organiza"],
+  [0,1,"#f9dcd9","🎯","Em desenvolvimento","precisa de plano de ação"],[1,1,"#fcecc0","📈","Destaque comercial","vende, pode organizar mais"]];
 const escala=n=>n<=CORTE?n/CORTE*.5:.5+(n-CORTE)/(10-CORTE)*.5; // 0 a 1, com o corte em 0,5
 const quadrante=(o,v)=>QUADS.find(q=>q[0]===(v>=CORTE?1:0)&&q[1]===(o>=CORTE?0:1));
 function mapa(lista){
@@ -367,7 +367,7 @@ async function relatorio(v){
   g.fillStyle="#04163f";font(46,800);let y=quebra(titulo+" · nível "+nivel(v.org,v.ven),50,580,980,54);font(32);g.fillStyle="#1b2540";y=quebra(frase,50,y,980,44);
   y+=20;const L=340,x0=(W-L*2)/2,y0=y;g.textAlign="center";
   QUADS.forEach(q=>{const x=x0+q[0]*L,t=y0+q[1]*L,m=t+(q[1]?L-120:55);g.fillStyle=q[2];g.fillRect(x+2,t+2,L-4,L-4);
-    g.fillStyle="#04163f";font(40);g.fillText(q[3],x+L/2,m);font(32,800);g.fillText(q[4],x+L/2,m+48);font(24);g.fillStyle="#56607a";g.fillText(q[5],x+L/2,m+84)});
+    g.fillStyle="#04163f";font(40);g.fillText(q[3],x+L/2,m);font(28,800);g.fillText(q[4],x+L/2,m+48);font(22);g.fillStyle="#56607a";g.fillText(q[5],x+L/2,m+84)});
   g.beginPath();g.arc(x0+escala(v.ven)*L*2,y0+L*2-escala(v.org)*L*2,20,0,7);g.fillStyle="#04163f";g.fill();g.lineWidth=8;g.strokeStyle="#f5b417";g.stroke();
   g.fillStyle="#1b2540";font(28,700);g.fillText("Vendas →",W/2,y0+L*2+40);g.save();g.translate(x0-24,y0+L);g.rotate(-Math.PI/2);g.fillText("Organização →",0,0);g.restore();g.textAlign="left";y=y0+L*2+60;
   const secao=(t,itens)=>{y+=36;g.fillStyle="#04163f";font(38,800);g.fillText(t,50,y);y+=50;font(29);g.fillStyle="#1b2540";itens.forEach(s=>y=quebra("• "+s,50,y,980,40)+6)};
