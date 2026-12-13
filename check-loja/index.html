@@ -362,19 +362,19 @@ function finalizar(){
   historico.push(v);gravar("rbc-check-historico",historico);atual=null;
   try{localStorage.removeItem("rbc-check-atual")}catch(e){}
   gps("gpsOut",v);ir(()=>resultado(v));
-  enviar(v);
+  if(navigator.canShare)enviar(v);
 }
 function marcarEnviado(v){
   v.enviado=Date.now();gravar("rbc-check-historico",historico);
   const e=$("status");if(e){e.className="status ok";e.textContent="✅ Finalizado e enviado"}
 }
 async function enviar(v){ // abre o compartilhamento do celular com o relatório em JPG
-  try{
-    const arq=new File([await relatorio(v)],nomeArquivo(v),{type:"image/jpeg"});
-    if(!navigator.canShare||!navigator.canShare({files:[arq]}))return;
-    await navigator.share({files:[arq],title:"RBC_Check Loja · "+v.filial});
-    marcarEnviado(v);
-  }catch(e){} // cancelado ou indisponível: o aviso de envio pendente continua na tela
+  const blob=await relatorio(v), arq=new File([blob],nomeArquivo(v),{type:"image/jpeg"});
+  if(navigator.canShare&&navigator.canShare({files:[arq]})){
+    try{await navigator.share({files:[arq],title:"RBC_Check Loja · "+v.filial});marcarEnviado(v);return}
+    catch(e){if(e.name==="AbortError")return}
+  }
+  baixar(blob,nomeArquivo(v));alert("Imagem salva. Anexe no WhatsApp ou no e-mail para enviar.");
 }
 function analise(v){
   const todos=[...ORG,...VEN].map(it=>({it,p:pontos(it,v.resp[it[0]]),area:it[0][0]==="o"?"Organização":"Vendas"})).filter(x=>x.p!==null);
@@ -408,7 +408,7 @@ function resultado(v){
   $("outra").onclick=()=>ir(atual?checklist:checkin);
   $("volta").onclick=()=>ir(inicio);
   $("apaga").onclick=()=>{if(confirm("Excluir esta visita do histórico? Não dá para desfazer.")){historico=historico.filter(x=>x!==v);gravar("rbc-check-historico",historico);ir(inicio)}};
-  $("env").onclick=async()=>{if(navigator.canShare)enviar(v);else{baixar(await relatorio(v),nomeArquivo(v));alert("Imagem salva. Anexe no WhatsApp ou no e-mail para enviar.")}};
+  $("env").onclick=()=>enviar(v);
   $("zap").onclick=()=>{marcarEnviado(v);const plano=a.melhorar.slice(0,5).map(x=>"• "+(v.plano[x.it[0]]||x.it[3])).join("\n");
     open("https://wa.me/?text="+encodeURIComponent(`📋 *RBC_Check Loja* — ${v.filial}\n📅 ${dataBR(v.entrada)} · ${hora(v.entrada)} às ${hora(v.saida)} (${duracao(v)})\n👤 Gerente: ${v.gerente||"-"}\n\n🗂️ *Organização: ${n1(v.org)}*\n🛒 *Vendas: ${n1(v.ven)}*\n⭐ *${titulo}* — ${frase}\n${plano?"\n🎯 *Prioridades:*\n"+plano:""}`),"_blank")};
   $("img").onclick=async()=>baixar(await relatorio(v),nomeArquivo(v));
