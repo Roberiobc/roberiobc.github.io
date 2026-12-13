@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RBC_Calc. Margem</title>
+<meta name="description" content="Calculadora de preço de venda, margem e desconto para o varejo.">
+<meta name="theme-color" content="#04163f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RBC_Calc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{--marinho:#04163f;--azul:#0a4a9e;--ouro:#f5b417;--gelo:#f4f6fb;--texto:#1b2540;--suave:#56607a;--linha:#dde3f0;--bom:#0f7a45;--ruim:#b3261e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--gelo);color:var(--texto);min-height:100vh;-webkit-tap-highlight-color:transparent}
+  header{background:linear-gradient(135deg,var(--marinho),var(--azul));color:#fff;border-bottom:4px solid var(--ouro);padding:calc(14px + env(safe-area-inset-top)) 16px 54px}
+  .col{max-width:460px;margin:0 auto}
+  header a{color:#fff;opacity:.85;font-size:.85rem;text-decoration:none}
+  h1{font-size:1.55rem;margin-top:8px}
+  h1 span{color:var(--ouro)}
+  header p{opacity:.85;font-size:.9rem}
+  main{padding:0 14px calc(24px + env(safe-area-inset-bottom));}
+  main.col{margin:-38px auto 0}
+  .abas{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#fff;border-radius:14px;padding:5px;box-shadow:0 8px 24px rgba(4,22,63,.14)}
+  .abas button{font:inherit;font-weight:700;font-size:.9rem;border:0;background:none;color:var(--suave);padding:11px 4px;border-radius:10px;cursor:pointer}
+  .abas button[aria-selected="true"]{background:var(--marinho);color:#fff}
+  .caixa{background:#fff;border-radius:16px;padding:18px;margin-top:12px;border:1px solid var(--linha)}
+  label{display:block;font-size:.8rem;font-weight:700;color:var(--suave);margin:12px 0 5px}
+  .caixa>label:first-child{margin-top:0}
+  .campo{display:flex;align-items:center;gap:8px;border:2px solid var(--linha);border-radius:12px;padding:0 12px}
+  .campo:focus-within{border-color:var(--azul)}
+  .campo b{color:var(--azul)}
+  input[type=text]{font:inherit;font-size:1.4rem;font-weight:700;color:var(--marinho);border:0;outline:0;width:100%;min-width:0;padding:11px 0;background:none}
+  input[type=range]{width:100%;margin-top:12px;accent-color:var(--azul);height:28px}
+  .atalhos{display:flex;gap:6px;margin-top:6px}
+  .atalhos button{flex:1;font:inherit;font-weight:700;font-size:.85rem;padding:9px 0;border-radius:999px;border:1px solid var(--linha);background:#fff;color:var(--marinho);cursor:pointer}
+  .atalhos button:active{background:var(--ouro)}
+  .resultado{background:var(--marinho);color:#fff;border-radius:16px;padding:20px;margin-top:12px;border-bottom:4px solid var(--ouro)}
+  .resultado small{opacity:.75;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+  .grande{font-size:2.7rem;font-weight:800;color:var(--ouro);line-height:1.15;overflow-wrap:anywhere}
+  .linhas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .linhas div{font-size:1.15rem;font-weight:700}
+  .linhas small{display:block;font-size:.68rem}
+  .aviso{margin-top:12px;font-size:.88rem;font-weight:600;border-radius:10px;padding:10px 12px;background:#fff}
+  .aviso:empty{display:none}
+  .aviso.ruim{color:var(--ruim)}
+  .aviso.bom{color:var(--bom)}
+  .acoes{display:flex;gap:8px;margin-top:12px}
+  .acoes button{flex:1;font:inherit;font-weight:700;padding:13px;border-radius:999px;border:2px solid var(--marinho);background:#fff;color:var(--marinho);cursor:pointer}
+  .acoes button.cheio{background:var(--ouro);border-color:var(--ouro)}
+  button:focus-visible,a:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+  footer{text-align:center;color:var(--suave);font-size:.78rem;margin-top:18px;line-height:1.5}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="col">
+  <a href="../">← RBC Gestão Inteligente</a>
+  <h1>RBC_Calc. <span>Margem</span></h1>
+  <p>Preço, margem e desconto na hora.</p>
+</div></header>
+
+<main class="col">
+  <div class="abas" role="tablist">
+    <button role="tab" data-aba="preco" aria-selected="true">Preço</button>
+    <button role="tab" data-aba="margem" aria-selected="false">Margem</button>
+    <button role="tab" data-aba="desconto" aria-selected="false">Desconto</button>
+  </div>
+
+  <div class="caixa">
+    <label for="custo">Custo do produto</label>
+    <div class="campo"><b>R$</b><input type="text" id="custo" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+
+    <div data-de="preco">
+      <label for="margem">Margem desejada</label>
+      <div class="campo"><input type="text" id="margem" inputmode="decimal" value="30" autocomplete="off"><b>%</b></div>
+      <input type="range" min="0" max="90" step="1" value="30" data-alvo="margem" aria-label="Ajustar margem">
+      <div class="atalhos" data-alvo="margem"><button>20</button><button>25</button><button>30</button><button>35</button><button>40</button></div>
+    </div>
+
+    <div data-de="margem desconto" hidden>
+      <label for="venda">Preço de venda</label>
+      <div class="campo"><b>R$</b><input type="text" id="venda" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+    </div>
+
+    <div data-de="desconto" hidden>
+      <label for="desc">Desconto</label>
+      <div class="campo"><input type="text" id="desc" inputmode="decimal" value="10" autocomplete="off"><b>%</b></div>
+      <input type="range" min="0" max="70" step="1" value="10" data-alvo="desc" aria-label="Ajustar desconto">
+      <div class="atalhos" data-alvo="desc"><button>5</button><button>10</button><button>15</button><button>20</button><button>30</button></div>
+      <label for="minima">Margem mínima aceita</label>
+      <div class="campo"><input type="text" id="minima" inputmode="decimal" value="25" autocomplete="off"><b>%</b></div>
+    </div>
+  </div>
+
+  <div class="resultado" aria-live="polite">
+    <small id="rotulo"></small>
+    <div class="grande" id="valor"></div>
+    <div class="linhas" id="linhas"></div>
+    <div class="aviso" id="aviso"></div>
+  </div>
+
+  <div class="acoes">
+    <button id="limpar">Limpar</button>
+    <button id="enviar" class="cheio">Compartilhar</button>
+  </div>
+
+  <footer>Margem calculada sobre o preço de venda.<br>Nada do que você digita é salvo ou enviado pelo app.</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const todos = s => document.querySelectorAll(s);
+let aba = "preco", resumo = "";
+
+// aceita 10,50 · 10.50 · 1.234,56 · 1.234
+function num(id){
+  let t = $(id).value.replace(/[R$%\s]/g,"");
+  if(t.includes(",")) t = t.replace(/\./g,"").replace(",",".");
+  else if(/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g,"");
+  const n = t === "" ? NaN : Number(t);
+  return Number.isFinite(n) && n >= 0 ? n : NaN;
+}
+const reais = n => n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pct = n => n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) + "%";
+const cent = n => Math.round((n + Number.EPSILON) * 100) / 100;
+
+function mostrar(rotulo, valor, linhas, aviso = "", tipo = "ruim"){
+  $("rotulo").textContent = rotulo;
+  $("valor").textContent = valor;
+  $("linhas").innerHTML = linhas.map(([r,v]) => `<div><small>${r}</small>${v}</div>`).join("");
+  $("aviso").textContent = aviso;
+  $("aviso").className = "aviso " + tipo;
+}
+
+function calcular(){
+  const c = num("custo"), v = num("venda");
+  resumo = "";
+  if(aba === "preco"){
+    const m = num("margem");
+    if(m >= 100) return mostrar("Preço de venda","—",[],"A margem precisa ser menor que 100%.");
+    if(!(c > 0) || isNaN(m)) return mostrar("Preço de venda","—",[["Informe","custo e margem"]]);
+    const p = cent(c / (1 - m/100)), lucro = p - c;
+    mostrar("Preço de venda", reais(p), [["Lucro por unidade",reais(lucro)],["Markup sobre o custo",pct(lucro/c*100)]]);
+    resumo = `Custo: ${reais(c)}\nMargem: ${pct(m)}\nPreço de venda: ${reais(p)}\nLucro: ${reais(lucro)}`;
+  } else if(aba === "margem"){
+    if(!(c > 0) || !(v > 0)) return mostrar("Margem","—",[["Informe","custo e preço"]]);
+    const lucro = v - c, m = lucro/v*100;
+    mostrar("Margem", pct(m), [["Lucro por unidade",reais(lucro)],["Markup sobre o custo",pct(lucro/c*100)]],
+      lucro < 0 ? "Atenção: venda abaixo do custo." : "");
+    resumo = `Custo: ${reais(c)}\nPreço: ${reais(v)}\nMargem: ${pct(m)}\nLucro: ${reais(lucro)}`;
+  } else {
+    const d = num("desc"), min = num("minima");
+    if(d >= 100) return mostrar("Preço com desconto","—",[],"O desconto precisa ser menor que 100%.");
+    if(!(c > 0) || !(v > 0) || isNaN(d)) return mostrar("Preço com desconto","—",[["Informe","custo, preço e desconto"]]);
+    const p = cent(v * (1 - d/100));
+    if(!(p > 0)) return mostrar("Preço com desconto","—",[],"O preço com desconto ficou zerado.");
+    const m = (p - c)/p*100, antes = (v - c)/v*100;
+    let aviso = "", tipo = "ruim", maximo = "—";
+    if(min < 100){
+      const piso = Math.ceil(c / (1 - min/100) * 100 - 1e-7) / 100;
+      const max = Math.floor((1 - piso/v) * 10000 + 1e-7) / 100;
+      if(max < 0){ aviso = "Mesmo sem desconto, a margem fica abaixo da mínima."; }
+      else {
+        maximo = pct(max);
+        const ok = p >= piso - 1e-9;
+        aviso = ok ? "✅ Desconto dentro da margem mínima." : `⚠️ Abaixo da mínima. Preço mínimo: ${reais(piso)}.`;
+        tipo = ok ? "bom" : "ruim";
+      }
+    }
+    mostrar("Preço com desconto", reais(p), [["Nova margem",pct(m)],["Margem sem desconto",pct(antes)],["Lucro por unidade",reais(p-c)],["Desconto máximo",maximo]], aviso, tipo);
+    resumo = `Preço: ${reais(v)}\nDesconto: ${pct(d)}\nPreço final: ${reais(p)}\nMargem: ${pct(m)}`;
+  }
+}
+
+function sincronizar(){
+  todos("input[type=range]").forEach(r => { const n = num(r.dataset.alvo); if(!isNaN(n)) r.value = n; });
+}
+todos("input[type=text]").forEach(i => {
+  i.addEventListener("input", () => { sincronizar(); calcular(); });
+  i.addEventListener("focus", () => i.select());
+});
+todos("input[type=range]").forEach(r => r.addEventListener("input", () => { $(r.dataset.alvo).value = r.value; calcular(); }));
+todos(".atalhos button").forEach(b => {
+  const alvo = b.parentElement.dataset.alvo, n = b.textContent;
+  b.type = "button"; b.textContent = n + "%";
+  b.onclick = () => { $(alvo).value = n; sincronizar(); calcular(); };
+});
+todos("[data-aba]").forEach(b => b.onclick = () => {
+  aba = b.dataset.aba;
+  todos("[data-aba]").forEach(x => x.setAttribute("aria-selected", x === b));
+  todos("[data-de]").forEach(x => x.hidden = !x.dataset.de.split(" ").includes(aba));
+  calcular();
+});
+$("limpar").onclick = () => {
+  $("custo").value = $("venda").value = "";
+  $("margem").value = 30; $("desc").value = 10; $("minima").value = 25;
+  sincronizar(); calcular(); $("custo").focus();
+};
+$("enviar").onclick = async e => {
+  const botao = e.currentTarget;
+  if(!resumo) return $("custo").focus();
+  const texto = "RBC_Calc. Margem\n" + resumo;
+  try{
+    if(navigator.share) await navigator.share({text:texto});
+    else { await navigator.clipboard.writeText(texto); botao.textContent = "Copiado!"; setTimeout(() => botao.textContent = "Compartilhar", 1500); }
+  }catch(_){}
+};
+calcular();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
