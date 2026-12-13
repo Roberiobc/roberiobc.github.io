@@ -15,6 +15,11 @@
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--gelo);color:var(--texto);line-height:1.45;padding-bottom:110px}
 header{background:var(--marinho);color:#fff;border-bottom:4px solid var(--ouro);padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
 header div,main,.barra div,footer{max-width:680px;margin:0 auto}
+header div,body.home main{max-width:1040px}
+header div{display:flex;align-items:center;gap:12px}
+header .simbolo{width:44px;height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.25)}
+header span{flex:1}
+header .logo{height:34px;background:#fff;padding:4px 10px;border-radius:9px;box-sizing:content-box}
 header h1{font-size:1.25rem}
 header p{font-size:.82rem;opacity:.8}
 main{padding:16px}
@@ -72,10 +77,37 @@ ul.pontos li{padding:8px 0;border-bottom:1px solid var(--linha);font-size:.92rem
 .contato .btn{border-color:var(--ouro);background:transparent;color:#fff}
 footer{text-align:center;font-size:.8rem;color:var(--suave);padding:18px 16px}
 footer a{color:var(--azul)}
+.home-grade{display:grid;gap:16px;align-items:start}
+.coluna{display:grid;gap:16px;min-width:0}
+.coluna h2{margin:6px 0 0}
+.coluna .caixa,.coluna .contato,.coluna .visita{margin:0}
+.heroi{background:linear-gradient(140deg,var(--marinho),var(--azul));color:#fff;border-radius:20px;padding:26px 22px;border-bottom:5px solid var(--ouro)}
+.heroi h2{color:#fff;font-size:clamp(1.55rem,4vw,2.15rem);line-height:1.2;margin:0}
+.heroi p{margin-top:10px;opacity:.92}
+.heroi .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.heroi button{flex:1 1 190px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;font-size:1.08rem}
+.heroi .secundario{background:transparent;color:#fff;border-color:#fff}
+.heroi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.passos{list-style:none;counter-reset:p}
+.passos li{counter-increment:p;display:grid;grid-template-columns:36px 1fr;column-gap:12px;padding:10px 0}
+.passos li::before{content:counter(p);grid-row:span 2;width:36px;height:36px;border-radius:50%;background:var(--marinho);color:var(--ouro);display:grid;place-items:center;font-weight:800}
+.passos span{color:var(--suave);font-size:.9rem}
+.coluna .contato .linha>*{flex-basis:220px;white-space:nowrap}
+.quadros{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.quadros div{border-radius:12px;padding:14px 10px;text-align:center}
+.quadros i{display:block;font-style:normal;font-size:1.5rem}
+.quadros b{display:block;color:var(--marinho);font-size:.92rem}
+.quadros span{font-size:.78rem;color:var(--suave)}
+dialog{border:0;border-radius:18px;padding:22px;width:min(92vw,420px);margin:auto;color:var(--texto);box-shadow:0 24px 60px rgba(4,22,63,.35)}
+dialog::backdrop{background:rgba(4,22,63,.6)}
+dialog h3{color:var(--marinho)}
+dialog ol{margin:12px 0 16px 20px}
+dialog li{margin-bottom:8px}
+@media(min-width:860px){.home-grade{grid-template-columns:1.25fr 1fr;gap:24px}.heroi{padding:38px 34px}}
 </style>
 </head>
 <body>
-<header><div><h1>RBC_Check Loja</h1><p>RBC Gestão Inteligente</p></div></header>
+<header><div><img src="icon-192.png" alt="" class="simbolo"><span><h1>RBC_Check Loja</h1><p>RBC Gestão Inteligente</p></span><img src="marca.png" alt="Logotipo RBC" class="logo"></div></header>
 <main id="tela"></main>
 <footer><a href="../">RBC Gestão Inteligente</a><br>As visitas ficam salvas somente neste aparelho.</footer>
 <div class="barra" id="barra" hidden></div>
@@ -194,7 +226,7 @@ function mapa(lista){
   ${lista.map(p=>`<circle cx="${X(p.v)}" cy="${Y(p.o)}" r="10" fill="#04163f" stroke="#f5b417" stroke-width="4"><title>${esc(p.r)}: vendas ${n1(p.v)}, organização ${n1(p.o)}</title></circle>`+(lista.length>1?t(Math.min(Math.max(X(p.v),62),318),Y(p.o)-14,esc(p.r.slice(0,12)),"middle"):"")).join("")}
   </svg>`;
 }
-function ir(f){barra.hidden=true;f();scrollTo(0,0)}
+function ir(f){document.body.classList.remove("home");barra.hidden=true;f();scrollTo(0,0)}
 function gps(campo,v){
   if(!navigator.geolocation)return;
   navigator.geolocation.getCurrentPosition(p=>{v[campo]={lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5),m:Math.round(p.coords.accuracy)};
@@ -208,15 +240,43 @@ const contato=`<div class="contato"><strong>Quer este checklist com a cara da su
 <div class="linha"><a class="btn" href="https://wa.me/5511959445883?text=${encodeURIComponent("Olá, Robério! Quero personalizar o RBC_Check Loja para a minha empresa.")}" target="_blank" rel="noopener">WhatsApp (11) 95944-5883</a>
 <a class="btn" href="mailto:roberiobc@gmail.com?subject=${encodeURIComponent("Personalizar o RBC_Check Loja")}">roberiobc@gmail.com</a></div></div>`;
 
+let convite=null; // pedido de instalação oferecido pelo navegador
+function instalado(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
+function ajuda(titulo,passos){
+  const d=document.createElement("dialog");
+  d.innerHTML=`<h3>${titulo}</h3><ol>${passos.map(p=>`<li>${p}</li>`).join("")}</ol><button class="principal cheio">Entendi</button>`;
+  d.querySelector("button").onclick=()=>d.close();d.onclose=()=>d.remove();document.body.appendChild(d);d.showModal();
+}
+async function baixarApp(){
+  if(convite){const c=convite;convite=null;await c.prompt();return}
+  const ua=navigator.userAgent, ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(/FBAN|FBAV|Instagram|WhatsApp|; wv\)/.test(ua))return ajuda("Abra no navegador",["Abra o menu deste aplicativo.",`Escolha <b>Abrir no ${ios?"Safari":"Chrome"}</b>.`,"Toque em <b>Baixar o app</b> de novo."]);
+  if(ios)return ajuda("Instalar no iPhone ou iPad",["No Safari, toque em <b>Compartilhar</b>.","Escolha <b>Adicionar à Tela de Início</b>.","Toque em <b>Adicionar</b>."]);
+  if(/Android/.test(ua))return ajuda("Instalar no Android",["No Chrome, toque nos <b>três pontos ⋮</b>.","Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.","Confirme em <b>Instalar</b>."]);
+  ajuda("Instalar no computador",["No Chrome ou no Edge, clique no ícone de <b>instalar</b> no fim da barra de endereço, ou abra o menu do navegador.","Escolha <b>Instalar RBC_Check Loja</b>.","Se já estiver instalado, abra pelo menu Iniciar."]);
+}
 function inicio(){
   const ultimas=[...new Map(historico.map(v=>[v.filial.toLowerCase(),v])).values()];
-  tela.innerHTML=`
-  <div class="caixa"><p>Faça o check-in na loja, responda o checklist e saia sabendo o nível da gestão em <b>organização</b> e <b>vendas</b>.</p>
-  <div class="linha"><button class="principal cheio" id="novo">${atual?"Continuar visita: "+esc(atual.filial):"NOVO"}</button></div></div>
-  ${historico.length?`<h2>Mapa das lojas</h2><div class="caixa">${mapa(ultimas.map(v=>({r:v.filial,o:v.org,v:v.ven})))}<p class="suave">Última visita de cada loja.</p></div>
-  <h2>Visitas feitas</h2>${[...historico].reverse().map(v=>`<button class="visita" data-id="${v.entrada}"><span>${esc(v.filial)}<br><span class="suave">${dataBR(v.entrada)} · ${esc(v.gerente||"sem gerente informado")}</span></span><b>Org ${n1(v.org)}<br>Ven ${n1(v.ven)}</b></button>`).join("")}
-  <button class="cheio" id="csv">Baixar histórico para Excel</button>`:""}
-  ${contato}`;
+  document.body.classList.add("home");
+  tela.innerHTML=`<div class="home-grade">
+  <div class="coluna">
+    <section class="heroi"><h2>Visite a loja e meça a gestão</h2>
+    <p>Faça o check-in, responda o checklist e saia sabendo o nível em <b>organização</b> e <b>vendas</b>.</p>
+    <div class="acoes"><button class="principal" id="novo">${atual?"Continuar visita: "+esc(atual.filial):"NOVO"}</button>
+    ${instalado()?"":`<button class="secundario" id="baixarApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Baixar o app</button>`}</div></section>
+    ${historico.length?`<h2>Mapa das lojas</h2><div class="caixa">${mapa(ultimas.map(v=>({r:v.filial,o:v.org,v:v.ven})))}<p class="suave">Última visita de cada loja.</p></div>
+    <h2>Visitas feitas</h2><div>${[...historico].reverse().map(v=>`<button class="visita" style="margin-bottom:8px" data-id="${v.entrada}"><span>${esc(v.filial)}<br><span class="suave">${dataBR(v.entrada)} · ${esc(v.gerente||"sem gerente informado")}</span></span><b>Org ${n1(v.org)}<br>Ven ${n1(v.ven)}</b></button>`).join("")}</div>
+    <button class="cheio" id="csv">Baixar histórico para Excel</button>`:""}
+    ${historico.length?"":`<div class="caixa"><h2 style="margin:0">Matriz da gestão</h2><div class="quadros">${QUADS.map(q=>`<div style="background:${q[2]}"><i aria-hidden="true">${q[3]}</i><b>${q[4]}</b><span>${q[5]}</span></div>`).join("")}</div></div>`}
+  </div>
+  <div class="coluna">
+    <div class="caixa"><h2 style="margin:0 0 4px">Como funciona</h2><ol class="passos">
+      <li><b>Check-in</b><span>Loja, equipe, horário e localização.</span></li>
+      <li><b>Checklist</b><span>${ORG.length} itens de organização e ${VEN.length} de vendas.</span></li>
+      <li><b>Resultado</b><span>Assinatura do gestor, notas e plano de ação.</span></li></ol></div>
+    ${contato}
+  </div></div>`;
+  if($("baixarApp"))$("baixarApp").onclick=baixarApp;
   $("novo").onclick=()=>ir(atual?checklist:checkin);
   tela.querySelectorAll(".visita").forEach(b=>b.onclick=()=>ir(()=>resultado(historico.find(v=>v.entrada==b.dataset.id))));
   if($("csv"))$("csv").onclick=csv;
@@ -388,6 +448,8 @@ function csv(){
   baixar(new Blob(["﻿"+[cab,...lin].map(l=>l.map(cel).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),"RBC_Check_historico.csv");
 }
 inicio();
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();convite=e});
+addEventListener("appinstalled",()=>{convite=null;const b=$("baixarApp");if(b)b.remove();ajuda("App instalado",["Procure o ícone <b>RBC_Check</b> no seu aparelho."])});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
