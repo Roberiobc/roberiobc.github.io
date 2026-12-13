@@ -47,6 +47,7 @@
   .pilar h3{color:var(--marinho);margin:6px 0}
   .pilar p{color:var(--suave)}
 
+  .filtros[hidden]{display:none}
   .filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
   .filtros button{font:inherit;font-weight:600;font-size:.9rem;padding:8px 18px;border-radius:999px;border:1px solid var(--linha);background:#fff;color:var(--marinho);cursor:pointer}
   .filtros button[aria-pressed="true"]{background:var(--marinho);border-color:var(--marinho);color:#fff}
@@ -153,13 +154,7 @@
 // link: deixe "" enquanto não houver demonstração.
 // Exemplo com arquivo: link: "vendas.html"
 const trabalhos = [
-  {tipo:"Aplicativo",   icone:"calculadora", nome:"RBC_Calc. Margem",           texto:"Calculadora de preço, margem e desconto. Instala no celular e funciona sem internet.", link:"calc-margem/", botao:"Abrir app →"},
-  {tipo:"Painel",       icone:"barras",    nome:"Painel de Vendas do Distrito", texto:"Acompanhamento de metas e vendas por loja, com visão diária e acumulada.", link:""},
-  {tipo:"Painel",       icone:"equipe",    nome:"Desempenho por Vendedor",      texto:"Faixas de meta, projeção de fechamento e ranking da equipe.", link:""},
-  {tipo:"Painel",       icone:"caixa",     nome:"Radar de Demanda e Estoque",   texto:"Ruptura, excesso, tendência e sugestão de transferência entre lojas.", link:""},
-  {tipo:"Aplicativo",   icone:"check",     nome:"Check de Equipamentos",        texto:"Formulário para as lojas informarem a situação dos equipamentos.", link:""},
-  {tipo:"Aplicativo",   icone:"prancheta", nome:"Lançamento de Vencidos",       texto:"Registro mensal de perdas por loja, com consolidação dos dados.", link:""},
-  {tipo:"Planejamento", icone:"agenda",    nome:"Escala 5x2",                   texto:"Estudo de escala de trabalho respeitando abertura e fechamento.", link:""}
+  {tipo:"Aplicativo",   icone:"calculadora", nome:"RBC_Calc. Margem%",           texto:"Calculadora de preço, margem e desconto. Instala no celular e funciona sem internet.", link:"calc-margem/", botao:"Abrir app →"}
 ];
 
 // ===== Daqui para baixo não precisa alterar =====
@@ -186,6 +181,7 @@ function mostrar(filtro){
     </article>`).join("");
   filtros.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.textContent===filtro));
 }
+filtros.hidden = new Set(trabalhos.map(t => t.tipo)).size < 2;
 ["Todos", ...new Set(trabalhos.map(t => t.tipo))].forEach(nome => {
   const b = document.createElement("button");
   b.type = "button"; b.textContent = nome; b.onclick = () => mostrar(nome);
