@@ -4,64 +4,192 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RBC Gestão Inteligente | Robério Cavalcante</title>
+<meta name="description" content="Painéis gerenciais e aplicativos para o varejo farmacêutico: planejamento, estratégia e resultados.">
+<link rel="icon" href="favicon.png">
 <style>
-  :root{--azul:#0f3d6e;--destaque:#0e8a7d;--fundo:#f5f7fa;--texto:#1d2733;--suave:#5b6775}
+  /* Cores do logotipo */
+  :root{--marinho:#04163f;--azul:#0a4a9e;--ouro:#f5b417;--ouro-escuro:#8f6200;--gelo:#f4f6fb;--texto:#1b2540;--suave:#56607a;--linha:#e3e8f2}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.6}
-  header{background:var(--azul);color:#fff;padding:56px 20px}
-  .area{max-width:960px;margin:0 auto}
-  header .autor{font-weight:700;opacity:1}
-  header h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.2}
-  header p{margin-top:10px;max-width:620px;opacity:.9}
-  main{padding:36px 20px}
-  h2{color:var(--azul);margin-bottom:16px}
-  .grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-  .cartao{background:#fff;border-radius:12px;padding:20px;border-top:4px solid var(--destaque);box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:8px}
-  .tipo{font-size:.75rem;font-weight:700;text-transform:uppercase;color:var(--destaque)}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:#fff;line-height:1.6}
+  .area{max-width:1080px;margin:0 auto;padding:0 20px}
+  a{color:inherit}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}
+
+  nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--linha)}
+  nav .area{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;flex-wrap:wrap}
+  nav img{height:44px;display:block}
+  nav ul{display:flex;gap:22px;list-style:none;font-weight:600;font-size:.95rem}
+  nav a{text-decoration:none;color:var(--marinho)}
+  nav a:hover{color:var(--azul);border-bottom:2px solid var(--ouro)}
+
+  .topo{background:linear-gradient(135deg,var(--marinho) 0%,var(--azul) 100%);color:#fff;padding:64px 0;border-bottom:5px solid var(--ouro)}
+  .topo .area{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+  .olho{color:var(--ouro);font-weight:700;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase}
+  h1{font-size:clamp(2.1rem,5vw,3.3rem);line-height:1.1;margin:12px 0 16px}
+  h1 span{color:var(--ouro)}
+  .topo p.intro{opacity:.92;max-width:520px;font-size:1.06rem}
+  .botoes{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+  .botao{padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid var(--ouro)}
+  .cheio{background:var(--ouro);color:var(--marinho)}
+  .vazado{color:#fff}
+  .placa{background:#fff;border-radius:22px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+  .placa img{width:100%;height:auto;display:block}
+
+  section{padding:64px 0;scroll-margin-top:68px}
+  .gelo{background:var(--gelo)}
+  h2{color:var(--marinho);font-size:clamp(1.5rem,3.5vw,2rem);line-height:1.25}
+  h2::after{content:"";display:block;width:56px;height:4px;background:var(--ouro);border-radius:4px;margin-top:10px}
+  .sub{color:var(--suave);margin:12px 0 28px;max-width:620px}
+  .tres{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .pilar{border:1px solid var(--linha);border-radius:14px;padding:24px}
+  .pilar b{display:block;color:var(--ouro-escuro);font-size:.85rem;letter-spacing:.1em}
+  .pilar h3{color:var(--marinho);margin:6px 0}
+  .pilar p{color:var(--suave)}
+
+  .filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+  .filtros button{font:inherit;font-weight:600;font-size:.9rem;padding:8px 18px;border-radius:999px;border:1px solid var(--linha);background:#fff;color:var(--marinho);cursor:pointer}
+  .filtros button[aria-pressed="true"]{background:var(--marinho);border-color:var(--marinho);color:#fff}
+  .cartao{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:10px;transition:transform .2s,box-shadow .2s}
+  .cartao:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(4,22,63,.12)}
+  .icone{width:48px;height:48px;border-radius:12px;background:var(--marinho);display:grid;place-items:center}
+  .icone svg{width:26px;height:26px;fill:none;stroke:var(--ouro);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tipo{font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--azul)}
+  .cartao h3{color:var(--marinho);line-height:1.3}
   .cartao p{color:var(--suave);flex:1}
-  .cartao a{color:var(--azul);font-weight:700}
-  .breve{color:var(--suave);font-size:.9rem;font-style:italic}
-  footer{text-align:center;color:var(--suave);font-size:.85rem;padding:24px 20px}
+  .cartao a{color:var(--azul);font-weight:700;text-decoration:none}
+  .breve{align-self:flex-start;font-size:.8rem;font-weight:600;background:#fff5dc;color:var(--ouro-escuro);padding:4px 12px;border-radius:999px}
+
+  .sobre{display:grid;grid-template-columns:auto 1fr;gap:48px;align-items:center}
+  .anos{text-align:center;border:3px solid var(--ouro);border-radius:18px;padding:22px 36px}
+  .anos strong{display:block;font-size:3.4rem;line-height:1;color:var(--marinho)}
+  .sobre p{color:var(--suave);margin-top:14px;max-width:640px}
+
+  footer{background:var(--marinho);color:#fff;text-align:center;padding:36px 20px;border-top:5px solid var(--ouro);font-size:.9rem}
+  footer p{opacity:.8;margin-top:6px}
+
+  @media(max-width:780px){
+    .topo{padding:40px 0}
+    .topo .area{grid-template-columns:1fr}
+    .placa{order:-1;padding:18px}
+    .sobre{grid-template-columns:1fr;gap:28px}
+    .anos{justify-self:start}
+    section{padding:44px 0}
+    nav ul{gap:16px;font-size:.88rem}
+    nav .area{justify-content:center;padding-top:8px;padding-bottom:8px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cartao{transition:none}}
 </style>
 </head>
 <body>
 
-<header>
+<nav>
   <div class="area">
-    <h1>RBC Gestão Inteligente</h1>
-    <p class="autor">Robério Barros Cavalcante · Dados que viram resultado</p>
-    <p>Gestão comercial e de operações no varejo farmacêutico, com mais de 25 anos de experiência. Aqui reúno painéis gerenciais e aplicativos que desenvolvo para apoiar equipes e resultados.</p>
+    <a href="#inicio"><img src="marca.png" alt="RBC Gestão Inteligente"></a>
+    <ul>
+      <li><a href="#metodo">Método</a></li>
+      <li><a href="#trabalhos">Trabalhos</a></li>
+      <li><a href="#sobre">Sobre</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="topo" id="inicio">
+  <div class="area">
+    <div>
+      <span class="olho">Varejo farmacêutico</span>
+      <h1>Dados que viram <span>resultado</span></h1>
+      <p class="intro">Painéis gerenciais e aplicativos criados para apoiar gestores e equipes no dia a dia da loja.</p>
+      <div class="botoes">
+        <a class="botao cheio" href="#trabalhos">Ver trabalhos</a>
+        <a class="botao vazado" href="#sobre">Quem sou</a>
+      </div>
+    </div>
+    <div class="placa"><img src="logo.png" alt="Logotipo RBC Gestão Inteligente: planejamento, estratégia e resultados"></div>
   </div>
 </header>
 
-<main class="area">
-  <h2>Meus trabalhos</h2>
-  <div class="grade" id="lista"></div>
+<main>
+  <section id="metodo">
+    <div class="area">
+      <h2>Como eu trabalho</h2>
+      <p class="sub">Três etapas que orientam cada painel e cada aplicativo.</p>
+      <div class="tres">
+        <div class="pilar"><b>01</b><h3>Planejamento</h3><p>Metas claras por loja, por período e por equipe.</p></div>
+        <div class="pilar"><b>02</b><h3>Estratégia</h3><p>Prioridades definidas a partir dos indicadores que mais pesam.</p></div>
+        <div class="pilar"><b>03</b><h3>Resultados</h3><p>Acompanhamento frequente para corrigir a rota a tempo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="trabalhos" class="gelo">
+    <div class="area">
+      <h2>Meus trabalhos</h2>
+      <p class="sub">Soluções desenvolvidas para a rotina de gestão.</p>
+      <div class="filtros" id="filtros"></div>
+      <div class="tres" id="lista"></div>
+    </div>
+  </section>
+
+  <section id="sobre">
+    <div class="area sobre">
+      <div class="anos"><strong>25+</strong>anos no varejo<br>farmacêutico</div>
+      <div>
+        <h2>Robério Barros Cavalcante</h2>
+        <p>Gestor comercial e de operações. Une a experiência de loja com planilhas, painéis e aplicativos para transformar números em decisões práticas para a equipe.</p>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>Todos os exemplos usam dados fictícios, apenas para demonstração.</footer>
+<footer>
+  <strong>RBC Gestão Inteligente</strong>
+  <p>Planejamento · Estratégia · Resultados</p>
+  <p>Todos os exemplos usam dados fictícios, apenas para demonstração.</p>
+</footer>
 
 <script>
 // ===== PARA EDITAR: mexa só nesta lista =====
 // link: deixe "" enquanto não houver demonstração.
-// Exemplo com arquivo: link: "projetos/vendas.html"
+// Exemplo com arquivo: link: "vendas.html"
 const trabalhos = [
-  {tipo:"Painel",     nome:"Painel de Vendas do Distrito", texto:"Acompanhamento de metas e vendas por loja, com visão diária e acumulada.", link:""},
-  {tipo:"Painel",     nome:"Desempenho por Vendedor",      texto:"Faixas de meta, projeção de fechamento e ranking da equipe.", link:""},
-  {tipo:"Painel",     nome:"Radar de Demanda e Estoque",   texto:"Ruptura, excesso, tendência e sugestão de transferência entre lojas.", link:""},
-  {tipo:"Aplicativo", nome:"Check de Equipamentos",        texto:"Formulário para as lojas informarem a situação dos equipamentos.", link:""},
-  {tipo:"Aplicativo", nome:"Lançamento de Vencidos",       texto:"Registro mensal de perdas por loja, com consolidação dos dados.", link:""},
-  {tipo:"Planejamento", nome:"Escala 5x2",                 texto:"Estudo de escala de trabalho respeitando abertura e fechamento.", link:""}
+  {tipo:"Painel",       icone:"barras",    nome:"Painel de Vendas do Distrito", texto:"Acompanhamento de metas e vendas por loja, com visão diária e acumulada.", link:""},
+  {tipo:"Painel",       icone:"equipe",    nome:"Desempenho por Vendedor",      texto:"Faixas de meta, projeção de fechamento e ranking da equipe.", link:""},
+  {tipo:"Painel",       icone:"caixa",     nome:"Radar de Demanda e Estoque",   texto:"Ruptura, excesso, tendência e sugestão de transferência entre lojas.", link:""},
+  {tipo:"Aplicativo",   icone:"check",     nome:"Check de Equipamentos",        texto:"Formulário para as lojas informarem a situação dos equipamentos.", link:""},
+  {tipo:"Aplicativo",   icone:"prancheta", nome:"Lançamento de Vencidos",       texto:"Registro mensal de perdas por loja, com consolidação dos dados.", link:""},
+  {tipo:"Planejamento", icone:"agenda",    nome:"Escala 5x2",                   texto:"Estudo de escala de trabalho respeitando abertura e fechamento.", link:""}
 ];
 
 // ===== Daqui para baixo não precisa alterar =====
-document.getElementById("lista").innerHTML = trabalhos.map(t => `
-  <article class="cartao">
-    <span class="tipo">${t.tipo}</span>
-    <h3>${t.nome}</h3>
-    <p>${t.texto}</p>
-    ${t.link ? `<a href="${t.link}">Ver demonstração →</a>` : `<span class="breve">Demonstração em breve</span>`}
-  </article>`).join("");
+const icones = {
+  barras:'<path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/>',
+  equipe:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3.500 3.500 0 010 6.500M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/>',
+  caixa:'<path d="M12 3l9 4.500v9L12 21l-9-4.500v-9zM3 7.500l9 4.500 9-4.500M12 12v9"/>',
+  check:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M8.500 10.500l2.500 2.500 4.500-5"/>',
+  prancheta:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/>',
+  agenda:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
+};
+const lista = document.getElementById("lista");
+const filtros = document.getElementById("filtros");
+
+function mostrar(filtro){
+  lista.innerHTML = trabalhos.filter(t => filtro==="Todos" || t.tipo===filtro).map(t => `
+    <article class="cartao">
+      <div class="icone"><svg viewBox="0 0 24 24" aria-hidden="true">${icones[t.icone]}</svg></div>
+      <span class="tipo">${t.tipo}</span>
+      <h3>${t.nome}</h3>
+      <p>${t.texto}</p>
+      ${t.link ? `<a href="${t.link}">Ver demonstração →</a>` : `<span class="breve">Demonstração em breve</span>`}
+    </article>`).join("");
+  filtros.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.textContent===filtro));
+}
+["Todos", ...new Set(trabalhos.map(t => t.tipo))].forEach(nome => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = nome; b.onclick = () => mostrar(nome);
+  filtros.appendChild(b);
+});
+mostrar("Todos");
 </script>
 </body>
 </html>
