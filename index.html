@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robério Cavalcante | Portfólio de Gestão</title>
+<style>
+  :root{--azul:#0f3d6e;--destaque:#0e8a7d;--fundo:#f5f7fa;--texto:#1d2733;--suave:#5b6775}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.6}
+  header{background:var(--azul);color:#fff;padding:56px 20px}
+  .area{max-width:960px;margin:0 auto}
+  header h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.2}
+  header p{margin-top:10px;max-width:620px;opacity:.9}
+  main{padding:36px 20px}
+  h2{color:var(--azul);margin-bottom:16px}
+  .grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .cartao{background:#fff;border-radius:12px;padding:20px;border-top:4px solid var(--destaque);box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:8px}
+  .tipo{font-size:.75rem;font-weight:700;text-transform:uppercase;color:var(--destaque)}
+  .cartao p{color:var(--suave);flex:1}
+  .cartao a{color:var(--azul);font-weight:700}
+  .breve{color:var(--suave);font-size:.9rem;font-style:italic}
+  footer{text-align:center;color:var(--suave);font-size:.85rem;padding:24px 20px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="area">
+    <h1>Robério Barros Cavalcante</h1>
+    <p>Gestão comercial e de operações no varejo farmacêutico, com mais de 25 anos de experiência. Aqui reúno painéis gerenciais e aplicativos que desenvolvo para apoiar equipes e resultados.</p>
+  </div>
+</header>
+
+<main class="area">
+  <h2>Meus trabalhos</h2>
+  <div class="grade" id="lista"></div>
+</main>
+
+<footer>Todos os exemplos usam dados fictícios, apenas para demonstração.</footer>
+
+<script>
+// ===== PARA EDITAR: mexa só nesta lista =====
+// link: deixe "" enquanto não houver demonstração.
+// Exemplo com arquivo: link: "projetos/vendas.html"
+const trabalhos = [
+  {tipo:"Painel",     nome:"Painel de Vendas do Distrito", texto:"Acompanhamento de metas e vendas por loja, com visão diária e acumulada.", link:""},
+  {tipo:"Painel",     nome:"Desempenho por Vendedor",      texto:"Faixas de meta, projeção de fechamento e ranking da equipe.", link:""},
+  {tipo:"Painel",     nome:"Radar de Demanda e Estoque",   texto:"Ruptura, excesso, tendência e sugestão de transferência entre lojas.", link:""},
+  {tipo:"Aplicativo", nome:"Check de Equipamentos",        texto:"Formulário para as lojas informarem a situação dos equipamentos.", link:""},
+  {tipo:"Aplicativo", nome:"Lançamento de Vencidos",       texto:"Registro mensal de perdas por loja, com consolidação dos dados.", link:""},
+  {tipo:"Planejamento", nome:"Escala 5x2",                 texto:"Estudo de escala de trabalho respeitando abertura e fechamento.", link:""}
+];
+
+// ===== Daqui para baixo não precisa alterar =====
+document.getElementById("lista").innerHTML = trabalhos.map(t => `
+  <article class="cartao">
+    <span class="tipo">${t.tipo}</span>
+    <h3>${t.nome}</h3>
+    <p>${t.texto}</p>
+    ${t.link ? `<a href="${t.link}">Ver demonstração →</a>` : `<span class="breve">Demonstração em breve</span>`}
+  </article>`).join("");
+</script>
+</body>
+</html>
