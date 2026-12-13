@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RBC_Check Loja | Checklist de visita</title>
+<meta name="description" content="Checklist de visita à loja com check-in, check-out e nota de organização e vendas da gestão.">
+<meta name="theme-color" content="#04163f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--marinho:#04163f;--azul:#0a4a9e;--ouro:#f5b417;--gelo:#f3f5fa;--texto:#1b2540;--suave:#56607a;--linha:#dfe4ef;--bom:#14764a;--meio:#8f6200;--ruim:#b3261e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--gelo);color:var(--texto);line-height:1.45;padding-bottom:110px}
+header{background:var(--marinho);color:#fff;border-bottom:4px solid var(--ouro);padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+header div,main,.barra div,footer{max-width:680px;margin:0 auto}
+header h1{font-size:1.25rem}
+header p{font-size:.82rem;opacity:.8}
+main{padding:16px}
+h2{color:var(--marinho);font-size:1.15rem;margin:22px 0 10px}
+h2:first-child{margin-top:4px}
+.caixa{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:16px;margin-bottom:12px}
+.suave{color:var(--suave);font-size:.9rem}
+label{display:block;font-weight:600;font-size:.88rem;margin-top:12px}
+input,select,textarea{font:inherit;width:100%;padding:11px;border:1px solid var(--linha);border-radius:10px;background:#fff;color:var(--texto);margin-top:4px}
+textarea{min-height:64px;resize:vertical}
+button,.btn{font:inherit;font-weight:700;border-radius:12px;border:2px solid var(--marinho);background:#fff;color:var(--marinho);padding:12px 16px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.principal{background:var(--ouro);border-color:var(--ouro)}
+.cheio{width:100%}
+.linha{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.linha>*{flex:1 1 140px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.abas{position:sticky;top:0;z-index:4;background:var(--gelo);padding:8px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.abas button{padding:8px 4px;font-size:.86rem;line-height:1.2;border-width:1px}
+.abas button[aria-pressed=true]{background:var(--marinho);color:#fff}
+.abas small{display:block;font-weight:500}
+.item p{font-weight:600;margin-bottom:4px}
+.item .ops{display:flex;gap:8px;margin-top:10px}
+.item .ops button{flex:1;border:1px solid var(--linha);padding:10px 4px}
+.item .ops button[aria-pressed=true]{color:#fff}
+.ops .p10[aria-pressed=true]{background:var(--bom);border-color:var(--bom)}
+.ops .p7[aria-pressed=true],.ops .p5[aria-pressed=true]{background:var(--meio);border-color:var(--meio)}
+.ops .p0[aria-pressed=true]{background:var(--ruim);border-color:var(--ruim)}
+.item.falta{border-color:var(--ruim);border-width:2px}
+details{margin-top:8px}
+summary{font-size:.86rem;color:var(--azul);cursor:pointer}
+.doc{display:flex;gap:12px;align-items:center;font-weight:500;padding:10px 0;margin:0;border-bottom:1px solid var(--linha)}
+.doc input{width:22px;height:22px;margin:0;flex:none}
+.barra{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linha);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.barra div{display:flex;gap:10px;align-items:center}
+.barra span{flex:1;font-size:.88rem}
+.ticket{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;background:var(--marinho);color:#fff;border-radius:14px;padding:12px 6px}
+.ticket b{display:block;font-size:1.25rem;color:var(--ouro)}
+.ticket span{font-size:.76rem;opacity:.85}
+.notas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.notas>div{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:12px;text-align:center}
+.notas b{display:block;font-size:2.6rem;line-height:1.1}
+.veredito{border-left:6px solid var(--ouro)}
+.veredito strong{display:block;font-size:1.15rem;color:var(--marinho);margin-bottom:4px}
+svg.mapa{width:100%;height:auto;display:block}
+ul.pontos{list-style:none}
+ul.pontos li{padding:8px 0;border-bottom:1px solid var(--linha);font-size:.92rem}
+.visita{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;border:1px solid var(--linha);text-align:left;margin-bottom:8px;font-weight:500}
+.visita b{white-space:nowrap}
+.contato{background:var(--marinho);color:#fff;border-radius:14px;padding:18px;margin-top:24px}
+.contato p{font-size:.9rem;opacity:.9;margin-top:6px}
+.contato .btn{border-color:var(--ouro);background:transparent;color:#fff}
+footer{text-align:center;font-size:.8rem;color:var(--suave);padding:18px 16px}
+footer a{color:var(--azul)}
+</style>
+</head>
+<body>
+<header><div><h1>RBC_Check Loja</h1><p>RBC Gestão Inteligente</p></div></header>
+<main id="tela"></main>
+<footer><a href="../">RBC Gestão Inteligente</a><br>As visitas ficam salvas somente neste aparelho.</footer>
+<div class="barra" id="barra" hidden></div>
+<script>
+"use strict";
+const CORTE=7; // nota a partir da qual a área é considerada forte
+const OPS={
+  boa:[["Boa",10],["Regular",7],["Ruim",0]],
+  bem:[["Bem",10],["Regular",7],["Ruim",0]],
+  sim:[["Sim",10],["Não",0]],
+  inv:[["Sim",0],["Não",10]],           // perguntas em que "Sim" é um problema
+  nivel:[["Baixo",10],["Moderado",7],["Alto",0]],
+  clima:[["Sim",10],["Mais ou menos",7],["Não",0]],
+  comando:[["Ótimo",10],["Regular",7],["Ruim",0]]
+};
+const NUM={ // números: faixas de pontuação
+  cartoes:{dica:"Acima de 20 = 10 · de 16 a 20 = 7 · até 15 = 0",pts:v=>v>20?10:v>15?7:0},
+  troco:{dica:"Valor em R$. Acima de 1.400 = 10 · acima de 1.000 = 7 · até 1.000 = 0",pts:v=>v>1400?10:v>1000?7:0},
+  caixa:{dica:"Nota de 1 a 10. Acima de 7 = 10 · 6 e 7 = 5 · até 5 = 0",min:1,max:10,pts:v=>v>7?10:v>5?5:0},
+  balcao:{dica:"Nota de 1 a 10. Acima de 7 = 10 · 6 e 7 = 7 · até 5 = 0",min:1,max:10,pts:v=>v>7?10:v>5?7:0},
+  indic:{dica:"Acima de 15 = 10 · de 11 a 15 = 7 · até 10 = 0",pts:v=>v>15?10:v>10?7:0}
+};
+// [código, peso, tipo, pergunta]
+const ORG=[
+["o1",5,"boa","Como está a limpeza geral do salão de vendas?"],
+["o2",5,"boa","A loja está organizada? Alinhamento, faceamento e sem “buracos” nas gôndolas"],
+["o3",3,"inv","Algum colaborador faltou ou trouxe atestado de horas no mês, até hoje?"],
+["o4",3,"boa","Como está a iluminação da loja e do estacionamento?"],
+["o5",3,"boa","Como está a setorização? Os adesivos batem com os produtos?"],
+["o6",3,"boa","Como está o PVPS (primeiro a vencer, primeiro a sair)? Observe no mínimo 10 produtos"],
+["o7",5,"bem","Como a equipe está trabalhando a planilha de quarentena? Quantos itens foram vendidos?"],
+["o8",5,"sim","A loja bateu os 20 itens?"],
+["o9",3,"sim","A equipe segue o padrão de apresentação pessoal (cabelos presos, uniformes limpos)?"],
+["o10",3,"boa","Como está a organização da área interna (banheiros, aplicação, estoque, cozinha, DML, serviço)?"],
+["o11",3,"boa","Como está a limpeza da área interna (banheiros, aplicação, estoque, cozinha, DML, serviço)?"],
+["o12",3,"inv","Falta algum adesivo de comunicação em gôndola ou módulo?"],
+["o13",5,"sim","Os formulários de aplicação e os controles de geladeira e higrômetro estão preenchidos?"],
+["o14",5,"sim","A loja tem relógio de ponto funcionando corretamente?"],
+["o15",3,"sim","O alarme e as câmeras estão funcionando? Faça um teste"],
+["o16",5,"sim","O gerente tem impressas e assinadas ao menos três conferências de psicotrópicos?"],
+["o17",4,"inv","Existe alguma nota fiscal (DANFE) pendente de entrada há mais de 4 dias?"],
+["o18",3,"inv","Existe alguma nota de transferência pendente há mais de 2 dias?"],
+["o19",3,"inv","Existe algum caixa aberto no sistema? Se sim, anote o motivo"],
+["o20",4,"nivel","Como está o índice de cancelamentos da loja? Consulte o sistema"],
+["o21",3,"sim","As sangrias estão sendo feitas de R$ 100,00 em R$ 100,00?"],
+["o22",3,"sim","O supervisor já recebeu a escala de folga e o quadro desta loja?"],
+["o23",3,"sim","O check-out (área dos caixas) está organizado e limpo?"],
+["o24",3,"clima","Existe harmonia na equipe da loja?"],
+["o25",3,"sim","A loja cumpre o horário de abertura e fechamento?"],
+["o26",3,"sim","O gerente mantém arquivo de cada colaborador (avaliações, advertências)?"],
+["o27",3,"sim","Vencidos e avariados estão separados, lacrados e etiquetados?"],
+["o28",3,"comando","Como é o comando gerencial da loja (gerente e subgerentes)?"]
+];
+const VEN=[
+["v1",8,"sim","O gestor já fez o plano de ação 5W2H para o próximo mês?"],
+["v2",8,"sim","A loja projeta bater 100% da meta geral? Compare o % vendido com o % do mês já passado"],
+["v3",4,"sim","A equipe aborda o cliente com cestinhas?"],
+["v4",4,"boa","Como está a loja em relação às campanhas em vigor?"],
+["v5",6,"cartoes","Quantos cartões da rede a loja fez até hoje no mês?"],
+["v6",6,"troco","Quanto a loja fez de troco premiado até hoje no mês?"],
+["v7",4,"sim","O gerente entregou ao menos três atas de vendas e campanhas, uma delas pós-reunião gerencial?"],
+["v8",4,"sim","Os produtos de mídia estão sendo bem explorados pelo gestor?"],
+["v9",4,"sim","A loja está vendendo bem os produtos da semana?"],
+["v10",4,"sim","Cestões e fila inteligente estão bem expostos, atrativos e bem precificados?"],
+["v11",6,"sim","A loja está bem precificada?"],
+["v12",6,"caixa","Que nota você dá para o atendimento dos operadores de caixa?"],
+["v13",6,"balcao","Que nota você dá para o atendimento dos balconistas e farmacêuticos?"],
+["v14",6,"sim","Os operadores de caixa oferecem recarga de celular a todos os clientes?"],
+["v15",6,"inv","Há mercadoria parada para guardar? Se sim, anote quando chegou e por quê"],
+["v16",6,"sim","A loja faz o falteiro diariamente?"],
+["v17",6,"indic","Quantas indicações ao programa de benefícios o gestor fez no mês?"],
+["v18",6,"sim","O quadro de colaboradores está completo? Se não, anote funções e vagas"]
+];
+const DOCS=["Manual de boas práticas","AFE (autorização de funcionamento)","Alvará sanitário","Certidão de regularidade","Cartaz informativo","Dedetização","Extintores","POPs em local de fácil acesso"];
+
+const $=id=>document.getElementById(id), tela=$("tela"), barra=$("barra");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ler(k,p){try{return JSON.parse(localStorage.getItem(k))??p}catch(e){return p}}
+function gravar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert("Não foi possível salvar neste aparelho. Saia do modo anônimo ou libere espaço.")}}
+let historico=ler("rbc-check-historico",[]), atual=ler("rbc-check-atual",null), aba="org";
+const salvar=()=>gravar("rbc-check-atual",atual);
+
+const dataBR=t=>new Date(t).toLocaleDateString("pt-BR");
+const hora=t=>new Date(t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+const duracao=v=>{const m=Math.round((v.saida-v.entrada)/60000);return m<60?m+" min":Math.floor(m/60)+"h"+String(m%60).padStart(2,"0")};
+const n1=x=>x.toFixed(1).replace(".",",");
+function pontos(it,r){
+  if(r===undefined||r==="")return null;
+  if(NUM[it[2]]){const v=Number(r);return isFinite(v)?NUM[it[2]].pts(v):null}
+  const o=OPS[it[2]].find(x=>x[0]===r);return o?o[1]:null;
+}
+const nota=(lista,resp)=>lista.reduce((s,it)=>s+it[1]*(pontos(it,resp[it[0]])??0),0)/100;
+const faltam=(lista)=>lista.filter(it=>pontos(it,atual.resp[it[0]])===null);
+function perfil(o,v){
+  const O=o>=CORTE,V=v>=CORTE;
+  if(O&&V)return["Excelente gestão","O gestor é bom em vendas e é bom na organização. Mantenha o ritmo e use esta loja como referência."];
+  if(V)return["Forte em vendas","O gestor é bom em vendas, mas precisa trabalhar a organização."];
+  if(O)return["Forte em organização","O gestor é bom na organização, mas precisa trabalhar mais a parte de vendas."];
+  return["Rever o caso do gestor","Organização e vendas estão abaixo do esperado. Monte um plano de ação com prazo curto e volte à loja."];
+}
+const nivel=(o,v)=>{const m=(o+v)/2;return m>=9?"Ouro":m>=CORTE?"Prata":m>=5?"Bronze":"Crítico"};
+const cor=x=>x>=CORTE?"var(--bom)":x>=5?"var(--meio)":"var(--ruim)";
+
+function mapa(lista){
+  const X=v=>40+v*30, Y=o=>320-o*30, c=X(CORTE), l=Y(CORTE);
+  const q=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+  const t=(x,y,s,a="start",e="")=>`<text x="${x}" y="${y}" font-size="11" text-anchor="${a}" fill="#56607a" ${e}>${s}</text>`;
+  return `<svg class="mapa" viewBox="0 0 352 356" role="img" aria-label="Mapa da gestão: vendas no eixo horizontal, organização no vertical">
+  ${q(40,20,c-40,l-20,"#e8effb")}${q(c,20,340-c,l-20,"#dff1e6")}${q(40,l,c-40,320-l,"#fbe5e3")}${q(c,l,340-c,320-l,"#fdf1d2")}
+  ${t(46,35,"Organizado")}${t(334,35,"Excelente","end")}${t(46,312,"Rever")}${t(334,312,"Vendedor","end")}
+  ${[0,2,4,6,8,10].map(i=>t(X(i),334,i,"middle")+t(32,Y(i)+4,i,"end")).join("")}
+  ${t(190,350,"Vendas","middle",'font-weight="700"')}${t(12,170,"Organização","middle",'font-weight="700" transform="rotate(-90 12 170)"')}
+  ${lista.map(p=>`<circle cx="${X(p.v)}" cy="${Y(p.o)}" r="8" fill="#04163f" stroke="#f5b417" stroke-width="3"><title>${esc(p.r)}: vendas ${n1(p.v)}, organização ${n1(p.o)}</title></circle>`+(lista.length>1?t(Math.min(Math.max(X(p.v),62),318),Y(p.o)-12,esc(p.r.slice(0,12)),"middle"):"")).join("")}
+  </svg>`;
+}
+function ir(f){barra.hidden=true;f();scrollTo(0,0)}
+function gps(campo,v){
+  if(!navigator.geolocation)return;
+  navigator.geolocation.getCurrentPosition(p=>{v[campo]={lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5),m:Math.round(p.coords.accuracy)};
+    if(atual===v)salvar(); else gravar("rbc-check-historico",historico);
+    const e=$("gps-"+campo); if(e)e.innerHTML=local(v[campo]);
+  },()=>{},{enableHighAccuracy:true,timeout:15000});
+}
+const local=g=>g?`<a href="https://maps.google.com/?q=${g.lat},${g.lng}" target="_blank" rel="noopener">ver no mapa</a> (±${g.m} m)`:"não registrada";
+const contato=`<div class="contato"><strong>Quer este checklist com a cara da sua empresa?</strong>
+<p>Perguntas, pesos, metas e logotipo sob medida. Fale com Robério.</p>
+<div class="linha"><a class="btn" href="https://wa.me/5511959445883?text=${encodeURIComponent("Olá, Robério! Quero personalizar o RBC_Check Loja para a minha empresa.")}" target="_blank" rel="noopener">WhatsApp (11) 95944-5883</a>
+<a class="btn" href="mailto:roberiobc@gmail.com?subject=${encodeURIComponent("Personalizar o RBC_Check Loja")}">roberiobc@gmail.com</a></div></div>`;
+
+function inicio(){
+  const ultimas=[...new Map(historico.map(v=>[v.filial.toLowerCase(),v])).values()];
+  tela.innerHTML=`
+  <div class="caixa"><p>Faça o check-in na loja, responda o checklist e saia sabendo o nível da gestão em <b>organização</b> e <b>vendas</b>.</p>
+  <div class="linha"><button class="principal cheio" id="novo">${atual?"Continuar visita: "+esc(atual.filial):"Nova visita"}</button></div></div>
+  ${historico.length?`<h2>Mapa das lojas</h2><div class="caixa">${mapa(ultimas.map(v=>({r:v.filial,o:v.org,v:v.ven})))}<p class="suave">Última visita de cada loja.</p></div>
+  <h2>Visitas feitas</h2>${[...historico].reverse().map(v=>`<button class="visita" data-id="${v.entrada}"><span>${esc(v.filial)}<br><span class="suave">${dataBR(v.entrada)} · ${esc(v.gerente||"sem gerente informado")}</span></span><b>Org ${n1(v.org)}<br>Ven ${n1(v.ven)}</b></button>`).join("")}
+  <button class="cheio" id="csv">Baixar histórico para Excel</button>`:""}
+  ${contato}`;
+  $("novo").onclick=()=>ir(atual?checklist:checkin);
+  tela.querySelectorAll(".visita").forEach(b=>b.onclick=()=>ir(()=>resultado(historico.find(v=>v.entrada==b.dataset.id))));
+  if($("csv"))$("csv").onclick=csv;
+}
+const CAMPOS=[["filial","Loja / filial","text",1],["supervisor","Supervisor (quem visita)","text",1],["gerente","Gerente","text"],["sub2","Subgerente nível II","text"],["sub1","Subgerente nível I","text"],["horario","Horário de funcionamento","text"],["domingos","Abre aos domingos e feriados?","sel"],["abrem","Quantos colaboradores abrem a loja?","number"]];
+function checkin(){
+  const antes=historico.length?historico[historico.length-1].supervisor:"";
+  tela.innerHTML=`<h2>Check-in da visita</h2><form class="caixa" id="f">
+  ${CAMPOS.map(([k,r,t,ob])=>`<label for="${k}">${r}${ob?"":" (opcional)"}</label>`+(t==="sel"?`<select id="${k}"><option></option><option>Sim</option><option>Não</option></select>`:`<input id="${k}" type="${t}" ${t==="number"?'min="0" inputmode="numeric"':""} ${ob?"required":""} value="${k==="supervisor"?esc(antes):""}">`)).join("")}
+  <p class="suave" style="margin-top:12px">O check-in grava data, hora e, se você permitir, a localização.</p>
+  <div class="linha"><button type="button" id="volta">Voltar</button><button class="principal">Fazer check-in</button></div></form>`;
+  $("volta").onclick=()=>ir(inicio);
+  $("f").onsubmit=e=>{e.preventDefault();
+    atual={entrada:Date.now(),resp:{},obs:{},docs:{},plano:{},geral:""};
+    CAMPOS.forEach(([k])=>atual[k]=$(k).value.trim());
+    if(!atual.filial||!atual.supervisor){atual=null;alert("Informe a loja e o supervisor.");return}
+    aba="org";salvar();gps("gpsIn",atual);ir(checklist);
+  };
+}
+function checklist(){
+  const lista=aba==="org"?ORG:VEN;
+  const abaBtn=(k,n,l)=>`<button data-aba="${k}" aria-pressed="${aba===k}">${n}<small>${l?l.length-faltam(l).length+"/"+l.length:"documentos"}</small></button>`;
+  tela.innerHTML=`<p class="suave">${esc(atual.filial)} · check-in às ${hora(atual.entrada)} de ${dataBR(atual.entrada)}</p>
+  <div class="abas">${abaBtn("org","Organização",ORG)}${abaBtn("ven","Vendas",VEN)}${abaBtn("doc","Conferir",null)}</div>
+  ${aba==="doc"?`<div class="caixa"><p class="suave">Conferência de documentos e itens legais. Não entra na nota.</p>${DOCS.map((d,i)=>`<label class="doc"><input type="checkbox" data-doc="${i}" ${atual.docs[i]?"checked":""}>${d}</label>`).join("")}
+  <label for="geral">Observações gerais da visita</label><textarea id="geral">${esc(atual.geral)}</textarea></div>`
+  :lista.map((it,i)=>{const[k,,tp,q]=it,r=atual.resp[k]??"";return `<div class="caixa item" id="${k}"><p id="q-${k}">${i+1}. ${q}</p>
+    ${NUM[tp]?`<input data-num="${k}" type="number" inputmode="decimal" min="${NUM[tp].min??0}" ${NUM[tp].max?`max="${NUM[tp].max}"`:""} step="any" value="${esc(r)}" aria-labelledby="q-${k}"><p class="suave" style="font-weight:400;margin-top:4px">${NUM[tp].dica}</p>`
+    :`<div class="ops" role="group" aria-labelledby="q-${k}">${OPS[tp].map(([o,p])=>`<button class="p${p}" data-k="${k}" data-v="${o}" aria-pressed="${r===o}">${o}</button>`).join("")}</div>`}
+    <details ${atual.obs[k]?"open":""}><summary>Observação</summary><textarea data-obs="${k}" aria-label="Observação">${esc(atual.obs[k])}</textarea></details></div>`}).join("")}
+  <div class="linha"><button id="sair">Salvar e sair</button><button id="cancela">Cancelar visita</button></div>`;
+  tela.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>{aba=b.dataset.aba;checklist();scrollTo(0,0)});
+  tela.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{atual.resp[b.dataset.k]=b.dataset.v;salvar();
+    b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));b.closest(".item").classList.remove("falta");progresso()});
+  tela.querySelectorAll("[data-num]").forEach(i=>i.oninput=()=>{let v=i.value;
+    if(v!==""&&(+v<+i.min||(i.max&&+v>+i.max)))v="";   // fora da faixa não pontua
+    atual.resp[i.dataset.num]=v;salvar();i.closest(".item").classList.remove("falta");progresso()});
+  tela.querySelectorAll("[data-obs]").forEach(t=>t.oninput=()=>{atual.obs[t.dataset.obs]=t.value;salvar()});
+  tela.querySelectorAll("[data-doc]").forEach(c=>c.onchange=()=>{atual.docs[c.dataset.doc]=c.checked;salvar()});
+  if($("geral"))$("geral").oninput=e=>{atual.geral=e.target.value;salvar()};
+  $("sair").onclick=()=>ir(inicio);
+  $("cancela").onclick=()=>{if(confirm("Apagar esta visita em andamento?")){atual=null;try{localStorage.removeItem("rbc-check-atual")}catch(e){}ir(inicio)}};
+  barra.hidden=false;barra.innerHTML=`<div><span id="prog"></span><button class="principal" id="out">Fazer check-out</button></div>`;
+  $("out").onclick=checkout;progresso();
+}
+function progresso(){
+  const total=ORG.length+VEN.length, f=faltam(ORG).length+faltam(VEN).length;
+  $("prog").textContent=(total-f)+" de "+total+" respondidas";
+  [["org",ORG],["ven",VEN]].forEach(([k,l])=>tela.querySelector(`[data-aba=${k}] small`).textContent=l.length-faltam(l).length+"/"+l.length);
+}
+function checkout(){
+  const fo=faltam(ORG), fv=faltam(VEN);
+  if(fo.length||fv.length){
+    aba=fo.length?"org":"ven";checklist();
+    const l=fo.length?fo:fv;l.forEach(it=>$(it[0]).classList.add("falta"));
+    alert("Faltam "+(fo.length+fv.length)+" respostas. Elas estão marcadas em vermelho.");
+    $(l[0][0]).scrollIntoView({block:"center"});return;
+  }
+  if(!confirm("Encerrar a visita e registrar o check-out?"))return;
+  const v=atual;v.saida=Date.now();v.org=Math.round(nota(ORG,v.resp)*10)/10;v.ven=Math.round(nota(VEN,v.resp)*10)/10;
+  historico.push(v);gravar("rbc-check-historico",historico);atual=null;
+  try{localStorage.removeItem("rbc-check-atual")}catch(e){}
+  gps("gpsOut",v);ir(()=>resultado(v));
+}
+function analise(v){
+  const todos=[...ORG,...VEN].map(it=>({it,p:pontos(it,v.resp[it[0]]),area:it[0][0]==="o"?"Organização":"Vendas"}));
+  return{fortes:a=>todos.filter(x=>x.area===a&&x.p===10).sort((a,b)=>b.it[1]-a.it[1]).slice(0,3),
+    melhorar:todos.filter(x=>x.p<10).sort((a,b)=>b.it[1]*(10-b.p)-a.it[1]*(10-a.p))};
+}
+const resposta=(it,v)=>(it[2]==="troco"?"R$ ":"")+v.resp[it[0]];
+function resultado(v){
+  const a=analise(v),[titulo,frase]=perfil(v.org,v.ven),docs=DOCS.filter((d,i)=>!v.docs[i]);
+  const lf=(n)=>a.fortes(n).map(x=>`<li><b>${n}:</b> ${x.it[3]} <span class="suave">(${esc(resposta(x.it,v))})</span></li>`).join("");
+  tela.innerHTML=`<h2>${esc(v.filial)} · ${dataBR(v.entrada)}</h2>
+  <div class="ticket"><div><b>${hora(v.entrada)}</b><span>Check-in</span></div><div><b>${hora(v.saida)}</b><span>Check-out</span></div><div><b>${duracao(v)}</b><span>na loja</span></div></div>
+  <p class="suave" style="margin-top:6px">Gerente: ${esc(v.gerente||"não informado")} · Supervisor: ${esc(v.supervisor)}<br>Local da entrada: <span id="gps-gpsIn">${local(v.gpsIn)}</span> · saída: <span id="gps-gpsOut">${local(v.gpsOut)}</span></p>
+  <div class="notas"><div>Organização<b style="color:${cor(v.org)}">${n1(v.org)}</b></div><div>Vendas<b style="color:${cor(v.ven)}">${n1(v.ven)}</b></div></div>
+  <div class="caixa veredito"><strong>${titulo}</strong>${frase}<p class="suave" style="margin-top:6px">Nível geral: ${nivel(v.org,v.ven)} (média ${n1((v.org+v.ven)/2)}). Área forte a partir de ${CORTE},0.</p></div>
+  <div class="caixa">${mapa([{r:v.filial,o:v.org,v:v.ven}])}</div>
+  <h2>Pontos fortes</h2><div class="caixa"><ul class="pontos">${lf("Organização")+lf("Vendas")||"<li>Nenhum item com nota máxima.</li>"}</ul></div>
+  <h2>Plano de ação</h2><p class="suave" style="margin-bottom:8px">Ordenado pelo que mais pesa na nota. Escreva o que fazer, quem e até quando.</p>
+  ${a.melhorar.map(x=>`<div class="caixa item"><p>${x.it[3]}</p><p class="suave" style="font-weight:400">${x.area} · resposta: ${esc(resposta(x.it,v))}${v.obs[x.it[0]]?" · "+esc(v.obs[x.it[0]]):""}</p><input data-plano="${x.it[0]}" value="${esc(v.plano[x.it[0]])}" placeholder="O que fazer, quem e prazo" aria-label="Plano de ação"></div>`).join("")||'<div class="caixa">Nada a corrigir.</div>'}
+  ${docs.length?`<div class="caixa"><b>Documentos não confirmados</b><p class="suave">${docs.join(", ")}</p></div>`:""}
+  ${v.geral?`<div class="caixa"><b>Observações</b><p>${esc(v.geral)}</p></div>`:""}
+  <div class="linha"><button class="principal" id="img">Salvar imagem (JPG)</button><button id="zap">Enviar resumo no WhatsApp</button></div>
+  <div class="linha"><button id="volta">Voltar ao início</button><button id="apaga">Excluir visita</button></div>
+  ${contato}`;
+  tela.querySelectorAll("[data-plano]").forEach(i=>i.oninput=()=>{v.plano[i.dataset.plano]=i.value;gravar("rbc-check-historico",historico)});
+  $("volta").onclick=()=>ir(inicio);
+  $("apaga").onclick=()=>{if(confirm("Excluir esta visita do histórico? Não dá para desfazer.")){historico=historico.filter(x=>x!==v);gravar("rbc-check-historico",historico);ir(inicio)}};
+  $("zap").onclick=()=>{const plano=a.melhorar.slice(0,5).map(x=>"• "+(v.plano[x.it[0]]||x.it[3])).join("\n");
+    open("https://wa.me/?text="+encodeURIComponent(`📋 *RBC_Check Loja* — ${v.filial}\n📅 ${dataBR(v.entrada)} · ${hora(v.entrada)} às ${hora(v.saida)} (${duracao(v)})\n👤 Gerente: ${v.gerente||"-"}\n\n🗂️ *Organização: ${n1(v.org)}*\n🛒 *Vendas: ${n1(v.ven)}*\n⭐ *${titulo}* — ${frase}\n${plano?"\n🎯 *Prioridades:*\n"+plano:""}`),"_blank")};
+  $("img").onclick=()=>imagem(v);
+}
+function imagem(v){
+  const a=analise(v),[titulo,frase]=perfil(v.org,v.ven),W=1080;
+  const c=document.createElement("canvas"),g=c.getContext("2d");c.width=W;c.height=1800;
+  const font=(s,w=400)=>g.font=`${w} ${s}px system-ui,Roboto,sans-serif`;
+  function quebra(txt,x,y,max,alt){let l="";for(const p of txt.split(" ")){if(g.measureText(l+p).width>max&&l){g.fillText(l,x,y);y+=alt;l=""}l+=p+" "}g.fillText(l,x,y);return y+alt}
+  g.fillStyle="#fff";g.fillRect(0,0,W,1800);g.fillStyle="#04163f";g.fillRect(0,0,W,210);g.fillStyle="#f5b417";g.fillRect(0,210,W,10);
+  g.fillStyle="#fff";font(58,800);g.fillText("RBC_Check Loja",50,90);font(32);g.fillText((v.filial+" · "+dataBR(v.entrada)).slice(0,55),50,142);
+  g.fillText(`Check-in ${hora(v.entrada)} · check-out ${hora(v.saida)} · ${duracao(v)}`,50,185);
+  g.fillStyle="#1b2540";font(30);g.fillText(("Gerente: "+(v.gerente||"-")+" · Supervisor: "+v.supervisor).slice(0,62),50,275);
+  [["Organização",v.org,50],["Vendas",v.ven,560]].forEach(([r,n,x])=>{g.fillStyle="#f3f5fa";g.fillRect(x,310,470,200);g.fillStyle="#1b2540";g.textAlign="center";font(34,600);g.fillText(r,x+235,362);g.fillStyle=n>=CORTE?"#14764a":n>=5?"#8f6200":"#b3261e";font(120,800);g.fillText(n1(n),x+235,480);g.textAlign="left"});
+  g.fillStyle="#04163f";font(46,800);let y=quebra(titulo+" · nível "+nivel(v.org,v.ven),50,580,980,54);font(32);g.fillStyle="#1b2540";y=quebra(frase,50,y,980,44);
+  const secao=(t,itens)=>{y+=36;g.fillStyle="#04163f";font(38,800);g.fillText(t,50,y);y+=50;font(29);g.fillStyle="#1b2540";itens.forEach(s=>y=quebra("• "+s,50,y,980,40)+6)};
+  secao("Pontos fortes",[...a.fortes("Organização").slice(0,2),...a.fortes("Vendas").slice(0,2)].map(x=>x.it[3]));
+  secao("Prioridades",a.melhorar.slice(0,5).map(x=>v.plano[x.it[0]]||x.it[3]));
+  const out=document.createElement("canvas");out.width=W;out.height=Math.min(1800,y+60);const o=out.getContext("2d");o.drawImage(c,0,0);
+  o.fillStyle="#56607a";o.font="26px system-ui,sans-serif";o.fillText("RBC Gestão Inteligente",50,out.height-24);
+  out.toBlob(b=>baixar(b,"RBC_Check "+v.filial.replace(/[^\p{L}\p{N} _-]/gu,"")+".jpg"),"image/jpeg",.92);
+}
+function baixar(blob,nome){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function csv(){
+  const cel=s=>{s=String(s??"");if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const cab=["Data","Loja","Gerente","Supervisor","Check-in","Check-out","Minutos","Organização","Vendas","Perfil",...ORG.map((i,n)=>"Org "+(n+1)+". "+i[3]),...VEN.map((i,n)=>"Ven "+(n+1)+". "+i[3])];
+  const lin=historico.map(v=>[dataBR(v.entrada),v.filial,v.gerente,v.supervisor,hora(v.entrada),hora(v.saida),Math.round((v.saida-v.entrada)/60000),n1(v.org),n1(v.ven),perfil(v.org,v.ven)[0],...[...ORG,...VEN].map(i=>v.resp[i[0]])]);
+  baixar(new Blob(["﻿"+[cab,...lin].map(l=>l.map(cel).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),"RBC_Check_historico.csv");
+}
+inicio();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
