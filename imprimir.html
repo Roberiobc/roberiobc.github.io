@@ -1,0 +1,20 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Calendário de folgas</title>
+<style>body{margin:0;font:16px system-ui,sans-serif;background:#f2f5fa;color:#1a2233;display:grid;place-items:center;min-height:100vh}main{background:#fff;border:1px solid #d9e2f0;border-radius:16px;padding:28px;max-width:420px;text-align:center}button{font:800 16px system-ui,sans-serif;border:0;border-radius:999px;padding:14px 26px;background:#0b4ea2;color:#fff;cursor:pointer}button[disabled]{opacity:.5}</style></head><body>
+<main><h2>Calendário de folgas</h2><p id="m">Preparando o PDF…</p><button id="b" disabled>⬇️ Baixar PDF</button></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* A escala vem depois do # no endereço: fica no aparelho e não é enviada ao servidor. */
+(async()=>{const m=document.getElementById('m'),b=document.getElementById('b');
+  const OK=['setFont','setFontSize','setTextColor','setFillColor','setDrawColor','setLineWidth','setLineDashPattern','rect','roundedRect','line','lines','text'];
+  try{
+    const h=location.hash.slice(1);if(!h)throw new Error('vazio');
+    const bin=atob(h.replace(/-/g,'+').replace(/_/g,'/'));const u=Uint8Array.from(bin,c=>c.charCodeAt(0));
+    const d=JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    const doc=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
+    for(const [f,...a] of d.ops)if(OK.includes(f))doc[f](...a);
+    const name=String(d.name||'Calendario de folgas').replace(/[^\p{L}\p{N} ._-]/gu,'-')+'.pdf';
+    const save=()=>doc.save(name);b.disabled=false;b.onclick=save;save();
+    m.textContent='PDF salvo na pasta Downloads (A4 paisagem). Se não baixou, toque no botão.';
+  }catch(e){m.textContent='Não achei a escala. Volte ao painel e toque em Imprimir de novo.'}
+})();
+</script></body></html>
