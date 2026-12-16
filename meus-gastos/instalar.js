@@ -10,7 +10,25 @@
   const instalado = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); convite = e; if (espera) espera(); });
+  // Contador de instalações (lido na página inicial). Conta uma vez por aparelho e por app.
+  const CONTA = "https://api.counterapi.dev/v1/roberiobc-github-io/";
+  const chave = location.pathname.replace(/\/+$/, "").split("/").pop() || "site";
+  let contando = false;
+  function contar() {
+    try {
+      const k = "rbc-inst-" + chave;
+      if (contando || localStorage.getItem(k)) return;
+      contando = true;
+      fetch(CONTA + chave + "/up", { cache: "no-store" })
+        .then(r => { if (r.ok) localStorage.setItem(k, "1"); })
+        .catch(() => {})
+        .finally(() => { contando = false; });
+    } catch (e) {}
+  }
+  if (instalado()) contar(); // abriu como app instalado (cobre iPhone, que não avisa a instalação)
+
   addEventListener("appinstalled", () => {
+    contar();
     convite = null;
     document.querySelectorAll("[data-baixar]").forEach(b => b.hidden = true);
     painel("App instalado", ["Procure o ícone do app na tela inicial ou na lista de aplicativos."]);
