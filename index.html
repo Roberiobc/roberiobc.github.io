@@ -81,6 +81,12 @@
   }
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cartao{transition:none}}
 </style>
+<style>
+.contador{margin:26px auto 0;max-width:460px;text-align:center;padding:14px 18px;border-radius:16px;background:#04163f;color:#fff;font-weight:600}
+.contador b{display:block;font-size:2.2rem;line-height:1.1;color:#f5b417}
+.contador small{display:block;margin-top:6px;color:#c9d3ea;font-weight:500}
+.cartao .inst-n{display:block;margin-top:8px;font-size:.85rem;color:#56607a}
+</style>
 </head>
 <body>
 
@@ -129,6 +135,7 @@
       <p class="sub">Soluções desenvolvidas para a rotina de gestão.</p>
       <div class="filtros" id="filtros"></div>
       <div class="tres" id="lista"></div>
+      <p id="contador" class="contador" hidden></p>
     </div>
   </section>
 
@@ -191,6 +198,20 @@ filtros.hidden = new Set(trabalhos.map(t => t.tipo)).size < 2;
   filtros.appendChild(b);
 });
 mostrar("Todos");
+
+// ===== Contador de apps instalados =====
+(async () => {
+  const base = "https://api.counterapi.dev/v1/roberiobc-github-io/";
+  const chaves = trabalhos.filter(t => t.tipo==="Aplicativo" && t.link).map(t => t.link.replace(/\/+$/,""));
+  const ler = async k => { try { const r = await fetch(base+k, {cache:"no-store"}); if(!r.ok) return 0; const j = await r.json(); return Number(j.count)||0; } catch(e){ return null; } };
+  const vals = await Promise.all(chaves.map(ler));
+  if (vals.every(v => v===null)) return;
+  const total = vals.reduce((a,v)=>a+(v||0),0);
+  const el = document.getElementById("contador");
+  const det = chaves.map((k,i)=>{ const t = trabalhos.find(x=>x.link.replace(/\/+$/,"")===k); return t.nome+": "+(vals[i]||0); }).join(" · ");
+  el.innerHTML = "<b>"+total.toLocaleString("pt-BR")+"</b>"+(total===1?"app instalado":"apps instalados")+"<small>"+det+"</small>";
+  el.hidden = false;
+})();
 </script>
 </body>
 </html>
