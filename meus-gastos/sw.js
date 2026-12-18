@@ -1,6 +1,6 @@
 // Página e instalar.js: sempre a versão mais nova quando há internet (cópia salva só offline). Bibliotecas e ícones: cópia salva.
-const CACHE = "rbc-gastos-v5";
-const ARQUIVOS = ["./","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","instalar.js","lib/echarts.min.js","lib/echarts-gl.min.js","lib/xlsx.full.min.js"];
+const CACHE = "rbc-gastos-v6";
+const ARQUIVOS = ["./","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","instalar.js","lib/echarts.min.js","lib/xlsx.full.min.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, {cache:"reload"}))))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("rbc-gastos-") && k !== CACHE).map(k => caches.delete(k)))));
