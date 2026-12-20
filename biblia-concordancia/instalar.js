@@ -22,7 +22,7 @@
       const k = "rbc-inst-" + chave;
       if (contando || localStorage.getItem(k)) return;
       contando = true;
-      fetch(CONTA + chave + "/up", { cache: "no-store" })
+      fetch(CONTA + chave, { cache: "no-store" })
         .then(r => { if (r.ok) localStorage.setItem(k, "1"); })
         .catch(() => {})
         .finally(() => { contando = false; });
