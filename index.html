@@ -164,7 +164,7 @@ const trabalhos = [
   {tipo:"Aplicativo",   icone:"calculadora", nome:"RBC_Calc. Margem%",           texto:"Calculadora de preço, margem e desconto. Instala no celular e funciona sem internet.", link:"calc-margem/", botao:"Abrir app →"},
   {tipo:"Aplicativo",   icone:"prancheta",   nome:"RBC_Check Loja",               texto:"Checklist de visita com check-in, check-out e nota da gestão em organização e vendas.", link:"check-loja/", botao:"Abrir app →"},
   {tipo:"Aplicativo",   icone:"carteira",    nome:"RBC_Meus Gastos",              texto:"Gestão financeira pessoal com gráficos 3D, lançamentos fixos, plano 50-30-20 e saída das dívidas. Instala no celular.", link:"meus-gastos/", botao:"Abrir app →"},
-  {tipo:"Aplicativo",   icone:"agenda",      nome:"RBC_Bíblia e Concordância",    texto:"Bíblia offline com concordância, línguas originais, notas dispensacionalistas e plano de leitura. Instala no celular.", link:"biblia-concordancia/", botao:"Abrir app →"}
+  {tipo:"Aplicativo",   icone:"agenda",      nome:"RBC_Bíblia e Concordância",    texto:"Bíblia offline com concordância, línguas originais e plano de leitura. Instala no celular.", link:"biblia-concordancia/", baixar:true, botao:"Abrir app →"}
 ];
 
 // ===== Daqui para baixo não precisa alterar =====
@@ -189,6 +189,7 @@ function mostrar(filtro){
       <h3>${t.nome}</h3>
       <p>${t.texto}</p>
       ${t.link ? `<a href="${t.link}">${t.botao || "Ver demonstração →"}</a>` : `<span class="breve">Demonstração em breve</span>`}
+            ${t.baixar ? `<a class="baixar" href="${t.link}?instalar=1" style="display:inline-block;margin-top:10px;padding:10px 16px;border-radius:999px;background:var(--ouro);color:var(--marinho);font-weight:800">⬇ Baixar o APP</a>` : ""}
     </article>`).join("");
   filtros.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.textContent===filtro));
 }
