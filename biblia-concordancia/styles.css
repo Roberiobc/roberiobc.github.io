@@ -303,3 +303,10 @@ details.suger summary{cursor:pointer;font-weight:800;color:var(--sec-lex);min-he
 .lex.foco{outline:3px solid var(--ouro);outline-offset:2px;border-radius:10px;transition:outline .3s}
 [data-theme="contraste"] .ws{text-decoration-color:#ffff66}
 .v.so-nota .n{text-decoration:underline;text-decoration-color:var(--ouro);text-decoration-thickness:2px;text-underline-offset:3px}
+
+.sec.s-trad{--c:var(--sec-teo)}
+.sec.s-trad .etiqueta{color:var(--sec-teo)}
+blockquote.trad{margin:10px 0;padding:10px 12px;border-left:3px solid #c79a3b;background:var(--bg2);border-radius:0 10px 10px 0}
+blockquote.trad p{margin:0 0 6px;font-size:.95rem;line-height:1.5}
+blockquote.trad footer{font-size:.78rem;color:var(--suave)}
+blockquote.trad footer a{color:inherit;text-decoration:underline}

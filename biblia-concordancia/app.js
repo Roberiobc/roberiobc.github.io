@@ -99,8 +99,8 @@ async function getBiblia(id) {
 }
 async function getEstudo() {
   if (ESTUDO) return ESTUDO;
-  const [S, N] = await Promise.all([getJSON("data/study/strong.json"), getJSON("data/study/notes.json")]);
-  ESTUDO = { S, D: N.dispensacoes, N: N.versiculos };
+  const [S, N, T] = await Promise.all([getJSON("data/study/strong.json"), getJSON("data/study/notes.json"), getJSON("data/study/tradicao.json").catch(() => ({ v: {} }))]);
+  ESTUDO = { S, D: N.dispensacoes, N: N.versiculos, T: T.v };
   return ESTUDO;
 }
 const nomeLivro = b => META[b][0];
@@ -153,7 +153,7 @@ function indiceKW(E) {
   return KW;
 }
 function marcarPalavras(t, b, c, v, E) {
-  const nota = E && E.N[`${b}.${c}.${v}`], K = E && indiceKW(E);
+  const nota = E && (E.N[`${b}.${c}.${v}`] || E.T[`${b}.${c}.${v}`]), K = E && indiceKW(E);
   if (!K) return { html: esc(t), tem: false };
   const lista = K[ehAT(b) ? "H" : "G"];
   let out = "", ult = 0, n = 0, m; const re = /[\p{L}]+/gu;
@@ -541,6 +541,12 @@ async function abrirEstudo(b, c, v, verId, foco) {
     if (sug.length >= 8) break;
   }
   const minha = est.notas[chave] || "";
+  const trad = E.T[chave] || [];
+  const secTrad = trad.length ? `
+  <section class="sec s-trad"><span class="etiqueta">Vozes da tradição · pais e mestres da Igreja</span>
+    <p class="aviso-teo">Trechos de comentaristas antigos (séc. II–XI) de domínio público, com autor, obra e link da fonte. A tradução para o português é <b>livre e resumida</b> a partir do inglês; confira sempre a fonte. São leituras históricas, não texto bíblico.</p>
+    ${trad.map(e => `<blockquote class="trad"><p>${esc(e.t)}</p><footer><b>${esc(e.a)}</b>${e.y ? ` (c. ${e.y})` : ""} · <i>${esc(e.o)}</i> · <a href="${esc(e.u)}" target="_blank" rel="noopener">fonte ↗</a></footer></blockquote>`).join("")}
+  </section>` : "";
   const html = `
   <section class="sec s-texto"><span class="etiqueta">Texto bíblico explícito</span>
     <blockquote>${esc(texto)}</blockquote>
@@ -563,7 +569,7 @@ async function abrirEstudo(b, c, v, verId, foco) {
       <p class="suave" style="font-size:.76rem;margin-top:6px">Esquema clássico de sete dispensações (síntese). Os limites são aproximados.</p></div>
     ${nota ? `<div class="nota-teo"><div class="fonte">${esc(nota.f)}</div><p>${esc(nota.n)}</p></div>` : `<p class="suave" style="margin-top:8px">Sem nota específica para este versículo. Use o campo abaixo para registrar a sua.</p>`}
     <h3 class="sub">Minha anotação</h3>
-    <textarea class="minha-nota" id="minhaNota" placeholder="Escreva aqui seu estudo deste versículo (salvo neste aparelho)…" aria-label="Minha anotação">${esc(minha)}</textarea></section>`;
+    <textarea class="minha-nota" id="minhaNota" placeholder="Escreva aqui seu estudo deste versículo (salvo neste aparelho)…" aria-label="Minha anotação">${esc(minha)}</textarea></section>${secTrad}`;
   const corpo = $("#painelCorpo"); corpo.innerHTML = html; corpo.scrollTop = 0;
   if (foco) {   // leva direto ao cartão da palavra tocada e o destaca
     const alvo = corpo.querySelector(`[data-lex="${foco}"]`);
