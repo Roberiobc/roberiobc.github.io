@@ -96,10 +96,10 @@
         ["Toque em <b>Adicionar</b>. O ícone aparece junto dos seus apps e abre sem internet.", figAdicionar]
       ], "No iPhone e iPad a Apple não deixa nenhum site instalar sozinho por um botão. São só 3 toques:");
     }
-    if (android) return painel("Instalar pelo menu",
-      [["Abra o menu do navegador (<b>⋮</b> ou <b>☰</b>).", `<div class="fig"><span class="ico dest">${svgPontos}</span><span>Canto superior direito do Chrome</span></div>`],
-       "Escolha <b>Instalar app</b>, <b>Adicionar à tela inicial</b> ou <b>Adicionar ao telefone</b>.", "Confirme em <b>Instalar</b> ou <b>Adicionar</b>."],
-      "Este navegador não abriu a instalação automática. Se o app já está instalado, abra pelo ícone.");
+    if (android) return painel("Instalar no Android",
+      [["Toque no menu <b>⋮</b> (três pontinhos) no canto superior direito.", `<div class="fig"><span class="ico dest">${svgPontos}</span><span>Se aparecer <b>Abrir no Chrome</b>, toque nele primeiro: você está dentro de outro aplicativo.</span></div>`],
+       "Escolha <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).", "Confirme em <b>Instalar</b>. O ícone <b>Bíblia</b> aparece na tela inicial e abre sem a barra do navegador."],
+      "O Chrome não abriu a instalação automática. Pelo menu ela é igual:");
     if (/Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Edg\//.test(ua)) return painel("Instalar no Mac",
       ["No menu do Safari, abra <b>Arquivo</b>.", "Escolha <b>Adicionar ao Dock</b>."]);
     if (/Firefox\//.test(ua)) return painel("Use o Chrome ou o Edge", ["Copie o link.", "Abra no <b>Chrome</b> ou no <b>Edge</b> e toque de novo no botão."], "", true);

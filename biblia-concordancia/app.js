@@ -538,8 +538,7 @@ async function renderMais() {
   const stat = await Promise.all(VERS.map(v => emCache(v.arquivo.replace(/\.json$/, "-2.json"))));
   el.innerHTML = `
     <h2 class="t">Mais</h2>
-    <div class="cartao">${inst ? "<b>✓ App instalado</b><p class=\"suave\">Você está usando o app. Funciona sem internet.</p>"
-      : `<b>Instale o app no seu aparelho</b><p class="suave">Android, iPhone e computador. Depois do primeiro acesso, funciona 100% sem internet.</p><div class="acoes"><button class="btn ouro" data-baixar>Baixar o APP</button></div>`}</div>
+    <div class="cartao"><b>${inst ? "✓ Aberto como app instalado" : "Instale o app no seu aparelho"}</b><p class="suave">${inst ? "Você já está usando o app instalado. Se quiser instalar de novo, use o botão abaixo." : "Android, iPhone e computador. Depois do primeiro acesso, funciona 100% sem internet."}</p><div class="acoes"><button class="btn ouro" data-baixar>Baixar o APP</button></div><p class="suave" style="font-size:.78rem;margin-top:8px">Modo atual: ${inst ? "app instalado" : "navegador"}</p></div>
     <h2 class="t">Versão da Bíblia</h2>
     <div class="lista-op">${VERS.map((v, i) => `<button class="op ${v.id === prefs.versao ? "sel" : ""}" data-ver="${v.id}" aria-pressed="${v.id === prefs.versao}"><span class="t"><b>${esc(v.nome)} (${esc(v.sigla)})</b><small>${esc(v.ano)} · ${esc(v.licenca)}. ${esc(v.obs)}</small></span><span class="selo ${stat[i] ? "ok" : ""}">${stat[i] ? "offline ✓" : "baixar"}</span></button>`).join("")}</div>
     <h2 class="t" style="margin-top:16px">Estudo</h2>
@@ -610,7 +609,7 @@ function registrarSW() {
 }
 // Faixa "Baixar o APP" (reforço do botão do topo) e atalho ?instalar=1 vindo do portfólio
 function faixaInstalar() {
-  if (!window.RBCInstalar || RBCInstalar.instalado()) return;
+  if (!window.RBCInstalar || RBCInstalar.instalado()) { if (RBCInstalar.instalado()) return; }
   const veioDoSite = /[?&]instalar=1/.test(location.search);
   let fechada = false;
   try { fechada = Date.now() - Number(localStorage.getItem("bc.faixa") || 0) < 3 * 864e5; } catch (e) {}
@@ -639,7 +638,6 @@ async function iniciar() {
   $("#btnAa").onclick = abrirAparencia;
   $$(".nav button").forEach(b => { b.onclick = () => { if (painelAberto) fecharPainel(); mostrarAba(b.dataset.aba); }; });
   document.addEventListener("click", e => { if (e.target.closest("[data-baixar]") && window.RBCInstalar) RBCInstalar.instalar(); });
-  if (window.RBCInstalar && RBCInstalar.instalado()) $("#btnBaixar").hidden = true;
   faixaInstalar();
   try { await carregarBase(); }
   catch (e) { $("#v-ler").innerHTML = '<p class="vazio">Não foi possível carregar os dados. Abra o app uma vez com internet para baixar a Bíblia.</p>'; registrarSW(); return; }
