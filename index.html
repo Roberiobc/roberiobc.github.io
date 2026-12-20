@@ -203,9 +203,9 @@ mostrar("Todos");
 
 // ===== Contador de apps instalados =====
 (async () => {
-  const base = "https://api.counterapi.dev/v1/roberiobc-github-io/";
+  const base = "https://abacus.jasoncameron.dev/get/roberiobc-github-io/";
   const chaves = trabalhos.filter(t => t.tipo==="Aplicativo" && t.link).map(t => t.link.replace(/\/+$/,""));
-  const ler = async k => { try { const r = await fetch(base+k, {cache:"no-store"}); if(!r.ok) return 0; const j = await r.json(); return Number(j.count)||0; } catch(e){ return null; } };
+  const ler = async k => { try { const r = await fetch(base+k, {cache:"no-store"}); if(!r.ok) return 0; const j = await r.json(); return Number(j.value)||0; } catch(e){ return null; } };
   const vals = await Promise.all(chaves.map(ler));
   if (vals.every(v => v===null)) return;
   const total = vals.reduce((a,v)=>a+(v||0),0);
