@@ -14,7 +14,7 @@
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); convite = e; if (espera) espera(); });
 
   // ---- contador de instalações (lido na página inicial) ----
-  const CONTA = "https://api.counterapi.dev/v1/roberiobc-github-io/";
+  const CONTA = "https://abacus.jasoncameron.dev/hit/roberiobc-github-io/";
   const chave = location.pathname.replace(/\/+$/, "").split("/").pop() || "site";
   let contando = false;
   function contar() {
