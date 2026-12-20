@@ -273,3 +273,12 @@ details.suger summary{cursor:pointer;font-weight:800;color:var(--sec-lex);min-he
 .faixa-baixar .fx{width:36px;height:44px;font-size:1.5rem;color:#cdd6ee}
 [data-theme="contraste"] .faixa-baixar{background:#000;border-color:#ffff66}
 [data-theme="contraste"] .faixa-baixar .fb{background:#ffff66;color:#000}
+
+/* Início: livros como links */
+.livros-inicio .livro-link{min-height:46px;border:2px solid var(--linha);border-radius:12px;padding:0 10px;font-weight:700;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:6px;color:inherit;text-decoration:none}
+.livros-inicio .livro-link i{font-style:normal;font-size:.72rem;color:var(--suave);white-space:nowrap}
+.livros-inicio .livro-link.ok{border-color:#1f7a46}
+.livros-inicio .livro-link:active{background:var(--linha)}
+.continuar{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px;padding:14px 16px;border-radius:14px;background:var(--acento);color:#fff;text-decoration:none}
+.continuar small{opacity:.85;font-weight:700}.continuar b{font-size:1.2rem}.continuar span{align-self:flex-end;font-weight:800}
+[data-theme="contraste"] .continuar{background:#ffff66;color:#000}

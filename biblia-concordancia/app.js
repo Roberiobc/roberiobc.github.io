@@ -227,6 +227,25 @@ function marcarCapitulo(b, c, on) {
   salvarEst(); verificarMedalhas();
 }
 
+/* ========== 5b) INÍCIO: todos os livros, com link direto ========== */
+function renderInicio() {
+  const el = $("#v-inicio");
+  const cartao = (b) => { const tot = nCaps(b); let n = 0; for (let c = 1; c <= tot; c++) if (lido(b, c)) n++;
+    return `<a class="livro-link ${n === tot ? "ok" : ""}" href="#l/${b}" data-livro-ir="${b}"><span>${esc(nomeLivro(b))}</span><i>${n === tot ? "✓" : n ? n + "/" + tot : tot + " cap."}</i></a>`; };
+  const ult = META[prefs.b] ? `<a class="continuar" href="#l/${prefs.b}/${prefs.c}" data-livro-ir="${prefs.b}" data-cap="${prefs.c}"><small>Continuar de onde parei</small><b>${esc(refTxt(prefs.b, prefs.c))}</b><span>${esc(versaoInfo(prefs.versao).sigla)} ›</span></a>` : "";
+  el.innerHTML = `<h2 class="t">Bíblia e Concordância</h2>${ult}
+    <h3 class="sub">Antigo Testamento · 39 livros</h3><div class="grade-livros livros-inicio">${META.slice(0, 39).map((_, b) => cartao(b)).join("")}</div>
+    <h3 class="sub">Novo Testamento · 27 livros</h3><div class="grade-livros livros-inicio">${META.slice(39).map((_, i) => cartao(i + 39)).join("")}</div>
+    <p class="suave" style="font-size:.8rem;margin:14px 0">Toque em um livro para abrir no capítulo 1. Para ir a outro capítulo, use o título na aba Ler.</p>`;
+  if (!el.dataset.ligado) {
+    el.dataset.ligado = "1";
+    el.addEventListener("click", e => {
+      const a = e.target.closest("[data-livro-ir]"); if (!a) return;
+      e.preventDefault(); irPara(+a.dataset.livroIr, a.dataset.cap ? +a.dataset.cap : 1);
+    });
+  }
+}
+
 /* ========== 6) CONCORDÂNCIA (busca por trecho, sem acento, em ordem canônica) ========== */
 const busca = { q: "", escopo: "todos", inteira: false, livro: null, mostrar: 50, ver: null, pronta: false };
 async function indice(id) {
@@ -594,12 +613,12 @@ function importar(arq) {
 }
 
 /* ========== 10) ABAS, INICIALIZAÇÃO E SERVICE WORKER ========== */
-let abaAtual = "ler";
+let abaAtual = "inicio";
 function mostrarAba(a, op = {}) {
   abaAtual = a;
   $$(".vista").forEach(v => { v.hidden = v.id !== "v-" + a; });
   $$(".nav button").forEach(b => { if (b.dataset.aba === a) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  if (a === "ler") renderLer(op.v); else if (a === "buscar") renderBuscar(); else if (a === "plano") renderPlano(); else renderMais();
+  if (a === "inicio") renderInicio(); else if (a === "ler") renderLer(op.v); else if (a === "buscar") renderBuscar(); else if (a === "plano") renderPlano(); else renderMais();
   if (!(a === "ler" && op.v)) scrollTo(0, 0);
 }
 function registrarSW() {
@@ -642,7 +661,8 @@ async function iniciar() {
   faixaInstalar();
   try { await carregarBase(); }
   catch (e) { $("#v-ler").innerHTML = '<p class="vazio">Não foi possível carregar os dados. Abra o app uma vez com internet para baixar a Bíblia.</p>'; registrarSW(); return; }
-  mostrarAba("ler");
+  const m = location.hash.match(/^#l\/(\d+)(?:\/(\d+))?/);
+  if (m && META[+m[1]]) irPara(+m[1], Math.min(Math.max(+m[2] || 1, 1), nCaps(+m[1]))); else mostrarAba("inicio");
   registrarSW();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
