@@ -562,8 +562,8 @@ async function abrirEstudo(b, c, v, verId, foco) {
       <p class="suave" style="font-size:.8rem">Sugestões por palavra em português; confirme no texto original antes de concluir.</p>${sug.map(code => cartaoLex(code, E.S)).join("")}</details>` : ""}
     <div class="acoes"><button class="btn ghost peq" data-lexico>Abrir léxico completo</button></div></section>
 
-  <section class="sec s-teo"><span class="etiqueta">Nota teológica · inferência dispensacionalista</span>
-    <p class="aviso-teo">Isto é <b>interpretação</b>, não texto bíblico. Segue a linha dispensacionalista clássica (domínio público: Scofield 1917, Darby, Bullinger). Outras tradições leem de modo diferente: confira sempre o texto.</p>
+  <section class="sec s-teo"><span class="etiqueta">Nota teológica</span>
+    <p class="aviso-teo">Isto é <b>interpretação</b>, não texto bíblico. Fontes de domínio público (Scofield, Darby, Bullinger). Outras tradições leem de modo diferente: confira sempre o texto.</p>
     <div class="disp"><h4>Dispensação neste trecho: ${esc(disp.nome)}</h4>
       <dl><dt>Responsabilidade</dt><dd>${esc(disp.resp)}</dd><dt>Falha</dt><dd>${esc(disp.falha)}</dd><dt>Juízo</dt><dd>${esc(disp.juizo)}</dd></dl>
       <p class="suave" style="font-size:.76rem;margin-top:6px">Esquema clássico de sete dispensações (síntese). Os limites são aproximados.</p></div>
@@ -744,7 +744,7 @@ async function renderMais() {
     <div class="cartao sobre">
       <h3>Textos bíblicos</h3><p>Somente traduções em domínio público ou de licença aberta. Não há NAA, ARA, NVI, KJA nem ARC moderna (protegidas por direitos autorais). Textos de damarals/biblias e seven1m/open-bibles (eBible.org). Créditos exigidos pelas licenças:</p><ul style="margin:0 0 8px 18px;font-size:.88rem">${VERS.filter(v => v.credito).map(v => `<li>${esc(v.credito)}</li>`).join("")}</ul>
       <h3>Línguas originais</h3><p>Léxico inicial no formato de Strong (domínio público). Sempre confira o texto original em uma edição crítica.</p>
-      <h3>Notas teológicas</h3><p>São sínteses na linha dispensacionalista clássica (Scofield 1917, Darby, Bullinger), apresentadas separadas do texto bíblico e do léxico. São inferências teológicas, não o texto sagrado.</p>
+      <h3>Notas teológicas</h3><p>São sínteses de autores clássicos (Scofield 1917, Darby, Bullinger), apresentadas separadas do texto bíblico e do léxico. São inferências teológicas, não o texto sagrado.</p>
       <h3>Privacidade</h3><p>Tudo fica no seu aparelho. Não há login nem servidor.</p>
       <h3>Como ampliar</h3><p>Veja o arquivo LEIAME.md do projeto: como incluir outra versão em JSON e como acrescentar notas e termos.</p></div>`;
   window.RBCConvite && RBCConvite.montar();
