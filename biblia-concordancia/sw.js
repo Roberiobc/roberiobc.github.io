@@ -3,7 +3,7 @@
    - Casca do app (HTML/CSS/JS/ícones): rede primeiro, com cópia salva como reserva (sempre a versão nova quando há internet).
    - Dados (/data/): cópia salva primeiro (a Bíblia não muda); versões ainda não baixadas são salvas na primeira abertura.
    Para publicar uma atualização, troque o número em VERSAO. */
-const VERSAO = "bc-v16";
+const VERSAO = "bc-v17";
 const CACHE_CASCA = VERSAO + "-casca";
 const CACHE_DADOS = "bc-dados-v1";           // dados bíblicos: só troque se mudar o conteúdo dos JSONs
 const CASCA = [
@@ -45,6 +45,10 @@ self.addEventListener("fetch", e => {
     e.respondWith((async () => {
       const c = await caches.open(CACHE_DADOS);
       const salvo = await c.match(req, { ignoreSearch: true });
+      if (url.pathname.includes("/data/study/")) {   // estudo (arquivos pequenos): rede primeiro, para receber correções; sem internet usa a cópia salva
+        try { const r = await fetch(req, { cache: "no-cache" }); if (r.ok) { c.put(req, r.clone()); return r; } } catch (_) {}
+        if (salvo) return salvo;
+      }
       if (salvo) return salvo;
       const r = await fetch(req);
       if (r.ok) c.put(req, r.clone());
