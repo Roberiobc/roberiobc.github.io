@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Bíblia e Concordância",
+  "short_name": "Bíblia",
+  "description": "Bíblia offline com concordância, estudo das línguas originais, notas dispensacionalistas e plano de leitura.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#04163f",
+  "theme_color": "#04163f",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
