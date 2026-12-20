@@ -264,3 +264,12 @@ details.suger summary{cursor:pointer;font-weight:800;color:var(--sec-lex);min-he
   background:var(--marinho);color:#fff;border:2px solid var(--ouro);border-radius:14px;padding:12px 14px;font-weight:700;text-align:center;box-shadow:var(--sombra);animation:sobe .25s ease}
 @media (min-width:700px){.vista{padding-top:18px}.grade-livros{grid-template-columns:repeat(3,1fr)}.medalhas{grid-template-columns:repeat(4,1fr)}}
 @media print{.topo,.nav{display:none}body{padding:0}}
+
+/* Faixa de instalação (acima da barra inferior) */
+.faixa-baixar{position:fixed;left:10px;right:10px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px);z-index:30;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:16px;background:#04163f;color:#fff;box-shadow:0 8px 24px rgba(4,22,63,.35);border:2px solid #f5b417}
+.faixa-baixar .ft{flex:1;display:flex;flex-direction:column;line-height:1.2;font-size:.95rem}
+.faixa-baixar small{color:#cdd6ee;font-size:.74rem}
+.faixa-baixar .fb{min-height:44px;padding:0 14px;border-radius:12px;background:#f5b417;color:#04163f;font-weight:800;font-size:.9rem}
+.faixa-baixar .fx{width:36px;height:44px;font-size:1.5rem;color:#cdd6ee}
+[data-theme="contraste"] .faixa-baixar{background:#000;border-color:#ffff66}
+[data-theme="contraste"] .faixa-baixar .fb{background:#ffff66;color:#000}

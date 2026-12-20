@@ -608,12 +608,39 @@ function registrarSW() {
   const reg = () => navigator.serviceWorker.register("sw.js").catch(() => {});
   if (document.readyState === "complete") reg(); else addEventListener("load", reg);
 }
+// Faixa "Baixar o APP" (reforço do botão do topo) e atalho ?instalar=1 vindo do portfólio
+function faixaInstalar() {
+  if (!window.RBCInstalar || RBCInstalar.instalado()) return;
+  const veioDoSite = /[?&]instalar=1/.test(location.search);
+  let fechada = false;
+  try { fechada = Date.now() - Number(localStorage.getItem("bc.faixa") || 0) < 3 * 864e5; } catch (e) {}
+  if (veioDoSite) {
+    const d = document.createElement("dialog"); d.className = "inst";
+    d.innerHTML = `<h3>Instalar Bíblia e Concordância</h3>
+      <p class="nota">${RBCInstalar.ios ? "No iPhone e iPad são 3 toques rápidos. Eu te mostro como." : "Um toque e o app fica na sua tela inicial, funcionando sem internet."}</p>
+      <button type="button" data-baixar data-ok2>${RBCInstalar.ios ? "Ver como adicionar" : "Baixar o APP"}</button>
+      <button type="button" class="outro" data-fechar>Agora não</button>`;
+    d.querySelector("[data-fechar]").onclick = () => d.close();
+    d.querySelector("[data-ok2]").addEventListener("click", () => d.close());
+    d.onclose = () => d.remove();
+    document.body.appendChild(d); d.showModal();
+    return;
+  }
+  if (fechada) return;
+  const f = document.createElement("div"); f.className = "faixa-baixar";
+  f.innerHTML = `<span class="ft"><b>Instale o app</b><small>Funciona sem internet, como um aplicativo</small></span>
+    <button type="button" class="fb" data-baixar>${RBCInstalar.rotulo}</button>
+    <button type="button" class="fx" aria-label="Fechar aviso">×</button>`;
+  f.querySelector(".fx").onclick = () => { f.remove(); try { localStorage.setItem("bc.faixa", String(Date.now())); } catch (e) {} };
+  document.body.appendChild(f);
+}
 async function iniciar() {
   aplicarAparencia();
   $("#btnAa").onclick = abrirAparencia;
   $$(".nav button").forEach(b => { b.onclick = () => { if (painelAberto) fecharPainel(); mostrarAba(b.dataset.aba); }; });
   document.addEventListener("click", e => { if (e.target.closest("[data-baixar]") && window.RBCInstalar) RBCInstalar.instalar(); });
   if (window.RBCInstalar && RBCInstalar.instalado()) $("#btnBaixar").hidden = true;
+  faixaInstalar();
   try { await carregarBase(); }
   catch (e) { $("#v-ler").innerHTML = '<p class="vazio">Não foi possível carregar os dados. Abra o app uma vez com internet para baixar a Bíblia.</p>'; registrarSW(); return; }
   mostrarAba("ler");
