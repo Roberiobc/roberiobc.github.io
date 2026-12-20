@@ -282,3 +282,9 @@ details.suger summary{cursor:pointer;font-weight:800;color:var(--sec-lex);min-he
 .continuar{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px;padding:14px 16px;border-radius:14px;background:var(--acento);color:#fff;text-decoration:none}
 .continuar small{opacity:.85;font-weight:700}.continuar b{font-size:1.2rem}.continuar span{align-self:flex-end;font-weight:800}
 [data-theme="contraste"] .continuar{background:#ffff66;color:#000}
+
+/* menu discreto ao tocar no versículo */
+.menu-v{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
+.menu-v button{font-size:.74rem;font-weight:700;line-height:1;padding:6px 10px;border-radius:999px;border:1px solid var(--linha);background:var(--card);color:var(--suave);white-space:nowrap}
+.menu-v button:active{background:var(--linha)}
+[data-theme="contraste"] .menu-v button{border-color:#ffff66;color:#ffff66;background:#000}

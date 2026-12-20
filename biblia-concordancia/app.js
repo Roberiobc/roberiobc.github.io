@@ -173,6 +173,25 @@ async function renderLer(v) {
     if (p) { p.classList.add("sel"); setTimeout(() => p.scrollIntoView({ block: "center" }), 60); setTimeout(() => p.classList.remove("sel"), 4500); }
   } else window.scrollTo(0, 0);
 }
+// Toque no versículo: mostra, ao lado, um menu discreto (copiar / abrir estudo)
+function fecharMenuVerso() { $$(".menu-v").forEach(m => { m.parentElement.classList.remove("sel"); m.remove(); }); }
+function menuVerso(p) {
+  const aberto = !!p.querySelector(".menu-v"); fecharMenuVerso(); if (aberto) return;
+  const m = document.createElement("span"); m.className = "menu-v";
+  m.innerHTML = '<button type="button" data-mv="copiar">Copiar vers.</button><button type="button" data-mv="estudo">Abrir estudo</button>';
+  p.appendChild(m); p.classList.add("sel");
+}
+async function acaoVerso(acao, p) {
+  if (!p) return;
+  const v = +p.dataset.v, b = prefs.b, c = prefs.c;
+  fecharMenuVerso();
+  if (acao === "estudo") { abrirEstudo(b, c, v); return; }
+  try {
+    const bib = await getBiblia(prefs.versao), texto = (bib[b][c - 1] || [])[v - 1] || "";
+    await navigator.clipboard.writeText(`${refTxt(b, c, v)} (${versaoInfo(prefs.versao).sigla}) — ${texto}`); aviso("Versículo copiado");
+  } catch (_) { aviso("Não foi possível copiar"); }
+}
+document.addEventListener("click", e => { if (!e.target.closest(".v")) fecharMenuVerso(); });
 function ligarLer() {
   const el = $("#v-ler");
   const ir = (d) => { const n = vizinho(prefs.b, prefs.c, d); if (n) irPara(n[0], n[1]); };
@@ -185,11 +204,13 @@ function ligarLer() {
   if (bl) bl.onclick = () => { marcarCapitulo(prefs.b, prefs.c, !lido(prefs.b, prefs.c)); renderLer(); };
   const t = $("#texto", el); if (!t) return;
   t.onclick = e => {
+    const mb = e.target.closest("[data-mv]");
+    if (mb) { acaoVerso(mb.dataset.mv, mb.closest(".v")); return; }
     const p = e.target.closest(".v"); if (!p) return;
-    if (String(getSelection()).length > 0) return;       // não abre o estudo se a pessoa está selecionando texto
-    abrirEstudo(prefs.b, prefs.c, +p.dataset.v);
+    if (String(getSelection()).length > 0) return; // não abre o menu se a pessoa está selecionando texto
+    menuVerso(p);
   };
-  t.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { const p = e.target.closest(".v"); if (p) { e.preventDefault(); abrirEstudo(prefs.b, prefs.c, +p.dataset.v); } } };
+  t.onkeydown = e => { if (e.target.closest("[data-mv]")) return; if (e.key === "Enter" || e.key === " ") { const p = e.target.closest(".v"); if (p) { e.preventDefault(); menuVerso(p); } } };
   let x0 = 0, y0 = 0;                                     // deslizar: capítulo anterior/próximo
   t.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   t.addEventListener("touchend", e => {
