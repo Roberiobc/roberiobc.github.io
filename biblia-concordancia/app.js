@@ -210,13 +210,26 @@ function abrirSeletor() {
   };
   const caps = (b) => `<button class="btn ghost peq" data-voltar>← Livros</button><h3 class="sub">${esc(nomeLivro(b))} — escolha o capítulo</h3>
     <div class="grade-caps">${META[b][2].map((_, i) => `<button data-c="${i + 1}" class="${lido(b, i + 1) ? "lido" : ""} ${b === prefs.b && i + 1 === prefs.c ? "atual" : ""}">${i + 1}</button>`).join("")}</div>`;
-  abrirPainel("Livro e capítulo", livros(), c => {
+  const versos = (b, cap, n) => `<button class="btn ghost peq" data-voltar-caps>← Capítulos</button><h3 class="sub">${esc(refTxt(b, cap))} — escolha o versículo</h3>
+    <div class="acoes" style="margin-bottom:10px"><button class="btn ouro" data-todo>Ler o capítulo inteiro</button></div>
+    <div class="grade-caps">${Array.from({ length: n }, (_, k) => `<button data-vv="${k + 1}">${k + 1}</button>`).join("")}</div>`;
+  // abre direto nos capítulos do livro em que a pessoa está
+  abrirPainel("Livro, capítulo e versículo", caps(prefs.b), c => {
+    c.dataset.b = prefs.b;
     c.addEventListener("click", async e => {
       const x = e.target.closest("button"); if (!x) return;
       if (x.dataset.ver) { prefs.versao = x.dataset.ver; salvarPrefs(); c.innerHTML = livros(); return; }
       if (x.dataset.b) { c.dataset.b = x.dataset.b; c.innerHTML = caps(+x.dataset.b); c.scrollTop = 0; return; }
-      if (x.dataset.voltar !== undefined) { c.innerHTML = livros(); return; }
-      if (x.dataset.c) { const b = +c.dataset.b; fecharPainel(); irPara(b, +x.dataset.c); }
+      if (x.dataset.voltar !== undefined) { c.innerHTML = livros(); c.scrollTop = 0; return; }
+      if (x.dataset.voltarCaps !== undefined) { c.innerHTML = caps(+c.dataset.b); c.scrollTop = 0; return; }
+      if (x.dataset.c) {
+        const b = +c.dataset.b, cap = +x.dataset.c; c.dataset.c = cap;
+        let n = 0; try { const bib = await getBiblia(prefs.versao); n = (bib[b][cap - 1] || []).length; } catch (err) {}
+        if (!n) { fecharPainel(); irPara(b, cap); return; }
+        c.innerHTML = versos(b, cap, n); c.scrollTop = 0; return;
+      }
+      if (x.dataset.todo !== undefined) { const b = +c.dataset.b, cap = +c.dataset.c; fecharPainel(); irPara(b, cap); return; }
+      if (x.dataset.vv) { const b = +c.dataset.b, cap = +c.dataset.c, v = +x.dataset.vv; fecharPainel(); irPara(b, cap, v); }
     });
   });
 }
