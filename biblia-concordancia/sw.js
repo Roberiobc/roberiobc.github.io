@@ -3,7 +3,7 @@
    - Casca do app (HTML/CSS/JS/ícones): rede primeiro, com cópia salva como reserva (sempre a versão nova quando há internet).
    - Dados (/data/): cópia salva primeiro (a Bíblia não muda); versões ainda não baixadas são salvas na primeira abertura.
    Para publicar uma atualização, troque o número em VERSAO. */
-const VERSAO = "bc-v11";
+const VERSAO = "bc-v12";
 const CACHE_CASCA = VERSAO + "-casca";
 const CACHE_DADOS = "bc-dados-v1";           // dados bíblicos: só troque se mudar o conteúdo dos JSONs
 const CASCA = [

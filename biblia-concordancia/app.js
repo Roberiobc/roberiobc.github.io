@@ -317,17 +317,42 @@ function destacar(texto, q, inteira) {
   }
   return out + esc(texto.slice(ult));
 }
+// Fallback para frases: versículos que contêm TODAS as palavras, em qualquer ordem (ex.: "Jeová é meu pastor" acha "Jeová é o meu pastor")
+function temTermo(s, t, inteira) {
+  let p = 0;
+  while ((p = s.indexOf(t, p)) !== -1) {
+    if (!inteira || !((p > 0 && ehLetra(s[p - 1])) || ehLetra(s[p + t.length] || " "))) return true;
+    p++;
+  }
+  return false;
+}
+function buscarPalavras(ix, termos, escopo, inteira) {
+  const { blob, off, bk, n } = ix, vis = [], cont = [], porLivro = new Array(66).fill(0), vPorLivro = new Array(66).fill(0);
+  const de = escopo === "nt" ? ix.ntIni : 0, ate = escopo === "at" ? ix.ntIni : n;
+  for (let i = de; i < ate; i++) {
+    const s = blob.slice(off[i], off[i + 1] - 1);
+    if (termos.every(t => temTermo(s, t, inteira))) { vis.push(i); cont.push(1); porLivro[bk[i]]++; vPorLivro[bk[i]]++; }
+  }
+  return { vis, cont, porLivro, vPorLivro, total: vis.length, fb: true };
+}
+function destacarMulti(texto, termos, inteira) {
+  const nt = semAcento(texto), r = [];
+  for (const t of termos) { let p = 0; while ((p = nt.indexOf(t, p)) !== -1) { if (!inteira || !((p > 0 && ehLetra(nt[p - 1])) || ehLetra(nt[p + t.length] || " "))) r.push([p, p + t.length]); p += t.length; } }
+  r.sort((x, y) => x[0] - y[0]); let out = "", ult = 0;
+  for (const [i, j] of r) { if (i < ult) { if (j > ult) { out += "<mark>" + esc(texto.slice(ult, j)) + "</mark>"; ult = j; } continue; } out += esc(texto.slice(ult, i)) + "<mark>" + esc(texto.slice(i, j)) + "</mark>"; ult = j; }
+  return out + esc(texto.slice(ult));
+}
 function renderBuscar() {
   const el = $("#v-buscar");
   if (!busca.pronta) {
-    busca.pronta = true; busca.ver = prefs.versao;
+    busca.pronta = true; busca.ver = "*";
     el.innerHTML = `<div class="campo-busca">
-      <div class="linha"><input type="search" id="q" placeholder="Palavra ou trecho: amor, graç, princípio…" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-label="Buscar na Bíblia"></div>
+      <div class="linha"><input type="search" id="q" placeholder="Palavra, trecho ou referência: amor, Salmos 23:1…" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-label="Buscar na Bíblia"></div>
       <div class="opcoes">
         <button class="chip" data-esc="todos">Toda a Bíblia</button><button class="chip" data-esc="at">Antigo T.</button><button class="chip" data-esc="nt">Novo T.</button>
         <button class="chip" id="bInteira" aria-pressed="false">Palavra inteira</button>
         <button class="chip" id="bVer" aria-label="Trocar versão da busca"></button></div></div>
-      <div id="resultados"><p class="vazio">Encontra a palavra em qualquer parte: no <b>início</b>, no <b>meio</b> ou no <b>fim</b>. Ignora acentos e maiúsculas.<br>Ex.: <b>amor</b>, <b>justific</b>, <b>ção</b>, <b>no princípio</b>.</p></div>`;
+      <div id="resultados"><p class="vazio">Busca em <b>todas as versões</b> de uma vez: o versículo aparece mesmo que a palavra só exista em uma delas. Ignora acentos e maiúsculas e acha a palavra no <b>início</b>, no <b>meio</b> ou no <b>fim</b>.<br>Ex.: <b>amor</b>, <b>justific</b>, <b>pastor</b>, <b>Salmos 23:1</b>.</p></div>`;
     const q = $("#q", el); let t;
     q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { busca.q = q.value; busca.livro = null; busca.mostrar = 50; rodarBusca(); }, 180); });
     q.addEventListener("keydown", e => { if (e.key === "Enter") q.blur(); });
@@ -335,42 +360,90 @@ function renderBuscar() {
       const b = e.target.closest("button, a"); if (!b) return;
       if (b.dataset.esc) { busca.escopo = b.dataset.esc; busca.livro = null; busca.mostrar = 50; rodarBusca(); }
       else if (b.id === "bInteira") { busca.inteira = !busca.inteira; busca.mostrar = 50; rodarBusca(); }
-      else if (b.id === "bVer") { const i = VERS.findIndex(v => v.id === busca.ver); busca.ver = VERS[(i + 1) % VERS.length].id; busca.mostrar = 50; rodarBusca(); }
+      else if (b.id === "bVer") { const ciclo = ["*", ...VERS.map(v => v.id)], i = ciclo.indexOf(busca.ver); busca.ver = ciclo[(i + 1) % ciclo.length]; busca.mostrar = 50; rodarBusca(); }
       else if (b.dataset.livro !== undefined) { busca.livro = b.dataset.livro === "" ? null : +b.dataset.livro; busca.mostrar = 50; rodarBusca(true); }
       else if (b.dataset.mais !== undefined) { busca.mostrar += 50; rodarBusca(true); }
       else if (b.dataset.abrir) { e.preventDefault(); const [bb, cc, vv] = b.dataset.abrir.split(".").map(Number); irPara(bb, cc, vv); }
     });
-    el.addEventListener("click", e => { const r = e.target.closest(".rt"); if (r) { const [bb, cc, vv] = r.dataset.estudo.split(".").map(Number); abrirEstudo(bb, cc, vv, busca.ver); } });
+    el.addEventListener("click", e => { const r = e.target.closest(".rt"); if (r) { const [bb, cc, vv] = r.dataset.estudo.split(".").map(Number); abrirEstudo(bb, cc, vv, r.dataset.ver || prefs.versao); } });
   }
   $("#q", el).value = busca.q;
   rodarBusca(true);
 }
+// Referência digitada (ex.: "Salmos 23:1", "sl 23", "1 jo 4:8") → [livro, capítulo, versículo|0]
+function refDigitada(txt) {
+  const m = txt.trim().match(/^(.+?)\s+(\d{1,3})(?:\s*[:.,]\s*(\d{1,3}))?$/); if (!m) return null;
+  const nome = semAcento(m[1]).replace(/[\s.]/g, ""); if (nome.length < 2) return null;
+  const n = META.map(x => semAcento(x[0]).replace(/\s/g, "")), ab = META.map(x => semAcento(x[1]).replace(/\s/g, ""));
+  let b = n.indexOf(nome); if (b < 0) b = ab.indexOf(nome);
+  if (b < 0 && nome.length >= 3) b = n.findIndex(x => x.startsWith(nome));
+  if (b < 0 || +m[2] < 1 || +m[2] > nCaps(b)) return null;
+  return [b, +m[2], m[3] ? +m[3] : 0];
+}
 async function rodarBusca(manterScroll) {
-  const el = $("#v-buscar"), res = $("#resultados", el);
+  const el = $("#v-buscar"), res = $("#resultados", el), TODAS = busca.ver === "*";
   $$("[data-esc]", el).forEach(b => b.setAttribute("aria-pressed", b.dataset.esc === busca.escopo));
   $("#bInteira", el).setAttribute("aria-pressed", busca.inteira);
-  $("#bVer", el).textContent = versaoInfo(busca.ver).sigla + " ▾";
+  $("#bVer", el).textContent = (TODAS ? "Todas as versões" : versaoInfo(busca.ver).sigla) + " ▾";
   const q = semAcento(busca.q).trim().replace(/\s+/g, " ");
-  if (q.length < 2) { res.innerHTML = `<p class="vazio">${q.length ? "Digite pelo menos 2 letras." : "Digite uma palavra ou trecho para buscar."}</p>`; return; }
   const tok = (rodarBusca.tok = (rodarBusca.tok || 0) + 1);
-  let ix;
-  if (!INDICES[busca.ver]) res.innerHTML = '<div class="carregando">Preparando a busca offline…</div>';
-  try { await new Promise(r => setTimeout(r, 0)); ix = await indice(busca.ver); }
-  catch (e) { res.innerHTML = '<p class="vazio">Esta versão não está disponível sem internet. Toque em <b>' + esc(versaoInfo(busca.ver).sigla) + '</b> para trocar.</p>'; return; }
-  if (tok !== rodarBusca.tok) return;
-  const R = buscar(ix, q, busca.escopo, busca.inteira);
-  if (!R.total) { res.innerHTML = `<p class="vazio">Nenhuma ocorrência de <mark>${esc(busca.q.trim())}</mark> em ${esc(versaoInfo(busca.ver).sigla)}.</p>`; return; }
-  const lista = busca.livro === null ? R.vis.map((v, i) => [v, R.cont[i]]) : R.vis.map((v, i) => [v, R.cont[i]]).filter(x => ix.bk[x[0]] === busca.livro);
-  const chips = [`<button class="chip ${busca.livro === null ? "on" : ""}" data-livro="">Todos <b>${fmt(R.total)}</b></button>`]
-    .concat(R.porLivro.map((n, b) => n ? `<button class="chip ${busca.livro === b ? "on" : ""}" data-livro="${b}">${esc(abrevLivro(b))} <b>${fmt(n)}</b></button>` : "")).join("");
-  let html = `<p class="resumo"><b>${fmt(R.total)}</b> ${R.total === 1 ? "ocorrência" : "ocorrências"} em <b>${fmt(R.vis.length)}</b> ${R.vis.length === 1 ? "versículo" : "versículos"} — <mark>${esc(busca.q.trim())}</mark> <span class="suave">(${esc(versaoInfo(busca.ver).sigla)}, ordem canônica)</span></p>
-    <div class="livros-chips" aria-label="Filtrar por livro">${chips}</div>`;
+  // 1) o que foi digitado é uma referência? (Salmos 23:1)
+  const rf = META && refDigitada(busca.q);
+  if (rf) {
+    const [b, c, v] = rf, vid = TODAS ? prefs.versao : busca.ver; let txt = "";
+    try { const bib = await getBiblia(vid); txt = v ? ((bib[b][c - 1] || [])[v - 1] || "") : ""; } catch (e) {}
+    if (tok !== rodarBusca.tok) return;
+    const k = `${b}.${c}.${v || 1}`;
+    res.innerHTML = `<p class="resumo">Referência: <b>${esc(refTxt(b, c, v || 0))}</b></p>
+      <article class="res"><div class="ref"><a href="#" data-abrir="${k}">${esc(refTxt(b, c, v || 0))}</a><a href="#" class="abrir-cap" data-abrir="${k}">Abrir ${v ? "versículo" : "capítulo"} ›</a></div>
+      ${txt ? `<p class="rt" data-estudo="${k}" data-ver="${esc(vid)}">${esc(txt)}</p>` : ""}</article>`;
+    return;
+  }
+  if (q.length < 2) { res.innerHTML = `<p class="vazio">${q.length ? "Digite pelo menos 2 letras." : "Digite uma palavra ou trecho para buscar."}</p>`; return; }
+  // 2) busca por texto: em uma versão ou em todas (a versão escolhida primeiro; as demais vão entrando)
+  const ids = TODAS ? [prefs.versao, ...VERS.map(v => v.id).filter(i => i !== prefs.versao)] : [busca.ver];
+  const feitos = [];
+  for (let k = 0; k < ids.length; k++) {
+    if (!INDICES[ids[k]] && k === 0) res.innerHTML = '<div class="carregando">Preparando a busca offline…</div>';
+    let ix;
+    try { await new Promise(r => setTimeout(r, 0)); ix = await indice(ids[k]); }
+    catch (e) { if (!TODAS) { res.innerHTML = '<p class="vazio">Esta versão não está disponível sem internet. Toque em <b>' + esc(versaoInfo(busca.ver).sigla) + '</b> para trocar.</p>'; return; } continue; }
+    if (tok !== rodarBusca.tok) return;
+    let R = buscar(ix, q, busca.escopo, busca.inteira);
+    if (!R.total && q.includes(" ")) R = buscarPalavras(ix, q.split(" "), busca.escopo, busca.inteira);
+    feitos.push({ id: ids[k], ix, R });
+    desenharBusca(res, feitos, q, TODAS, k < ids.length - 1, ids.length, k > 0 || manterScroll);
+  }
+  if (!feitos.length) res.innerHTML = '<p class="vazio">As versões ainda não foram baixadas e você está sem internet.</p>';
+}
+function desenharBusca(res, feitos, q, TODAS, pendente, totalVers, manterScroll) {
+  // junta os resultados de cada versão por versículo (livro.capítulo.versículo), em ordem canônica
+  const mapa = new Map();
+  for (const f of feitos) f.R.vis.forEach((vi, i) => {
+    const ix = f.ix, k = ix.bk[vi] * 1e6 + ix.ch[vi] * 1e3 + ix.vs[vi];
+    let e = mapa.get(k); if (!e) { e = { k, b: ix.bk[vi], c: ix.ch[vi], v: ix.vs[vi], vs: [] }; mapa.set(k, e); }
+    e.vs.push({ f, n: f.R.cont[i] });
+  });
+  const todos = [...mapa.values()].sort((x, y) => x.k - y.k);
+  const porLivro = new Array(66).fill(0);
+  todos.forEach(e => porLivro[e.b]++);
+  const nome = esc(busca.q.trim());
+  if (!todos.length) { res.innerHTML = pendente ? '<div class="carregando">Buscando nas versões…</div>' : `<p class="vazio">Nenhuma ocorrência de <mark>${nome}</mark> ${TODAS ? "em nenhuma das versões" : "em " + esc(versaoInfo(busca.ver).sigla)}.</p>`; return; }
+  const lista = busca.livro === null ? todos : todos.filter(e => e.b === busca.livro);
+  const chips = [`<button class="chip ${busca.livro === null ? "on" : ""}" data-livro="">Todos <b>${fmt(todos.length)}</b></button>`]
+    .concat(porLivro.map((n, b) => n ? `<button class="chip ${busca.livro === b ? "on" : ""}" data-livro="${b}">${esc(abrevLivro(b))} <b>${fmt(n)}</b></button>` : "")).join("");
+  const R0 = feitos[0].R, nv = todos.length;
+  const resumo = TODAS
+    ? `<b>${fmt(nv)}</b> ${nv === 1 ? "versículo" : "versículos"} — <mark>${nome}</mark> <span class="suave">(em ${feitos.length}${pendente ? " de " + totalVers : ""} ${feitos.length === 1 && !pendente ? "versão" : "versões"}, ordem canônica${pendente ? " · buscando nas demais…" : ""})</span>`
+    : `<b>${fmt(R0.total)}</b> ${R0.total === 1 ? "ocorrência" : "ocorrências"} em <b>${fmt(nv)}</b> ${nv === 1 ? "versículo" : "versículos"} — <mark>${nome}</mark> <span class="suave">(${esc(versaoInfo(busca.ver).sigla)}, ordem canônica)</span>`;
+  const aviso2 = feitos.some(f => f.R.fb) ? `<p class="suave" style="font-size:.8rem;margin:-4px 0 8px">Algumas versões não têm a frase exata: nelas, aparecem os versículos que contêm todas as palavras.</p>` : "";
+  let html = `<p class="resumo">${resumo}</p>${aviso2}<div class="livros-chips" aria-label="Filtrar por livro">${chips}</div>`;
   let ult = -1;
-  for (const [vi, n] of lista.slice(0, busca.mostrar)) {
-    const b = ix.bk[vi], c = ix.ch[vi], v = ix.vs[vi];
-    if (b !== ult) { ult = b; html += `<div class="grupo-livro"><span>${esc(nomeLivro(b))}</span><span>${fmt(R.porLivro[b])}× em ${fmt(R.vPorLivro[b])} vers.</span></div>`; }
-    const txt = ix.bib[b][c - 1][v - 1], k = `${b}.${c}.${v}`;
-    html += `<article class="res"><div class="ref"><a href="#" data-abrir="${k}">${esc(refTxt(b, c, v))}</a>${n > 1 ? `<span class="qtd">${n}× neste versículo</span>` : ""}<a href="#" class="abrir-cap" data-abrir="${k}">Abrir capítulo ›</a></div><p class="rt" data-estudo="${k}">${destacar(txt, q, busca.inteira)}</p></article>`;
+  for (const e of lista.slice(0, busca.mostrar)) {
+    const { b, c, v } = e, p = e.vs[0], txt = p.f.ix.bib[b][c - 1][v - 1], k = `${b}.${c}.${v}`;
+    if (b !== ult) { ult = b; html += `<div class="grupo-livro"><span>${esc(nomeLivro(b))}</span><span>${fmt(porLivro[b])} vers.</span></div>`; }
+    const outras = e.vs.slice(1).map(x => esc(versaoInfo(x.f.id).sigla));
+    html += `<article class="res"><div class="ref"><a href="#" data-abrir="${k}">${esc(refTxt(b, c, v))}</a>${p.n > 1 ? `<span class="qtd">${p.n}× neste versículo</span>` : ""}${TODAS ? `<span class="vt">${esc(versaoInfo(p.f.id).sigla)}</span>` : ""}<a href="#" class="abrir-cap" data-abrir="${k}">Abrir capítulo ›</a></div><p class="rt" data-estudo="${k}" data-ver="${esc(p.f.id)}">${p.f.R.fb ? destacarMulti(txt, q.split(" "), busca.inteira) : destacar(txt, q, busca.inteira)}</p>${TODAS && outras.length ? `<p class="tambem">Também em: ${outras.join(", ")}</p>` : ""}</article>`;
   }
   if (lista.length > busca.mostrar) html += `<div style="text-align:center;margin:12px 0"><button class="btn" data-mais>Mostrar mais (${fmt(lista.length - busca.mostrar)} restantes)</button></div>`;
   const y = scrollY; res.innerHTML = html; if (manterScroll) scrollTo(0, y);

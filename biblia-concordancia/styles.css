@@ -288,3 +288,6 @@ details.suger summary{cursor:pointer;font-weight:800;color:var(--sec-lex);min-he
 .menu-v button{font-size:.74rem;font-weight:700;line-height:1;padding:6px 10px;border-radius:999px;border:1px solid var(--linha);background:var(--card);color:var(--suave);white-space:nowrap}
 .menu-v button:active{background:var(--linha)}
 [data-theme="contraste"] .menu-v button{border-color:#ffff66;color:#ffff66;background:#000}
+
+.res .vt{font-size:.7rem;font-weight:800;color:var(--acento);border:1px solid var(--linha);border-radius:999px;padding:1px 8px;margin-left:8px}
+.res .tambem{font-size:.78rem;color:var(--suave);margin-top:4px}
