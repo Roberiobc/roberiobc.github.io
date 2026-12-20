@@ -96,6 +96,11 @@
         ["Toque em <b>Adicionar</b>. O ícone aparece junto dos seus apps e abre sem internet.", figAdicionar]
       ], "No iPhone e iPad a Apple não deixa nenhum site instalar sozinho por um botão. São só 3 toques:");
     }
+    // Android aberto por dentro de outro app (janela embutida do Chrome): ali o sistema não instala
+    if (android && /^android-app:\/\//.test(document.referrer) && !instalado()) return painel("Abra no Chrome para instalar",
+      [["Toque no menu <b>⋮</b>, no canto superior direito.", `<div class="fig"><span class="ico dest">${svgPontos}</span><span>Três pontinhos, no alto da tela</span></div>`],
+       "Toque em <b>Abrir no navegador Chrome</b> (primeiro item do menu).", "No Chrome, toque de novo em <b>Baixar o APP</b> e confirme <b>Instalar</b>."],
+      "Você abriu por dentro de outro aplicativo. Nessa janela o Android não deixa instalar.", true);
     if (android) return painel("Instalar no Android",
       [["Toque no menu <b>⋮</b> (três pontinhos) no canto superior direito.", `<div class="fig"><span class="ico dest">${svgPontos}</span><span>Se aparecer <b>Abrir no Chrome</b>, toque nele primeiro: você está dentro de outro aplicativo.</span></div>`],
        "Escolha <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).", "Confirme em <b>Instalar</b>. O ícone <b>Bíblia</b> aparece na tela inicial e abre sem a barra do navegador."],
