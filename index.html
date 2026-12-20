@@ -205,9 +205,9 @@ mostrar("Todos");
 (async () => {
   const base = "https://abacus.jasoncameron.dev/get/roberiobc-github-io/";
   const chaves = trabalhos.filter(t => t.tipo==="Aplicativo" && t.link).map(t => t.link.replace(/\/+$/,""));
-  const ler = async k => { try { const r = await fetch(base+k, {cache:"no-store"}); if(!r.ok) return 0; const j = await r.json(); return Number(j.value)||0; } catch(e){ return null; } };
+  const ler = async k => { try { const r = await fetch(base+k, {cache:"no-store", signal:AbortSignal.timeout(6000)}); if(!r.ok) return 0; const j = await r.json(); return Number(j.value)||0; } catch(e){ return null; } };
   const vals = await Promise.all(chaves.map(ler));
-  if (vals.every(v => v===null)) return;
+  
   const total = vals.reduce((a,v)=>a+(v||0),0);
   const el = document.getElementById("contador");
   const det = chaves.map((k,i)=>{ const t = trabalhos.find(x=>x.link.replace(/\/+$/,"")===k); return t.nome+": "+(vals[i]||0); }).join(" · ");
