@@ -294,3 +294,12 @@ details.suger summary{cursor:pointer;font-weight:800;color:var(--sec-lex);min-he
 
 .rbc-tag{display:inline-block;margin:0 auto 2px;padding:0 8px;border-radius:6px;background:var(--ouro);color:var(--marinho);font-size:.68rem;font-weight:900;letter-spacing:1px;line-height:1.35;text-decoration:none}
 .topo h1 .rbc-tag{display:block;width:max-content;margin:0 auto 2px}
+
+/* palavras com exegese/Strong: sublinhadas, levam ao estudo da palavra */
+.ws{text-decoration:underline;text-decoration-color:var(--ouro);text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer;border-radius:3px}
+.ws:hover,.ws:focus-visible{background:rgba(245,180,23,.25);outline:none}
+.v.sem-estudo{cursor:default}
+.menu-v .sem-txt{display:inline-block;padding:6px 8px;font-size:.78rem;color:var(--suave)}
+.lex.foco{outline:3px solid var(--ouro);outline-offset:2px;border-radius:10px;transition:outline .3s}
+[data-theme="contraste"] .ws{text-decoration-color:#ffff66}
+.v.so-nota .n{text-decoration:underline;text-decoration-color:var(--ouro);text-decoration-thickness:2px;text-underline-offset:3px}

@@ -144,6 +144,27 @@ function vizinho(b, c, d) {
   else if (c > nCaps(b)) { if (b === 65) return null; b++; c = 1; }
   return [b, c];
 }
+// Palavras com exegese/Strong: sublinhadas no texto, levam direto ao estudo daquela palavra.
+let KW = null;
+function indiceKW(E) {
+  if (KW || !E) return KW;
+  KW = { H: [], G: [] };
+  for (const [code, w] of Object.entries(E.S)) for (const k of (w.k || [])) KW[code[0]].push([semAcento(k), code]);
+  return KW;
+}
+function marcarPalavras(t, b, c, v, E) {
+  const nota = E && E.N[`${b}.${c}.${v}`], K = E && indiceKW(E);
+  if (!K) return { html: esc(t), tem: false };
+  const lista = K[ehAT(b) ? "H" : "G"];
+  let out = "", ult = 0, n = 0, m; const re = /[\p{L}]+/gu;
+  while ((m = re.exec(t))) {
+    const s = semAcento(m[0].toLowerCase()), hit = lista.find(([k]) => s === k || (k.length >= 5 && s.startsWith(k)));
+    out += esc(t.slice(ult, m.index));
+    if (hit) { n++; out += `<span class="ws" role="link" tabindex="0" data-code="${hit[1]}">${esc(m[0])}</span>`; } else out += esc(m[0]);
+    ult = m.index + m[0].length;
+  }
+  return { html: out + esc(t.slice(ult)), tem: n > 0 || !!nota, soNota: n === 0 && !!nota };
+}
 async function renderLer(v) {
   const el = $("#v-ler"), tok = ++tokLer;
   let { b, c } = prefs;
@@ -154,13 +175,21 @@ async function renderLer(v) {
       <button class="sel-livro" id="lerSel" aria-label="Escolher livro e capítulo"><span>${esc(refTxt(b, c))}</span><small>${esc(versaoInfo(prefs.versao).sigla)} ▾</small></button>
       <button class="seta" id="lerProx" aria-label="Próximo capítulo" ${prox ? "" : "disabled"}>${SETA_D}</button></div>`;
   el.innerHTML = cab + '<div class="carregando">Abrindo a Bíblia…</div>';
-  let bib;
+  let bib, E = null;
   try { bib = await getBiblia(prefs.versao); }
   catch (e) { if (tok === tokLer) el.innerHTML = cab + '<div class="vazio">Esta versão ainda não foi baixada e você está sem internet. Em <b>Mais → Versões</b>, escolha a Tradução Brasileira ou conecte-se para baixar.</div>'; ligarLer(); return; }
   if (tok !== tokLer) return;
+  try { E = await getEstudo(); } catch (_) { E = null; }   // sem os dados de estudo, o texto aparece sem marcas
+  if (tok !== tokLer) return;
   const vs = (bib[b] && bib[b][c - 1]) || [];
   const notas = Object.keys(est.notas);
-  const html = vs.map((t, i) => !t ? "" : `<p class="v${notas.includes(`${b}.${c}.${i + 1}`) ? " tem-nota" : ""}" data-v="${i + 1}" tabindex="0" role="button" aria-label="Versículo ${i + 1}. Toque para estudo."><span class="n">${i + 1}</span>${esc(t)}</p>`).join("");
+  const html = vs.map((t, i) => {
+    if (!t) return "";
+    const m = marcarPalavras(t, b, c, i + 1, E), minha = notas.includes(`${b}.${c}.${i + 1}`) ? " tem-nota" : "";
+    return m.tem
+      ? `<p class="v${m.soNota ? " so-nota" : ""}${minha}" data-v="${i + 1}" tabindex="0" role="button" aria-label="Versículo ${i + 1}. Toque para copiar ou abrir o estudo."><span class="n">${i + 1}</span>${m.html}</p>`
+      : `<p class="v sem-estudo${minha}" data-v="${i + 1}" tabindex="0" role="button" aria-label="Versículo ${i + 1}. Sem estudo cadastrado."><span class="n">${i + 1}</span>${m.html}</p>`;
+  }).join("");
   const feito = lido(b, c);
   el.innerHTML = cab + `<article class="texto" id="texto" lang="pt-BR"><h2 class="cap-titulo">${esc(refTxt(b, c))}</h2>${html}</article>
     <p class="dica-toque">Toque em um versículo para ver o original, o léxico e as notas · deslize para mudar de capítulo</p>
@@ -178,7 +207,7 @@ function fecharMenuVerso() { $$(".menu-v").forEach(m => { m.parentElement.classL
 function menuVerso(p) {
   const aberto = !!p.querySelector(".menu-v"); fecharMenuVerso(); if (aberto) return;
   const m = document.createElement("span"); m.className = "menu-v";
-  m.innerHTML = '<button type="button" data-mv="copiar">Copiar vers.</button><button type="button" data-mv="estudo">Abrir estudo</button>';
+  m.innerHTML = '<button type="button" data-mv="copiar">Copiar vers.</button>' + (p.classList.contains("sem-estudo") ? '<small class="sem-txt">Sem estudo neste versículo</small>' : '<button type="button" data-mv="estudo">Abrir estudo</button>');
   p.appendChild(m); p.classList.add("sel");
 }
 async function acaoVerso(acao, p) {
@@ -204,13 +233,15 @@ function ligarLer() {
   if (bl) bl.onclick = () => { marcarCapitulo(prefs.b, prefs.c, !lido(prefs.b, prefs.c)); renderLer(); };
   const t = $("#texto", el); if (!t) return;
   t.onclick = e => {
+    const ws = e.target.closest(".ws");
+    if (ws) { fecharMenuVerso(); abrirEstudo(prefs.b, prefs.c, +ws.closest(".v").dataset.v, undefined, ws.dataset.code); return; }
     const mb = e.target.closest("[data-mv]");
     if (mb) { acaoVerso(mb.dataset.mv, mb.closest(".v")); return; }
     const p = e.target.closest(".v"); if (!p) return;
     if (String(getSelection()).length > 0) return; // não abre o menu se a pessoa está selecionando texto
     menuVerso(p);
   };
-  t.onkeydown = e => { if (e.target.closest("[data-mv]")) return; if (e.key === "Enter" || e.key === " ") { const p = e.target.closest(".v"); if (p) { e.preventDefault(); menuVerso(p); } } };
+  t.onkeydown = e => { if (e.target.closest("[data-mv]")) return; const w = e.target.closest(".ws"); if (w && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirEstudo(prefs.b, prefs.c, +w.closest(".v").dataset.v, undefined, w.dataset.code); return; } if (e.key === "Enter" || e.key === " ") { const p = e.target.closest(".v"); if (p) { e.preventDefault(); menuVerso(p); } } };
   let x0 = 0, y0 = 0;                                     // deslizar: capítulo anterior/próximo
   t.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   t.addEventListener("touchend", e => {
@@ -480,7 +511,7 @@ const IDIOMA = { "hebraico": ["he", "rtl"], "aramaico": ["arc", "rtl"], "grego k
 function cartaoLex(code, S, extra = "") {
   const w = S[code]; if (!w) return "";
   const [lang, dir] = IDIOMA[w.l] || ["", "ltr"];
-  return `<div class="lex"><div class="orig" lang="${lang}" dir="${dir}">${esc(w.o)}</div>
+  return `<div class="lex" data-lex="${code}"><div class="orig" lang="${lang}" dir="${dir}">${esc(w.o)}</div>
     <div class="meta"><b>${esc(w.t)}</b><i>(${esc(w.p)})</i><span class="codigo">${esc(code)}</span></div>
     <div class="cls">${esc(w.c)} · ${esc(w.l)}</div><p>${esc(w.m)}</p>${extra ? `<p class="suave"><small>${esc(extra)}</small></p>` : ""}
     ${w.k && w.k.length ? `<button class="btn ghost peq" data-busca="${esc(w.k[0])}" data-esc="${code[0] === "H" ? "at" : "nt"}">Buscar na Bíblia (concordância)</button>` : ""}</div>`;
@@ -490,7 +521,7 @@ function dispensacaoDe(D, b, c, v) {
   for (const d of D) { const [db, dc, dv] = d.i; if (b > db || (b === db && (c > dc || (c === dc && v >= dv)))) cur = d; else break; }
   return cur;
 }
-async function abrirEstudo(b, c, v, verId) {
+async function abrirEstudo(b, c, v, verId, foco) {
   const ref = refTxt(b, c, v), vid = verId || prefs.versao;
   abrirPainel("Estudo · " + ref, '<div class="carregando">Carregando estudo…</div>');
   let bib, E;
@@ -505,7 +536,7 @@ async function abrirEstudo(b, c, v, verId) {
   const palavras = new Set(semAcento(texto).match(/[a-z]+/g) || []);
   const sug = [];
   for (const [code, w] of Object.entries(E.S)) {
-    if ((code[0] === "H") !== ehAT(b) || diretos.includes(code) || !w.k.length) continue;
+    if ((code[0] === "H") !== ehAT(b) || diretos.includes(code) || code === foco || !w.k.length) continue;
     if (w.k.some(k => palavras.has(k) || (k.length >= 5 && [...palavras].some(p => p.startsWith(k))))) sug.push(code);
     if (sug.length >= 8) break;
   }
@@ -518,6 +549,7 @@ async function abrirEstudo(b, c, v, verId) {
 
   <section class="sec s-lex"><span class="etiqueta">Exegese lexical · línguas originais</span>
     <p class="suave" style="font-size:.84rem">Formato do léxico de Strong (domínio público): termo original, transliteração, fonética em português, código, classe gramatical e significado literal. <b>RR</b> = som gutural (ח/χ); letras maiúsculas = sílaba tônica.</p>
+    ${foco && E.S[foco] && !diretos.includes(foco) ? `<h3 class="sub">Palavra tocada</h3>${cartaoLex(foco, E.S)}` : ""}
     ${nota ? `<h3 class="sub">Palavras do original neste versículo</h3>${nota.o.map(code => cartaoLex(code, E.S)).join("")}${nota.obs ? `<p class="suave" style="margin-top:8px"><b>Observação gramatical:</b> ${esc(nota.obs)}</p>` : ""}`
         : `<p class="suave" style="margin-top:8px">Ainda não há análise palavra por palavra cadastrada para este versículo. Veja abaixo termos-chave do léxico relacionados ao texto, ou amplie o arquivo <code>data/study/notes.json</code>.</p>`}
     ${sug.length ? `<details class="suger"><summary>Termos-chave relacionados (${sug.length}) — correspondência indicativa</summary>
@@ -533,6 +565,10 @@ async function abrirEstudo(b, c, v, verId) {
     <h3 class="sub">Minha anotação</h3>
     <textarea class="minha-nota" id="minhaNota" placeholder="Escreva aqui seu estudo deste versículo (salvo neste aparelho)…" aria-label="Minha anotação">${esc(minha)}</textarea></section>`;
   const corpo = $("#painelCorpo"); corpo.innerHTML = html; corpo.scrollTop = 0;
+  if (foco) {   // leva direto ao cartão da palavra tocada e o destaca
+    const alvo = corpo.querySelector(`[data-lex="${foco}"]`);
+    if (alvo) setTimeout(() => { alvo.scrollIntoView({ block: "center" }); alvo.classList.add("foco"); setTimeout(() => alvo.classList.remove("foco"), 2500); }, 80);
+  }
   corpo.onclick = async e => {
     const x = e.target.closest("button"); if (!x) return;
     if (x.dataset.copiar !== undefined) {
