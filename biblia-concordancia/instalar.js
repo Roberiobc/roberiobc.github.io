@@ -28,9 +28,13 @@
         .finally(() => { contando = false; });
     } catch (e) {}
   }
-  if (instalado()) contar(); // abriu como app instalado (cobre iPhone, que não avisa a instalação)
+  // lembra que este aparelho já instalou (o botão e a faixa deixam de aparecer)
+  const marcarInstalado = () => { try { localStorage.setItem("bc.instalado", "1"); } catch (e) {} };
+  const jaInstalado = () => { try { return instalado() || localStorage.getItem("bc.instalado") === "1"; } catch (e) { return instalado(); } };
+  if (instalado()) { marcarInstalado(); contar(); } // abriu como app instalado (cobre iPhone, que não avisa a instalação)
 
   addEventListener("appinstalled", () => {
+    marcarInstalado();
     contar();
     convite = null;
     document.querySelectorAll("[data-baixar]").forEach(b => b.hidden = true);
@@ -121,5 +125,5 @@
     guia();
   }
 
-  window.RBCInstalar = { instalado, instalar, ios, rotulo: ios ? "Adicionar à tela inicial" : "Baixar o APP" };
+  window.RBCInstalar = { instalado, jaInstalado, instalar, ios, rotulo: ios ? "Adicionar à tela inicial" : "Baixar o APP" };
 })();
