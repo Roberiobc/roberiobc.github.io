@@ -296,12 +296,13 @@ async function indice(id) {
 }
 const ehLetra = c => (c >= "a" && c <= "z") || (c >= "0" && c <= "9");
 function buscar(ix, q, escopo, inteira) {
+  const [bi, bf] = Array.isArray(inteira) ? inteira : [inteira, inteira];
   const { blob, off, bk, n } = ix, L = q.length;
   const vis = [], cont = [], porLivro = new Array(66).fill(0), vPorLivro = new Array(66).fill(0);
   let de = escopo === "nt" ? off[ix.ntIni] : 0, ate = escopo === "at" ? off[ix.ntIni] : blob.length;
   let p, vi = escopo === "nt" ? ix.ntIni : 0, total = 0, atual = -1;
   while ((p = blob.indexOf(q, de)) !== -1 && p < ate) {
-    if (inteira && ((p > 0 && ehLetra(blob[p - 1])) || ehLetra(blob[p + L] || " "))) { de = p + 1; continue; }
+    if ((bi && p > 0 && ehLetra(blob[p - 1])) || (bf && ehLetra(blob[p + L] || " "))) { de = p + 1; continue; }
     while (off[vi + 1] <= p) vi++;
     if (vi !== atual) { atual = vi; vis.push(vi); cont.push(0); vPorLivro[bk[vi]]++; }
     cont[cont.length - 1]++; porLivro[bk[vi]]++; total++;
@@ -310,36 +311,53 @@ function buscar(ix, q, escopo, inteira) {
   return { vis, cont, porLivro, vPorLivro, total };
 }
 function destacar(texto, q, inteira) {
+  const [bi, bf] = Array.isArray(inteira) ? inteira : [inteira, inteira];
   const nt = semAcento(texto), L = q.length; let out = "", ult = 0, p = 0;
   while ((p = nt.indexOf(q, p)) !== -1) {
-    if (inteira && ((p > 0 && ehLetra(nt[p - 1])) || ehLetra(nt[p + L] || " "))) { p++; continue; }
+    if ((bi && p > 0 && ehLetra(nt[p - 1])) || (bf && ehLetra(nt[p + L] || " "))) { p++; continue; }
     out += esc(texto.slice(ult, p)) + "<mark>" + esc(texto.slice(p, p + L)) + "</mark>"; ult = p + L; p += L;
   }
   return out + esc(texto.slice(ult));
 }
-// Fallback para frases: versículos que contêm TODAS as palavras, em qualquer ordem (ex.: "Jeová é meu pastor" acha "Jeová é o meu pastor")
-function temTermo(s, t, inteira) {
-  let p = 0;
+// Palavras de ligação: não contam na busca por "todas as palavras"
+const STOP = new Set("o a os as um uma uns umas de do da dos das e em no na nos nas que se por para com ao aos me te lhe ha".split(" "));
+// Fallback para frases: versículos em que as palavras importantes aparecem JUNTAS (próximas), mesmo com palavras diferentes no meio
+// ex.: "Jeová é meu pastor" acha "Jeová é o meu pastor". Começo de palavra sempre; fim de palavra só para termos curtos.
+function posTermo(s, t) {
+  const r = [], fimRigido = t.length <= 4; let p = 0;
   while ((p = s.indexOf(t, p)) !== -1) {
-    if (!inteira || !((p > 0 && ehLetra(s[p - 1])) || ehLetra(s[p + t.length] || " "))) return true;
+    if (!(p > 0 && ehLetra(s[p - 1])) && (!fimRigido || !ehLetra(s[p + t.length] || " "))) r.push(p);
     p++;
   }
-  return false;
+  return r;
 }
-function buscarPalavras(ix, termos, escopo, inteira) {
+function achaProximo(s, termos) {
+  const pos = termos.map(t => posTermo(s, t)); if (pos.some(x => !x.length)) return null;
+  const lim = 20 + 15 * termos.length; let melhor = null, mSpan = 1e9;
+  for (const a of pos[0]) {
+    let lo = a, hi = a + termos[0].length; const marcas = [[a, a + termos[0].length]];
+    for (let k = 1; k < termos.length; k++) {
+      let b = pos[k][0]; for (const x of pos[k]) if (Math.abs(x - a) < Math.abs(b - a)) b = x;
+      lo = Math.min(lo, b); hi = Math.max(hi, b + termos[k].length); marcas.push([b, b + termos[k].length]);
+    }
+    if (hi - lo < mSpan) { mSpan = hi - lo; melhor = marcas; }
+  }
+  return mSpan <= lim ? melhor : null;
+}
+const termosChave = q => q.split(" ").filter(t => !STOP.has(t));
+function buscarPalavras(ix, termos, escopo) {
   const { blob, off, bk, n } = ix, vis = [], cont = [], porLivro = new Array(66).fill(0), vPorLivro = new Array(66).fill(0);
   const de = escopo === "nt" ? ix.ntIni : 0, ate = escopo === "at" ? ix.ntIni : n;
   for (let i = de; i < ate; i++) {
-    const s = blob.slice(off[i], off[i + 1] - 1);
-    if (termos.every(t => temTermo(s, t, inteira))) { vis.push(i); cont.push(1); porLivro[bk[i]]++; vPorLivro[bk[i]]++; }
+    if (!achaProximo(blob.slice(off[i], off[i + 1] - 1), termos)) continue;
+    vis.push(i); cont.push(1); porLivro[bk[i]]++; vPorLivro[bk[i]]++;
   }
   return { vis, cont, porLivro, vPorLivro, total: vis.length, fb: true };
 }
-function destacarMulti(texto, termos, inteira) {
-  const nt = semAcento(texto), r = [];
-  for (const t of termos) { let p = 0; while ((p = nt.indexOf(t, p)) !== -1) { if (!inteira || !((p > 0 && ehLetra(nt[p - 1])) || ehLetra(nt[p + t.length] || " "))) r.push([p, p + t.length]); p += t.length; } }
-  r.sort((x, y) => x[0] - y[0]); let out = "", ult = 0;
-  for (const [i, j] of r) { if (i < ult) { if (j > ult) { out += "<mark>" + esc(texto.slice(ult, j)) + "</mark>"; ult = j; } continue; } out += esc(texto.slice(ult, i)) + "<mark>" + esc(texto.slice(i, j)) + "</mark>"; ult = j; }
+function destacarMulti(texto, termos) {
+  const marcas = achaProximo(semAcento(texto), termos); if (!marcas) return esc(texto);
+  marcas.sort((x, y) => x[0] - y[0]); let out = "", ult = 0;
+  for (const [i, j] of marcas) { if (i < ult) continue; out += esc(texto.slice(ult, i)) + "<mark>" + esc(texto.slice(i, j)) + "</mark>"; ult = j; }
   return out + esc(texto.slice(ult));
 }
 function renderBuscar() {
@@ -401,6 +419,9 @@ async function rodarBusca(manterScroll) {
   }
   if (q.length < 2) { res.innerHTML = `<p class="vazio">${q.length ? "Digite pelo menos 2 letras." : "Digite uma palavra ou trecho para buscar."}</p>`; return; }
   // 2) busca por texto: em uma versão ou em todas (a versão escolhida primeiro; as demais vão entrando)
+  // frase com várias palavras: não deixa "o senhor" casar com "do senhor" (palavras de ligação nas pontas exigem início/fim de palavra)
+  const ws = q.split(" ");
+  busca.lim = busca.inteira ? [true, true] : ws.length > 1 ? [STOP.has(ws[0]), STOP.has(ws[ws.length - 1])] : [false, false];
   const ids = TODAS ? [prefs.versao, ...VERS.map(v => v.id).filter(i => i !== prefs.versao)] : [busca.ver];
   const feitos = [];
   for (let k = 0; k < ids.length; k++) {
@@ -409,8 +430,8 @@ async function rodarBusca(manterScroll) {
     try { await new Promise(r => setTimeout(r, 0)); ix = await indice(ids[k]); }
     catch (e) { if (!TODAS) { res.innerHTML = '<p class="vazio">Esta versão não está disponível sem internet. Toque em <b>' + esc(versaoInfo(busca.ver).sigla) + '</b> para trocar.</p>'; return; } continue; }
     if (tok !== rodarBusca.tok) return;
-    let R = buscar(ix, q, busca.escopo, busca.inteira);
-    if (!R.total && q.includes(" ")) R = buscarPalavras(ix, q.split(" "), busca.escopo, busca.inteira);
+    let R = buscar(ix, q, busca.escopo, busca.lim);
+    if (!R.total && termosChave(q).length >= 2) R = buscarPalavras(ix, termosChave(q), busca.escopo);
     feitos.push({ id: ids[k], ix, R });
     desenharBusca(res, feitos, q, TODAS, k < ids.length - 1, ids.length, k > 0 || manterScroll);
   }
@@ -436,14 +457,14 @@ function desenharBusca(res, feitos, q, TODAS, pendente, totalVers, manterScroll)
   const resumo = TODAS
     ? `<b>${fmt(nv)}</b> ${nv === 1 ? "versículo" : "versículos"} — <mark>${nome}</mark> <span class="suave">(em ${feitos.length}${pendente ? " de " + totalVers : ""} ${feitos.length === 1 && !pendente ? "versão" : "versões"}, ordem canônica${pendente ? " · buscando nas demais…" : ""})</span>`
     : `<b>${fmt(R0.total)}</b> ${R0.total === 1 ? "ocorrência" : "ocorrências"} em <b>${fmt(nv)}</b> ${nv === 1 ? "versículo" : "versículos"} — <mark>${nome}</mark> <span class="suave">(${esc(versaoInfo(busca.ver).sigla)}, ordem canônica)</span>`;
-  const aviso2 = feitos.some(f => f.R.fb) ? `<p class="suave" style="font-size:.8rem;margin:-4px 0 8px">Algumas versões não têm a frase exata: nelas, aparecem os versículos que contêm todas as palavras.</p>` : "";
+  const aviso2 = feitos.some(f => f.R.fb) ? `<p class="suave" style="font-size:.8rem;margin:-4px 0 8px">Algumas versões não têm a frase exata: nelas, aparecem versículos que trazem as palavras principais juntas.</p>` : "";
   let html = `<p class="resumo">${resumo}</p>${aviso2}<div class="livros-chips" aria-label="Filtrar por livro">${chips}</div>`;
   let ult = -1;
   for (const e of lista.slice(0, busca.mostrar)) {
     const { b, c, v } = e, p = e.vs[0], txt = p.f.ix.bib[b][c - 1][v - 1], k = `${b}.${c}.${v}`;
     if (b !== ult) { ult = b; html += `<div class="grupo-livro"><span>${esc(nomeLivro(b))}</span><span>${fmt(porLivro[b])} vers.</span></div>`; }
     const outras = e.vs.slice(1).map(x => esc(versaoInfo(x.f.id).sigla));
-    html += `<article class="res"><div class="ref"><a href="#" data-abrir="${k}">${esc(refTxt(b, c, v))}</a>${p.n > 1 ? `<span class="qtd">${p.n}× neste versículo</span>` : ""}${TODAS ? `<span class="vt">${esc(versaoInfo(p.f.id).sigla)}</span>` : ""}<a href="#" class="abrir-cap" data-abrir="${k}">Abrir capítulo ›</a></div><p class="rt" data-estudo="${k}" data-ver="${esc(p.f.id)}">${p.f.R.fb ? destacarMulti(txt, q.split(" "), busca.inteira) : destacar(txt, q, busca.inteira)}</p>${TODAS && outras.length ? `<p class="tambem">Também em: ${outras.join(", ")}</p>` : ""}</article>`;
+    html += `<article class="res"><div class="ref"><a href="#" data-abrir="${k}">${esc(refTxt(b, c, v))}</a>${p.n > 1 ? `<span class="qtd">${p.n}× neste versículo</span>` : ""}${TODAS ? `<span class="vt">${esc(versaoInfo(p.f.id).sigla)}</span>` : ""}<a href="#" class="abrir-cap" data-abrir="${k}">Abrir capítulo ›</a></div><p class="rt" data-estudo="${k}" data-ver="${esc(p.f.id)}">${p.f.R.fb ? destacarMulti(txt, termosChave(q)) : destacar(txt, q, busca.lim)}</p>${TODAS && outras.length ? `<p class="tambem">Também em: ${outras.join(", ")}</p>` : ""}</article>`;
   }
   if (lista.length > busca.mostrar) html += `<div style="text-align:center;margin:12px 0"><button class="btn" data-mais>Mostrar mais (${fmt(lista.length - busca.mostrar)} restantes)</button></div>`;
   const y = scrollY; res.innerHTML = html; if (manterScroll) scrollTo(0, y);
