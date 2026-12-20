@@ -270,7 +270,8 @@ function renderInicio() {
   el.innerHTML = `<h2 class="t">Bíblia e Concordância</h2>${ult}
     <h3 class="sub">Antigo Testamento · 39 livros</h3><div class="grade-livros livros-inicio">${META.slice(0, 39).map((_, b) => cartao(b)).join("")}</div>
     <h3 class="sub">Novo Testamento · 27 livros</h3><div class="grade-livros livros-inicio">${META.slice(39).map((_, i) => cartao(i + 39)).join("")}</div>
-    <p class="suave" style="font-size:.8rem;margin:14px 0">Toque em um livro para abrir no capítulo 1. Para ir a outro capítulo, use o título na aba Ler.</p>`;
+    <p class="suave" style="font-size:.8rem;margin:14px 0">Toque em um livro para abrir no capítulo 1. Para ir a outro capítulo, use o título na aba Ler.</p><div data-rbc-convite></div>`;
+  window.RBCConvite && RBCConvite.montar();
   if (!el.dataset.ligado) {
     el.dataset.ligado = "1";
     el.addEventListener("click", e => {
@@ -685,6 +686,7 @@ async function renderMais() {
   const stat = await Promise.all(VERS.map(v => emCache(v.arquivo.replace(/\.json$/, "-2.json"))));
   el.innerHTML = `
     <h2 class="t">Mais</h2>
+    <div data-rbc-convite></div>
     <div class="cartao"><b>${inst ? "✓ App instalado neste aparelho" : "Instale o app no seu aparelho"}</b><p class="suave">${inst ? "Procure o ícone Bíblia na tela inicial. Se você o removeu, use o botão abaixo para instalar de novo." : "Android, iPhone e computador. Depois do primeiro acesso, funciona 100% sem internet."}</p><div class="acoes"><button class="btn ouro" data-baixar>Baixar o APP</button></div><p class="suave" style="font-size:.78rem;margin-top:8px">Modo atual: ${modoApp ? "app instalado" : "navegador"}</p></div>
     <h2 class="t">Versão da Bíblia</h2>
     <div class="lista-op">${VERS.map((v, i) => `<button class="op ${v.id === prefs.versao ? "sel" : ""}" data-ver="${v.id}" aria-pressed="${v.id === prefs.versao}"><span class="t"><b>${esc(v.nome)} (${esc(v.sigla)})</b><small>${esc(v.ano)} · ${esc(v.licenca)}. ${esc(v.obs)}</small></span><span class="selo ${stat[i] ? "ok" : ""}">${stat[i] ? "offline ✓" : "baixar"}</span></button>`).join("")}</div>
@@ -703,6 +705,7 @@ async function renderMais() {
       <h3>Notas teológicas</h3><p>São sínteses na linha dispensacionalista clássica (Scofield 1917, Darby, Bullinger), apresentadas separadas do texto bíblico e do léxico. São inferências teológicas, não o texto sagrado.</p>
       <h3>Privacidade</h3><p>Tudo fica no seu aparelho. Não há login nem servidor.</p>
       <h3>Como ampliar</h3><p>Veja o arquivo LEIAME.md do projeto: como incluir outra versão em JSON e como acrescentar notas e termos.</p></div>`;
+  window.RBCConvite && RBCConvite.montar();
   if (!el.dataset.ligado) {
     el.dataset.ligado = "1";
     el.addEventListener("click", async e => {

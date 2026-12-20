@@ -15,13 +15,13 @@
 <meta name="apple-mobile-web-app-title" content="Bíblia">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-rbc-manual>
 <a class="pular" href="#principal">Ir para o conteúdo</a>
 
 <!-- Topo: Aa (aparência) · título · Baixar o APP -->
 <header class="topo">
   <button id="btnAa" class="btn-aa" type="button" aria-label="Aparência: tamanho da letra, espaçamento e tema"><span aria-hidden="true">A<small>a</small></span></button>
-  <h1>Bíblia <span>e Concordância</span></h1>
+  <h1><a class="rbc-tag" href="https://roberiobc.github.io/" aria-label="RBC — página principal com mais trabalhos">RBC</a>Bíblia <span>e Concordância</span></h1>
   <button id="btnBaixar" class="btn-baixar" type="button" data-baixar>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 20h14"/></svg><span>Baixar o APP</span>
   </button>
@@ -62,5 +62,6 @@
 
 <script src="instalar.js"></script>
 <script src="app.js"></script>
+<script src="/rbc-convite.js" defer></script>
 </body>
 </html>

@@ -65,9 +65,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 
 /* ===== Navegação inferior ===== */
 .nav{position:fixed;bottom:0;left:0;right:0;z-index:20;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
-  display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:2px solid var(--linha);box-shadow:0 -6px 18px rgba(0,0,0,.08)}
+  display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:2px solid var(--linha);box-shadow:0 -6px 18px rgba(0,0,0,.08)}
 [data-theme="contraste"] .nav{border-top-color:#ffff66}
-.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--suave);font-size:.74rem;font-weight:700;min-height:var(--nav-h)}
+.nav button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--suave);font-size:.74rem;font-weight:700;min-height:var(--nav-h)}
 .nav svg{width:26px;height:26px}
 .nav button[aria-current="page"]{color:var(--acento)}
 .nav button[aria-current="page"] svg{stroke-width:2.6}
@@ -291,3 +291,6 @@ details.suger summary{cursor:pointer;font-weight:800;color:var(--sec-lex);min-he
 
 .res .vt{font-size:.7rem;font-weight:800;color:var(--acento);border:1px solid var(--linha);border-radius:999px;padding:1px 8px;margin-left:8px}
 .res .tambem{font-size:.78rem;color:var(--suave);margin-top:4px}
+
+.rbc-tag{display:inline-block;margin:0 auto 2px;padding:0 8px;border-radius:6px;background:var(--ouro);color:var(--marinho);font-size:.68rem;font-weight:900;letter-spacing:1px;line-height:1.35;text-decoration:none}
+.topo h1 .rbc-tag{display:block;width:max-content;margin:0 auto 2px}
