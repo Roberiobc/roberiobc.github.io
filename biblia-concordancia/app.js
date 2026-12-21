@@ -23,7 +23,7 @@ const prefs = Object.assign({ fonte: 1, linha: 1, tema: "claro", fam: "serif", v
 const est = Object.assign({ lidos: {}, dias: {}, plano: { modo: "365", inicio: {} }, notas: {}, medalhas: {} }, LS.get(EST_KEY, {}));
 est.plano = Object.assign({ modo: "365", inicio: {} }, est.plano);
 const salvarPrefs = () => LS.set(PREF_KEY, prefs);
-const salvarEst = () => LS.set(EST_KEY, est);
+const salvarEst = () => { LS.set(EST_KEY, est); if (window.RBCConta && !window.__semSync) RBCConta.agendar(); };
 // remove acentos e põe em minúsculas, mantendo o MESMO comprimento do texto (necessário para destacar trechos)
 function semAcento(s) {
   let n = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -729,6 +729,7 @@ async function renderMais() {
   el.innerHTML = `
     <h2 class="t">Mais</h2>
     <div data-rbc-convite></div>
+    <button class="op op-conta" id="opConta"><span class="t"><b>👤 Minha conta <small class="selo">opcional</small></b><small id="resumoConta">${window.RBCConta ? RBCConta.resumo() : "Sincronize entre aparelhos"}</small></span>›</button>
     <div class="cartao"><b>${inst ? "✓ App instalado neste aparelho" : "Instale o app no seu aparelho"}</b><p class="suave">${inst ? "Procure o ícone Bíblia na tela inicial. Se você o removeu, use o botão abaixo para instalar de novo." : "Android, iPhone e computador. Depois do primeiro acesso, funciona 100% sem internet."}</p><div class="acoes"><button class="btn ouro" data-baixar>Baixar o APP</button></div><p class="suave" style="font-size:.78rem;margin-top:8px">Modo atual: ${modoApp ? "app instalado" : "navegador"}</p></div>
     <h2 class="t">Versão da Bíblia</h2>
     <div class="lista-op">${VERS.map((v, i) => `<button class="op ${v.id === prefs.versao ? "sel" : ""}" data-ver="${v.id}" aria-pressed="${v.id === prefs.versao}"><span class="t"><b>${esc(v.nome)} (${esc(v.sigla)})</b><small>${esc(v.ano)} · ${esc(v.licenca)}. ${esc(v.obs)}</small></span><span class="selo ${stat[i] ? "ok" : ""}">${stat[i] ? "offline ✓" : "baixar"}</span></button>`).join("")}</div>
@@ -745,7 +746,7 @@ async function renderMais() {
       <h3>Textos bíblicos</h3><p>Somente traduções em domínio público ou de licença aberta. Não há NAA, ARA, NVI, KJA nem ARC moderna (protegidas por direitos autorais). Textos de damarals/biblias e seven1m/open-bibles (eBible.org). Créditos exigidos pelas licenças:</p><ul style="margin:0 0 8px 18px;font-size:.88rem">${VERS.filter(v => v.credito).map(v => `<li>${esc(v.credito)}</li>`).join("")}</ul>
       <h3>Línguas originais</h3><p>Léxico inicial no formato de Strong (domínio público). Sempre confira o texto original em uma edição crítica.</p>
       <h3>Notas teológicas</h3><p>São sínteses de autores clássicos (Scofield 1917, Darby, Bullinger), apresentadas separadas do texto bíblico e do léxico. São inferências teológicas, não o texto sagrado.</p>
-      <h3>Privacidade</h3><p>Tudo fica no seu aparelho. Não há login nem servidor.</p>
+      <h3>Privacidade</h3><p>Tudo fica no seu aparelho. Se você criar uma conta (opcional), seu e-mail e os dados de leitura (progresso, plano, medalhas e anotações) ficam no Firebase, do Google, somente para sincronizar entre seus aparelhos, e só você acessa. Você pode excluir a conta e os dados da nuvem a qualquer momento, em Mais → Minha conta.</p>
       <h3>Como ampliar</h3><p>Veja o arquivo LEIAME.md do projeto: como incluir outra versão em JSON e como acrescentar notas e termos.</p></div>`;
   window.RBCConvite && RBCConvite.montar();
   if (!el.dataset.ligado) {
@@ -758,9 +759,10 @@ async function renderMais() {
         renderMais();
       }
       else if (x.id === "opLex") abrirLexico();
+      else if (x.id === "opConta") { if (window.RBCConta) RBCConta.abrir(); }
       else if (x.id === "opExp") exportar();
       else if (x.id === "opImp") $("#arqImp", el).click();
-      else if (x.id === "opZer") { if (confirm("Apagar TODO o progresso, medalhas e anotações deste aparelho?")) { est.lidos = {}; est.dias = {}; est.notas = {}; est.medalhas = {}; est.plano = { modo: est.plano.modo, inicio: {} }; salvarEst(); aviso("Progresso zerado"); renderMais(); } }
+      else if (x.id === "opZer") { if (confirm("Apagar TODO o progresso, medalhas e anotações deste aparelho?")) { est.lidos = {}; est.dias = {}; est.notas = {}; est.medalhas = {}; est.plano = { modo: est.plano.modo, inicio: {} }; salvarEst(); if (window.RBCConta) RBCConta.agendar(true); aviso("Progresso zerado"); renderMais(); } }
     });
     $("#arqImp", el).addEventListener("change", e => { const f = e.target.files[0]; if (f) importar(f); e.target.value = ""; });
   }
@@ -832,6 +834,11 @@ async function iniciar() {
   document.addEventListener("click", e => { if (e.target.closest("[data-baixar]") && window.RBCInstalar) RBCInstalar.instalar(); });
   if (window.RBCInstalar && RBCInstalar.jaInstalado()) $("#btnBaixar").hidden = true;
   faixaInstalar();
+  if (window.RBCConta) RBCConta.init({
+    est, esc, aviso, abrirPainel,
+    salvarLocal: () => { window.__semSync = true; try { salvarEst(); } finally { window.__semSync = false; } },
+    atualizar: () => { if (abaAtual === "mais" && !painelAberto) renderMais(); else if (abaAtual === "plano") renderPlano(); else if (abaAtual === "ler") renderLer(); }
+  });
   try { await carregarBase(); }
   catch (e) { $("#v-ler").innerHTML = '<p class="vazio">Não foi possível carregar os dados. Abra o app uma vez com internet para baixar a Bíblia.</p>'; registrarSW(); return; }
   const m = location.hash.match(/^#l\/(\d+)(?:\/(\d+))?/);

@@ -3,11 +3,11 @@
    - Casca do app (HTML/CSS/JS/ícones): rede primeiro, com cópia salva como reserva (sempre a versão nova quando há internet).
    - Dados (/data/): cópia salva primeiro (a Bíblia não muda); versões ainda não baixadas são salvas na primeira abertura.
    Para publicar uma atualização, troque o número em VERSAO. */
-const VERSAO = "bc-v19";
+const VERSAO = "bc-v20";
 const CACHE_CASCA = VERSAO + "-casca";
 const CACHE_DADOS = "bc-dados-v1";           // dados bíblicos: só troque se mudar o conteúdo dos JSONs
 const CASCA = [
-  "./", "index.html", "styles.css", "app.js", "instalar.js", "manifest.json",
+  "./", "index.html", "styles.css", "app.js", "instalar.js", "conta.js", "manifest.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable.png", "icons/apple-touch-icon.png", "icons/favicon.png"
 ];
 const DADOS = [

@@ -310,3 +310,16 @@ blockquote.trad{margin:10px 0;padding:10px 12px;border-left:3px solid #c79a3b;ba
 blockquote.trad p{margin:0 0 6px;font-size:.95rem;line-height:1.5}
 blockquote.trad footer{font-size:.78rem;color:var(--suave)}
 blockquote.trad footer a{color:inherit;text-decoration:underline}
+
+.op-conta{width:calc(100% - 0px);margin-bottom:10px}
+.op-conta .selo{font-size:.62rem;vertical-align:middle;margin-left:4px}
+.conta-abas{display:flex;gap:6px;margin:12px 0}
+.conta-abas button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--borda,#c9c2b0);background:var(--bg2);color:inherit;font-weight:700;font-size:.9rem}
+.conta-abas button.on{background:var(--sec-teo);color:#fff;border-color:transparent}
+.conta-l{display:block;font-size:.84rem;font-weight:700;margin:10px 0 0}
+.conta-l input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px;border-radius:10px;border:1px solid var(--borda,#c9c2b0);font-size:1rem;background:var(--bg);color:inherit}
+.conta-v{display:block;font-size:.82rem;margin:8px 0}
+.conta-msg{font-size:.86rem;padding:8px 10px;border-radius:10px;margin:10px 0}
+.conta-msg.erro{background:#fde8e6;color:#8a1c12}
+.conta-msg.ok{background:#e3f4e8;color:#14582b}
+.link-btn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font-size:.88rem;cursor:pointer}
