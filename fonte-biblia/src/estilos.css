@@ -521,3 +521,8 @@ svg.mapa,.mapa *{stroke-width:0}.mapa circle{stroke:none}.mapa .terra{stroke-wid
 .campo-busca .opcoes{flex-wrap:wrap}.campo-busca select.chip{min-width:110px}
 .mapa{margin-left:auto;margin-right:auto}
 .convite{display:flex;align-items:center;gap:12px;margin:18px 0;padding:14px;border:2px solid var(--linha);border-radius:14px;background:var(--card);color:var(--txt);text-decoration:none}.convite>span{flex:1}.convite span b,.convite small{display:block}.convite small{color:var(--suave)}.convite .rbc-tag{margin:0;font-size:.95rem;padding:6px 10px}.convite svg{width:20px;height:20px}
+
+/* versões online (texto protegido): crédito das editoras; copiar é por versículo, pelo botão, e o texto não sai na impressão */
+.cred-on{font-size:.78rem;color:var(--suave);margin:14px 0 6px;line-height:1.45}.cred-on a{color:inherit;text-decoration:underline}
+.cred-v{flex:1 1 100%;font-size:.72rem;color:var(--suave);margin:4px 0 0}
+.protegido{user-select:none;-webkit-user-select:none}@media print{.protegido{display:none}}

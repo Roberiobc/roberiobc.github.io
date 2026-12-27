@@ -1,9 +1,10 @@
 import { fecharPainel, ir } from "./nav.js";
-export const VERSAO_NOVIDADES = "3.1";
+export const VERSAO_NOVIDADES = "3.2";
 export default function Novidades() {
   return <div className="novidades">
     <p className="ok-dados">✓ Seu progresso, planos, medalhas, cores, anotações e preferências continuam aqui.</p>
     <ul>
+      <li><b>Cinco versões novas: ARC, ARA, NAA, NTLH e NVT</b><span>Na Bíblia, toque na sigla da versão. Precisam de internet e são usadas com autorização das editoras.</span></li>
       <li><b>Estudos bíblicos</b><span>Assuntos, dicionário, personagens, mapas, cronologia e costumes.</span></li>
       <li><b>Estudo do versículo mais completo</b><span>Referências cruzadas, contexto histórico e espaço para a sua aplicação.</span></li>
       <li><b>Novos modos de leitura</b><span>Ouvir em voz alta, concentração, leitura contínua e apresentação para cultos, também na Harpa.</span></li>

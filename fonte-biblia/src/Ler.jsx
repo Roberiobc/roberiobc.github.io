@@ -8,16 +8,21 @@ import Estudo from "./Estudo.jsx";
 import Nota from "./Nota.jsx";
 import { CompararVerso } from "./Comparar.jsx";
 import { falar, parar, temVoz, useVoz } from "./voz";
+import { doOnline, ONLINE } from "./catalogo";
+import { getCap, motivo } from "./online";
+import { Credito } from "./Credito";
 
 export const abrirEstudo = (b, c, v, ver, foco) => abrirPainel("Estudo · " + refTxt(b, c, v), <Estudo {...{ b, c, v, ver, foco }} />);
 export async function trocarVersao(id) {
-  prefs.versao = id; salvarPrefs();
+  if (doOnline(id)) { prefs.online = id; salvarPrefs(); return; }       // a versão baixada continua valendo no resto do app (pesquisa, início, favoritos)
+  prefs.online = ""; prefs.versao = id; salvarPrefs();
   try { await getBiblia(id); } catch (_) { aviso("Sem internet: esta versão ainda não foi baixada."); }
 }
 export function EscolherVersao() {
   useEstado();
-  return <div className="lista-op">{VERS.map(v => <button key={v.id} className={"op" + (v.id === prefs.versao ? " sel" : "")} aria-pressed={v.id === prefs.versao} onClick={() => { trocarVersao(v.id); history.back(); }}>
-    <span className="t"><b>{v.nome} ({v.sigla})</b><small>{v.ano} · {v.licenca}. {v.obs}</small></span>{v.id === prefs.versao && <span className="selo ok">em uso</span>}</button>)}
+  const uso = prefs.online || prefs.versao, op = v => <button key={v.id} className={"op" + (v.id === uso ? " sel" : "")} aria-pressed={v.id === uso} onClick={() => { trocarVersao(v.id); history.back(); }}>
+    <span className="t"><b>{v.nome} ({v.sigla})</b><small>{v.ano ? v.ano + " · " : ""}{v.licenca}. {v.obs}</small></span>{v.id === uso && <span className="selo ok">em uso</span>}</button>;
+  return <div className="lista-op"><h3 className="sub">Funcionam sem internet</h3>{VERS.map(op)}<h3 className="sub">Precisam de internet</h3>{ONLINE.map(op)}
     <button className="btn ghost" onClick={() => ir("comparar")}><Ic n="colunas" />Comparar versões lado a lado</button></div>;
 }
 function Seletor() {
@@ -38,11 +43,25 @@ export const abrirSeletor = () => abrirPainel("Livro, capítulo e versículo", <
 // ----- leitura em voz alta: um versículo por vez, com o texto da versão que está na tela -----
 async function ouvir(b, c, v = 1, trocar = false) {
   try {
-    const id = prefs.versao, bib = await getBiblia(id), vs = (bib[b] && bib[b][c - 1]) || [], fila = vs.map((t, i) => ({ id: `${b}.${c}.${i + 1}`, t })).filter(x => x.t);
+    const id = prefs.online || prefs.versao, on = doOnline(id); if (on && !on.voz) return aviso("A editora desta versão não autoriza a leitura em voz alta.");
+    const bib = await getCap(id, b, c), vs = (bib[b] && bib[b][c - 1]) || [], fila = vs.map((t, i) => ({ id: `${b}.${c}.${i + 1}`, t })).filter(x => x.t);
     if (trocar) lerEm(b, c);
-    const fim = () => { const n = prefs.continua && vizinho(b, c, 1); if (n) ouvir(n[0], n[1], 1, true); return !!n; };
-    if (!falar(refTxt(b, c) + " · " + sigla(id), fila, Math.max(0, fila.findIndex(x => x.id === `${b}.${c}.${v}`)), fim)) aviso("Este navegador não tem leitura em voz alta.");
-  } catch (_) { parar(); aviso("Sem internet: esta versão ainda não foi baixada."); }
+    const fim = () => { const n = !on && prefs.continua && vizinho(b, c, 1); if (n) ouvir(n[0], n[1], 1, true); return !!n; };
+    if (!falar(refTxt(b, c) + " · " + sigla(id), fila, Math.max(0, fila.findIndex(x => x.id === `${b}.${c}.${v}`)), fim, !!on)) aviso(on ? "Esta versão só pode ser lida com uma voz instalada no próprio aparelho." : "Este navegador não tem leitura em voz alta.");
+  } catch (e) { parar(); aviso(doOnline(prefs.online) ? motivo(e) : "Sem internet: esta versão ainda não foi baixada."); }
+}
+const podeOuvir = id => temVoz() && (!doOnline(id) || doOnline(id).voz);
+// Capítulos das versões online: chegam um a um. Nas demais, a Bíblia inteira já está no aparelho.
+function useTexto(versao, caps) {
+  const on = !!doOnline(versao), local = useBiblia(on ? prefs.versao : versao), [s, set] = useState({ id: "", bib: [] }), [vez, setVez] = useState(0);
+  useEffect(() => {
+    if (!on) return; let vivo = true;
+    caps.forEach(([b, c], i) => getCap(versao, b, c).then(x => vivo && set(a => { const bib = a.id === versao ? [...a.bib] : []; bib[b] = [...(bib[b] || [])]; bib[b][c - 1] = x[b][c - 1]; return { id: versao, bib, cred: x.cred }; })).catch(e => vivo && !i && set({ id: versao, bib: [], erro: motivo(e), em: b + "." + c })));
+    return () => { vivo = false; };
+  }, [on, versao, caps.map(x => x.join(".")).join(), vez]);
+  if (!on) return local;
+  const [b, c] = caps[0], tem = s.id === versao && s.bib[b] && s.bib[b][c - 1];
+  return tem ? { bib: s.bib, cred: s.cred } : s.id === versao && s.em === b + "." + c ? { erro: s.erro, denovo: () => { set({ id: "", bib: [] }); setVez(x => x + 1); } } : {};
 }
 // Um capítulo com as opções por versículo. outra = {v, id, t}: só aquele versículo em outra versão, enquanto estiver selecionado
 function Capitulo({ b, c, bib, versao, E, v0 = 0, seq, continuo, aoVer }) {
@@ -64,17 +83,17 @@ function Capitulo({ b, c, bib, versao, E, v0 = 0, seq, continuo, aoVer }) {
   const verEm = async (v, id) => {
     const n = ++pedido.current;
     if (id === versao) { setOutra(null); return; }
-    try { const x = await getBiblia(id); if (n === pedido.current) setOutra({ v, id, t: versoDe(x, b, c, v) }); }
-    catch (_) { if (n === pedido.current) aviso("Sem internet: esta versão ainda não foi baixada."); }
+    try { const x = await getCap(id, b, c); if (n === pedido.current) setOutra({ v, id, t: versoDe(x, b, c, v), cred: x.cred }); }
+    catch (e) { if (n === pedido.current) aviso(doOnline(id) ? motivo(e) : "Sem internet: esta versão ainda não foi baixada."); }
   };
   const citar = (v, t, id) => `${refTxt(b, c, v)} (${sigla(id)}) — ${t}`;
   const tocar = e => {
     const v = +(e.target.closest(".v") || { dataset: {} }).dataset.v, ws = e.target.closest(".ws"); if (!v || e.target.closest(".menu-v")) return;
-    if (ws) { setMenu(0); abrirEstudo(b, c, v, outra && outra.v === v ? outra.id : undefined, ws.dataset.code); return; }
+    if (ws) { setMenu(0); abrirEstudo(b, c, v, outra && outra.v === v ? outra.id : versao, ws.dataset.code); return; }
     if (e.type === "click" && String(getSelection()).length > 0) return;
     setMenu(menu === v ? 0 : v);
   };
-  return <><article className="texto" ref={art} lang="pt-BR" onClick={tocar} onKeyDown={e => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest(".menu-v") && e.target.closest(".v")) { e.preventDefault(); tocar(e); } }}>
+  return <><article className={"texto" + (doOnline(versao) ? " protegido" : "")} ref={art} lang="pt-BR" onClick={tocar} onKeyDown={e => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest(".menu-v") && e.target.closest(".v")) { e.preventDefault(); tocar(e); } }}>
     <h2 className="cap-titulo">{refTxt(b, c)} <small>{versaoInfo(versao).nome}</small></h2>
     {((bib[b] && bib[b][c - 1]) || []).map((base, i) => {
       if (!base) return null;
@@ -89,11 +108,12 @@ function Capitulo({ b, c, bib, versao, E, v0 = 0, seq, continuo, aoVer }) {
           <button onClick={() => abrirPainel("Versões · " + refTxt(b, c, v), <CompararVerso {...{ b, c, v }} />)}>Comparar</button>
           <button onClick={() => copiar(citar(v, t, vid), "Versículo copiado")}>Copiar</button>
           <button onClick={() => compartilhar(refTxt(b, c, v), citar(v, t, vid))}>Compartilhar</button>
-          {temVoz() && <button onClick={() => { setMenu(0); ouvir(b, c, v); }}>Ouvir daqui</button>}
+          {podeOuvir(versao) && <button onClick={() => { setMenu(0); ouvir(b, c, v); }}>Ouvir daqui</button>}
           <button onClick={() => ir("apresentar", { tipo: "b", b, c, v, ver: vid })}>Apresentar</button>
           <div className="par-est"><button className="est" onClick={() => abrirEstudo(b, c, v, m.estudo || !temEstudo ? vid : versao)}>Abrir estudo</button>
           <button className="ver-em" aria-expanded={slicer} onClick={() => setSlicer(!slicer)}>{alt ? "Lendo em " + sigla(alt.id) : "Ler em outra versão"} <small>{slicer ? "▴" : "▾"}</small></button></div>
-          {slicer && <div className="slicer" role="group" aria-label={"Ler só o versículo " + v + " em outra versão"}>{VERS.map(x => { const on = x.id === (alt ? alt.id : versao); return <button key={x.id} aria-pressed={on} onClick={() => verEm(v, x.id)}><b>{x.sigla}</b><small>{x.id === versao ? "Sua versão principal" : x.nome}</small></button>; })}</div>}
+          {slicer && <div className="slicer" role="group" aria-label={"Ler só o versículo " + v + " em outra versão"}>{[...VERS, ...ONLINE].map(x => { const on = x.id === (alt ? alt.id : versao); return <button key={x.id} aria-pressed={on} onClick={() => verEm(v, x.id)}><b>{x.sigla}</b><small>{x.id === versao ? "Sua versão atual" : x.nome}{x.online ? " · online" : ""}</small></button>; })}</div>}
+          {alt && alt.cred && <p className="cred-v">{alt.cred}</p>}
         </div>}
       </div>;
     })}
@@ -103,14 +123,16 @@ function Capitulo({ b, c, bib, versao, E, v0 = 0, seq, continuo, aoVer }) {
 export default function Ler({ op, seq }) {
   useEstado();
   if (!META[prefs.b] || prefs.c < 1 || prefs.c > nCaps(prefs.b)) { prefs.b = 0; prefs.c = 1; }
-  const { b, c, versao, continua } = prefs, { bib, erro } = useBiblia(versao), [E, setE] = useState(null), [ext, setExt] = useState(0), [foco, setFoco] = useState(false);
+  if (prefs.online && !doOnline(prefs.online)) prefs.online = "";
+  const { b, c, continua } = prefs, versao = prefs.online || prefs.versao, [E, setE] = useState(null), [ext, setExt] = useState(0), [foco, setFoco] = useState(false);
+  // leitura contínua: o próximo capítulo entra sozinho, e "Continuar leitura" guarda o último que esteve na tela
+  const caps = [[b, c]]; if (continua) for (let i = 0; i < ext; i++) { const n = vizinho(...caps[caps.length - 1], 1); if (!n) break; caps.push(n); }
+  const { bib, erro, cred, denovo } = useTexto(versao, caps);
   const toque = useRef([0, 0]), fundo = useRef(), naTela = useRef(null);
   useEffect(() => { getEstudo().then(setE).catch(() => {}); }, []);
   useEffect(() => { setExt(0); naTela.current = null; if (bib) registrarHistorico(b, c); }, [b, c, !!bib, seq]);
   // modo concentração: só o texto na tela
   useEffect(() => { document.body.classList.toggle("foco", foco); const t = e => { if (e.key === "Escape") setFoco(false); }; addEventListener("keydown", t); return () => { document.body.classList.remove("foco"); removeEventListener("keydown", t); }; }, [foco]);
-  // leitura contínua: o próximo capítulo entra sozinho, e "Continuar leitura" guarda o último que esteve na tela
-  const caps = [[b, c]]; if (continua) for (let i = 0; i < ext; i++) { const n = vizinho(...caps[caps.length - 1], 1); if (!n) break; caps.push(n); }
   useEffect(() => {
     if (!continua || !bib || !fundo.current || !window.IntersectionObserver) return;
     const o = new IntersectionObserver(l => { if (l[0].isIntersecting) setExt(x => x + 1); }, { rootMargin: "700px 0px" }); o.observe(fundo.current); return () => o.disconnect();
@@ -126,11 +148,12 @@ export default function Ler({ op, seq }) {
     <button className="sel-livro" aria-label="Escolher livro e capítulo" onClick={abrirSeletor}><span>{refTxt(b, c)}</span><small>▾</small></button>
     <button className="sel-versao" aria-label={"Trocar versão. Atual: " + versaoInfo(versao).nome} onClick={() => abrirPainel("Versão da Bíblia", <EscolherVersao />)}>{sigla(versao)}<small>▾</small></button>
     <button className="seta" aria-label="Próximo capítulo" disabled={!prox} onClick={() => passo(1)}><Ic n="dir" /></button></div>;
+  if (denovo) return <section className="vista">{cab}<Vazio>{erro}<br /><br /><button className="btn" onClick={denovo}>Tentar de novo</button> <button className="btn ghost" onClick={() => trocarVersao(prefs.versao)}>Ler na {sigla(prefs.versao)}, sem internet</button></Vazio></section>;
   if (erro) return <section className="vista">{cab}<Vazio>Esta versão ainda não foi baixada e você está sem internet. Toque na sigla acima e escolha outra, ou conecte-se para baixar.</Vazio></section>;
   if (!bib) return <section className="vista">{cab}<Carregando /></section>;
   return <section className="vista" aria-label="Leitura">{cab}
     <div className="ferr-ler" role="group" aria-label="Modos de leitura">
-      {temVoz() && <button className="chip" onClick={() => ouvir(b, c)}><Ic n="som" />Ouvir</button>}
+      {podeOuvir(versao) && <button className="chip" onClick={() => ouvir(b, c)}><Ic n="som" />Ouvir</button>}
       <button className="chip" onClick={() => setFoco(true)}><Ic n="foco" />Concentração</button>
       <button className="chip" onClick={() => ir("apresentar", { tipo: "b", b, c, v: 1, ver: versao })}><Ic n="tela" />Apresentar</button>
       <button className="chip" aria-pressed={!!continua} onClick={() => { prefs.continua = !continua; salvarPrefs(); aviso(prefs.continua ? "Leitura contínua: o próximo capítulo aparece ao rolar" : "Leitura por capítulo"); }}><Ic n="seguir" />Contínua</button></div>
@@ -140,6 +163,7 @@ export default function Ler({ op, seq }) {
       {caps.map(([x, y], i) => <Capitulo key={i ? x + "." + y : "0"} {...{ b: x, c: y, bib, versao, E, seq }} v0={i ? 0 : op.v} continuo={!!continua} aoVer={continua ? aoVer : null} />)}
     </div>
     {continua && <div ref={fundo} className="fundo-cont" aria-hidden="true" />}
+    <Credito ids={[versao]} texto={cred} />
     <p className="dica-toque">Toque em um versículo para as opções · palavras sublinhadas abrem o original · deslize para mudar de capítulo</p>
     <div className="rodape-cap">{!continua && <button className={"btn" + (feito ? " lido-ok" : "")} onClick={() => avisarMedalhas(marcarCapitulo(b, c, !feito))}>{feito ? "✓ Capítulo lido" : "Marcar capítulo como lido"}</button>}
       <button className="btn ghost" onClick={() => ir("comparar")}><Ic n="colunas" />Comparar versões</button>

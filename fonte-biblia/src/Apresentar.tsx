@@ -1,6 +1,7 @@
 // Modo apresentação para cultos: tela cheia, um versículo ou uma estrofe por vez. Setas, espaço, toque e deslize.
 import { useEffect, useRef, useState } from "react";
-import { getBiblia, refTxt, sigla, versaoInfo } from "./biblia.js";
+import { refTxt, sigla, versaoInfo } from "./biblia.js";
+import { getCap } from "./online";
 import { getHarpa, hino } from "./harpa.js";
 import { Carregando, Vazio } from "./comum.jsx";
 import type { HinoMeu } from "./tipos";
@@ -16,7 +17,7 @@ export default function Apresentar({ op }: { op: Op }) {
   useEffect(() => {
     (async () => {
       if (op.tipo === "h") { await getHarpa(); const h = hino(op.n) as HinoMeu & { t: string; meu?: boolean }; set({ titulo: `Harpa Cristã ${op.n} · ${h.t}`, cred: h.meu ? "Letra acrescentada neste aparelho" : `Letra em português: ${h.a}`, l: slidesHino(h) }); }
-      else { const bib = await getBiblia(op.ver) as string[][][], l = (bib[op.b][op.c - 1] || []).map((t, k) => ({ rot: refTxt(op.b, op.c, k + 1), linhas: [t] })).filter(y => y.linhas[0]); set({ titulo: refTxt(op.b, op.c), cred: `${versaoInfo(op.ver).nome} (${sigla(op.ver)})`, l }); setI(Math.max(0, l.findIndex(y => y.rot === refTxt(op.b, op.c, op.v || 1)))); }
+      else { const bib = await getCap(op.ver, op.b, op.c), l = (bib[op.b][op.c - 1] || []).map((t, k) => ({ rot: refTxt(op.b, op.c, k + 1), linhas: [t] })).filter(y => y.linhas[0]); set({ titulo: refTxt(op.b, op.c), cred: `${versaoInfo(op.ver).nome} (${sigla(op.ver)})` + (bib.cred ? ` · ${versaoInfo(op.ver).licenca.replace(", uso autorizado", "")} · API.Bible` : ""), l }); setI(Math.max(0, l.findIndex(y => y.rot === refTxt(op.b, op.c, op.v || 1)))); }
     })().catch(() => set(false));
     caixa.current?.focus();
   }, []);

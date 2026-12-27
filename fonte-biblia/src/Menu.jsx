@@ -11,7 +11,7 @@ import { abrirHino } from "./Harpa.jsx";
 import { getHarpa, hino } from "./harpa.js";
 import Pacotes from "./Pacotes";
 import Backup from "./Backup";
-import { INDISPONIVEIS } from "./catalogo";
+import { INDISPONIVEIS, ONLINE } from "./catalogo";
 
 const URL_APP = "https://roberiobc.github.io/biblia-concordancia/";
 const ordem = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
@@ -63,9 +63,9 @@ export function Config() {
     <h2 className="t">Aparência</h2><div className="cartao"><Aparencia /></div>
     <h2 className="t">Backup</h2><Backup />
     <h2 className="t">Sobre e licenças</h2><div className="cartao sobre">
-      <p><b>RBC_Bíblia de Estudo e Harpa Cristã</b>, versão 3.1 ({__VERSAO__}). Gratuito, sem anúncios. <button className="link" onClick={() => abrirPainel("O que há de novo", <Novidades />)}>O que há de novo</button></p>
-      <h3>Textos bíblicos</h3><p>Somente traduções em domínio público ou de licença aberta. Não há {INDISPONIVEIS.map(v => v.sigla).join(", ")}: elas dependem de autorização dos titulares. Textos de damarals/biblias e seven1m/open-bibles (eBible.org).</p>
-      <ul>{VERS.map(v => <li key={v.id}><b>{v.nome} ({v.sigla})</b>, {v.ano}. {v.licenca}.{v.credito ? " " + v.credito : ""}</li>)}</ul>
+      <p><b>RBC_Bíblia de Estudo e Harpa Cristã</b>, versão 3.2 ({__VERSAO__}). Gratuito, sem anúncios. <button className="link" onClick={() => abrirPainel("O que há de novo", <Novidades />)}>O que há de novo</button></p>
+      <h3>Textos bíblicos</h3><p>As versões que funcionam sem internet estão em domínio público ou têm licença aberta. As versões online são usadas com autorização das editoras, pela <a href="https://api.bible" target="_blank" rel="noopener">API.Bible</a>. Não há {INDISPONIVEIS.map(v => v.sigla).join(", ")}: elas dependem de outra autorização dos titulares. Textos de damarals/biblias e seven1m/open-bibles (eBible.org).</p>
+      <ul>{VERS.map(v => <li key={v.id}><b>{v.nome} ({v.sigla})</b>, {v.ano}. {v.licenca}.{v.credito ? " " + v.credito : ""}</li>)}{ONLINE.map(v => <li key={v.id}><b>{v.nome} ({v.sigla})</b>. {v.licenca}.</li>)}</ul>
       <h3>Harpa Cristã</h3><p>Índice (número e título) dos 640 hinos do hinário das Assembleias de Deus no Brasil, publicado pela CPAD. O app não tem vínculo com a CPAD. As letras incluídas são de autores e tradutores antigos, já em domínio público: H. M. Wright, Almeida Sobrinho, Adriano Nobre, Kalley, Richard Holden, R. H. Moreton, J. T. Houston, Santos Neves, João Gomes da Rocha, W. E. Entzminger, Justus H. Nelson e os autores dos hinos pátrios. Cada hino mostra o seu crédito.</p>
       <h3>Pesquisa</h3><p>A equivalência usa um dicionário de palavras que as traduções alternam. Ela só ajuda a encontrar: o texto exibido é sempre o original de cada versão.</p>
       <h3>Línguas originais</h3><p>Léxico inicial no formato de Strong (domínio público). Sempre confira o texto original em uma edição crítica.</p>

@@ -5,6 +5,9 @@ import { ehAT, getBiblia, getEstudo, refTxt, sigla, versaoInfo, versoDe } from "
 import { semAcento } from "./texto.js";
 import { abrirPainel, copiar, ir, lerEm } from "./nav.js";
 import { Carregando, Vazio } from "./comum.jsx";
+import { getCap, motivo } from "./online";
+import { doOnline } from "./catalogo";
+import { Credito } from "./Credito";
 import Nota from "./Nota.jsx";
 import { busca } from "./Buscar.jsx";
 import { AplicacaoPratica, ContextoHistorico, Referencias } from "./EstudoExtras";
@@ -19,9 +22,9 @@ export function CartaoLex({ code, S, foco }) {
 function dispensacaoDe(D, b, c, v) { let cur = D[0]; for (const d of D) { const [db, dc, dv] = d.i; if (b > db || (b === db && (c > dc || (c === dc && v >= dv)))) cur = d; else break; } return cur; }
 export default function Estudo({ b, c, v, ver, foco }) {
   const vid = ver || prefs.versao, ref = refTxt(b, c, v), chave = `${b}.${c}.${v}`, [d, set] = useState(null), [erro, setErro] = useState(false);
-  useEffect(() => { Promise.all([getBiblia(vid), getEstudo()]).then(([bib, E]) => set({ bib, E })).catch(() => setErro(true)); }, []);
+  useEffect(() => { Promise.all([getCap(vid, b, c), getEstudo()]).then(([bib, E]) => set({ bib, E })).catch(e => setErro(doOnline(vid) ? motivo(e) : "Não foi possível carregar os dados de estudo sem internet.")); }, []);
   useEffect(() => { if (d && foco) setTimeout(() => { const a = document.querySelector(`[data-lex="${foco}"]`); if (a) a.scrollIntoView({ block: "center" }); }, 80); }, [d]);
-  if (erro) return <Vazio>Não foi possível carregar os dados de estudo sem internet.</Vazio>;
+  if (erro) return <Vazio>{erro}</Vazio>;
   if (!d) return <Carregando t="Carregando estudo…" />;
   const { bib, E } = d, texto = versoDe(bib, b, c, v), nota = E.N[chave], disp = dispensacaoDe(E.D, b, c, v), diretos = nota ? nota.o : [], trad = E.T[chave] || [];
   const ps = [...new Set(semAcento(texto).match(/[a-z]+/g) || [])], sug = [];
@@ -32,7 +35,7 @@ export default function Estudo({ b, c, v, ver, foco }) {
   }
   return <>
     <section className="sec s-texto"><span className="etiqueta">Texto bíblico explícito</span><blockquote>{texto}</blockquote>
-      <p className="fonte">{ref} · {versaoInfo(vid).nome} ({versaoInfo(vid).licenca.toLowerCase()})</p>
+      <p className="fonte">{ref} · {versaoInfo(vid).nome} ({doOnline(vid) ? "online" : versaoInfo(vid).licenca.toLowerCase()})</p><Credito ids={[vid]} texto={bib.cred} />
       <div className="acoes"><button className="btn ghost peq" onClick={() => copiar(`${ref} (${sigla(vid)}) — ${texto}`, "Versículo copiado")}>Copiar versículo</button><button className="btn ghost peq" onClick={() => abrirPainel("Versões · " + ref, <CompararVerso {...{ b, c, v }} />)}>Comparar versões</button><button className="btn ghost peq" onClick={() => lerEm(b, c, v)}>Abrir capítulo</button></div></section>
     <section className="sec s-lex"><span className="etiqueta">Exegese lexical · línguas originais</span>
       <p className="suave" style={{ fontSize: ".84rem" }}>Formato do léxico de Strong (domínio público): termo original, transliteração, fonética em português, código, classe gramatical e significado literal. <b>RR</b> = som gutural (ח/χ); letras maiúsculas = sílaba tônica.</p>
@@ -41,7 +44,7 @@ export default function Estudo({ b, c, v, ver, foco }) {
         : <p className="suave" style={{ marginTop: 8 }}><b>Estudo ainda não disponível</b> palavra por palavra neste versículo.{sug.length > 0 && " Veja abaixo termos-chave do léxico relacionados ao texto."}</p>}
       {sug.length > 0 && <details className="suger"><summary>Termos-chave relacionados ({sug.length}) — correspondência indicativa</summary><p className="suave" style={{ fontSize: ".8rem" }}>Sugestões por palavra em português; confirme no texto original antes de concluir.</p>{sug.map(x => <CartaoLex key={x} code={x} S={E.S} />)}</details>}
       <div className="acoes"><button className="btn ghost peq" onClick={abrirLexico}>Abrir léxico completo</button></div></section>
-    <Referencias {...{ b, c, v }} ver={vid} />
+    <Referencias {...{ b, c, v }} ver={doOnline(vid) ? prefs.versao : vid} />
     <ContextoHistorico {...{ b, c, v }} />
     <section className="sec s-teo"><span className="etiqueta">Nota teológica</span>
       <p className="aviso-teo">Isto é <b>interpretação</b>, não texto bíblico. Fontes de domínio público (Scofield, Darby, Bullinger). Outras tradições leem de modo diferente: confira sempre o texto.</p>

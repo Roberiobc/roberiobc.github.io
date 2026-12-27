@@ -1,14 +1,15 @@
 // Dados bíblicos: catálogo, textos (salvos offline pelo service worker) e referências.
 import { semAcento } from "./texto.js";
+import { doOnline } from "./catalogo";
 export let META = [], VERS = [];
 const BIBLIAS = {}; let ESTUDO = null, KW = null;
 export async function getJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }
 export async function carregarBase() { [META, VERS] = await Promise.all([getJSON("data/canonical/meta.json"), getJSON("data/canonical/versions.json")]); }
-export const versaoInfo = id => VERS.find(v => v.id === id) || VERS[0];
+export const versaoInfo = id => VERS.find(v => v.id === id) || doOnline(id) || VERS[0];
 export const sigla = id => versaoInfo(id).sigla;
 export const partes = id => { const b = versaoInfo(id).arquivo.replace(/\.json$/, ""); return [b + "-1.json", b + "-2.json"]; };
 export function getBiblia(id) {   // [livro][capítulo][versículo]; AT e NT ficam em arquivos separados
-  id = versaoInfo(id).id;
+  id = (VERS.find(v => v.id === id) || VERS[0]).id;   // versão online não tem arquivo: quem precisa dela usa getCap (online.ts)
   if (!BIBLIAS[id]) {
     BIBLIAS[id] = Promise.all(partes(id).map(getJSON)).then(([a, b]) => a.concat(b));
     BIBLIAS[id].catch(() => { delete BIBLIAS[id]; });

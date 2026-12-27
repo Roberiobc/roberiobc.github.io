@@ -13,7 +13,7 @@ const LS = {
 };
 export const estVazio = () => ({ lidos: {}, dias: {}, plano: { modo: "365", inicio: {} }, notas: {}, notasT: {}, medalhas: {}, favs: {}, cores: {}, favHinos: {}, pl: {}, hist: [],
   notasV: {}, aplic: {}, plp: {}, meta: {}, concl: {}, histH: [] });   // 3.1: versão de origem das notas, aplicação pessoal, planos próprios, meta, conclusões, hinos vistos
-export const prefs = { fonte: 1, linha: 1, tema: "claro", fam: "serif", versao: "TB", padrao: "", b: 0, c: 1, comparar: [] };
+export const prefs = { fonte: 1, linha: 1, tema: "claro", fam: "serif", versao: "TB", online: "", padrao: "", b: 0, c: 1, comparar: [] };
 export const est = estVazio();
 export let antesDaMigracao = null;     // retrato dos dados como estavam, para a cópia de segurança da atualização
 export let jaUsava = false;            // true = pessoa que veio do app antigo ou já abriu antes
@@ -46,7 +46,7 @@ export async function carregarEstado() {
   Object.assign(prefs, p0 || {});
   Object.assign(est, e0 || {});
   completar();
-  if (prefs.padrao) prefs.versao = prefs.padrao;
+  if (prefs.padrao) { prefs.versao = prefs.padrao; prefs.online = ""; }
   if (jaUsava && !(ei && ei.t && ei.t === est.t)) gravarDB("est", est);   // leva os dados do app antigo para o IndexedDB
 }
 const gravarDB = (k, v) => db.gravar(k, JSON.parse(JSON.stringify(v))).catch(() => {});
