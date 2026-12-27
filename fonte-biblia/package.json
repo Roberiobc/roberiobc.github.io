@@ -1,7 +1,7 @@
 {
   "name": "rbc-biblia-harpa",
   "private": true,
-  "version": "3.1.0",
+  "version": "3.2.0",
   "type": "module",
   "description": "RBC_Bíblia de Estudo e Harpa Cristã — PWA offline (React + Vite)",
   "scripts": {
