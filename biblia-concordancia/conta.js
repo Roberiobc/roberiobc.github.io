@@ -75,6 +75,14 @@
     o.plano = { modo: base.modo || "365", inicio: Object.assign({}, pr.inicio, pl.inicio) };
     // novidades da versão 3: favoritos, cores e hinos (vale o mais recente), planos por tema e histórico
     ["favs", "cores", "favHinos"].forEach(c => { o[c] = porHora(loc[c], rem[c], x => (x && x.t) || 0); });
+    // versão 3.1: versão de origem das notas, aplicação pessoal, planos próprios, conclusões, meta e hinos vistos
+    o.notasV = Object.assign({}, rem.notasV, loc.notasV);
+    Object.keys(o.notasV).forEach(k => { if (!o.notas[k]) delete o.notasV[k]; });
+    ["aplic", "plp", "concl"].forEach(c => { o[c] = porHora(loc[c], rem[c], x => (x && x.t) || 0); });
+    const ml = loc.meta || {}, mr = rem.meta || {}; o.meta = (mr.t || 0) > (ml.t || 0) ? mr : ml;
+    const hs = new Set();
+    o.histH = [].concat(loc.histH || [], rem.histH || []).sort((a, b) => b.t - a.t).filter(h => !hs.has(h.n) && hs.add(h.n)).slice(0, 60);
+    o.esq = Math.max(loc.esq || 0, rem.esq || 0) || undefined;
     o.pl = {};
     [rem.pl, loc.pl].forEach(p => Object.entries(p || {}).forEach(([id, m]) => { o.pl[id] = Object.assign(o.pl[id] || {}, m); }));
     const vistos = new Set();
@@ -86,7 +94,7 @@
     for (const [k, v] of Object.entries(a || {})) if (!(k in o) || hora(v) >= hora(o[k])) o[k] = v;
     return o;
   }
-  const dados = () => ({ favs: api.est.favs, cores: api.est.cores, favHinos: api.est.favHinos, pl: api.est.pl, hist: api.est.hist, notasT: api.est.notasT, lidos: api.est.lidos, dias: api.est.dias, medalhas: api.est.medalhas, notas: api.est.notas, plano: api.est.plano });
+  const dados = () => ({ esq: api.est.esq, notasV: api.est.notasV, aplic: api.est.aplic, plp: api.est.plp, concl: api.est.concl, meta: api.est.meta, histH: api.est.histH, favs: api.est.favs, cores: api.est.cores, favHinos: api.est.favHinos, pl: api.est.pl, hist: api.est.hist, notasT: api.est.notasT, lidos: api.est.lidos, dias: api.est.dias, medalhas: api.est.medalhas, notas: api.est.notas, plano: api.est.plano });
   const ref = () => F.doc(db, "usuarios", user.uid);
 
   async function sincronizar(forcarLocal) {
@@ -125,7 +133,7 @@
         ${msg ? `<p class="conta-msg ${tipoMsg}">${e(msg)}</p>` : ""}
         <div class="acoes"><button class="btn ouro" data-ct="sync" ${ocupado ? "disabled" : ""}>${ocupado ? "Sincronizando…" : "Sincronizar agora"}</button><button class="btn ghost" data-ct="sair">Sair</button></div>
         <details class="suger" style="margin-top:14px"><summary>Privacidade e exclusão</summary>
-          <p class="suave" style="font-size:.82rem">Guardamos apenas o seu e-mail e os dados de leitura acima, no Firebase (Google), e só você consegue acessá-los. Não há anúncios nem venda de dados. Você pode apagar tudo a qualquer momento:</p>
+          <p class="suave" style="font-size:.82rem">Guardamos apenas o seu e-mail e os dados de leitura acima, no Firebase (Google), e o acesso é liberado só para a sua conta. Não há anúncios nem venda de dados. Você pode apagar tudo a qualquer momento:</p>
           <div class="acoes"><button class="btn ghost peq" data-ct="excluir">Excluir minha conta e meus dados da nuvem</button></div></details></div>`;
     return `<div data-conta-raiz>
       <p class="suave" style="font-size:.88rem">Opcional. Crie uma conta para <b>não perder o progresso</b> e usar a Bíblia em mais de um aparelho. Sem conta, tudo continua funcionando normalmente neste aparelho.</p>

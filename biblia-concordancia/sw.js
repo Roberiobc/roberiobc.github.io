@@ -4,7 +4,7 @@
    - Casca do app (HTML/CSS/JS/ícones): rede primeiro, com cópia salva como reserva (sempre a versão nova quando há internet).
    - Dados (/data/): cópia salva primeiro (a Bíblia não muda); versões ainda não baixadas são salvas na primeira abertura.
    Para publicar uma atualização, troque o número em VERSAO. */
-const VERSAO = "bc-v32";
+const VERSAO = "bc-v33";
 const CACHE_CASCA = VERSAO + "-casca";
 const CACHE_DADOS = "bc-dados-v1";           // dados bíblicos: só troque se mudar o conteúdo dos JSONs
 const CASCA = [
@@ -13,7 +13,7 @@ const CASCA = [
 ];
 const DADOS = [
   "data/canonical/versions.json", "data/canonical/meta.json", "data/canonical/TB-1.json", "data/canonical/TB-2.json",
-  "data/study/strong.json", "data/study/notes.json", "data/study/tradicao.json", "data/harpa/harpa.json"
+  "data/study/strong.json", "data/study/notes.json", "data/study/tradicao.json", "data/study/enciclopedia.json", "data/harpa/harpa.json"
 ];
 
 self.addEventListener("install", e => {
@@ -47,6 +47,7 @@ self.addEventListener("fetch", e => {
       const c = await caches.open(CACHE_DADOS);
       const limpa = url.origin + url.pathname;                 // guarda sempre sem ?rev=
       if (url.pathname.endsWith("/conteudo.json")) return fetch(req);
+      if (url.pathname.endsWith("/integridade.json")) { try { const r = await fetch(req, { cache: "no-cache" }); if (r.ok) await c.put(limpa, r.clone()); return r; } catch (_) { return (await c.match(limpa)) || Response.error(); } }
       if (url.searchParams.has("rev")) { const r = await fetch(req, { cache: "reload" }); if (r.ok) await c.put(limpa, r.clone()); return r; }   // conteúdo atualizado
       const salvo = await c.match(limpa, { ignoreSearch: true });
       if (/\/data\/(study|harpa)\//.test(url.pathname)) {   // estudo e Harpa (arquivos pequenos): rede primeiro, para receber correções; sem internet usa a cópia salva

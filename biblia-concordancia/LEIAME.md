@@ -14,8 +14,8 @@ A pasta continua se chamando `biblia-concordancia` de propósito: se ela mudar, 
 ## Instalar, alterar e publicar
 1. Instale o Node.js 20 ou mais novo.
 2. Na pasta `fonte-biblia`: `npm install` e depois `npm run dev` para testar no computador.
-3. Troque o número em `VERSAO`, no começo de `biblia-concordancia/sw.js` (ex.: `bc-v31`).
-4. `npm run build`. O resultado vai direto para `biblia-concordancia/`.
+3. Troque o número em `VERSAO`, no começo de `biblia-concordancia/sw.js` (ex.: `bc-v34`).
+4. Rode os testes: `npm run teste` (unidade e telas) e `npm run e2e` (Chrome). Depois, `npm run build` (confere tipos e integridade). O resultado vai direto para `biblia-concordancia/`.
 5. Envie ao GitHub as pastas `biblia-concordancia` e `fonte-biblia`. Em cerca de 1 minuto está no ar, e os aparelhos instalados recebem na próxima abertura com internet.
 
 ## Conteúdos
@@ -27,3 +27,10 @@ A pasta continua se chamando `biblia-concordancia` de propósito: se ela mudar, 
 
 ## Dados do usuário
 Ficam no aparelho: IndexedDB `rbc-biblia` e cópia em `localStorage` (`bc.prefs.v1`, `bc.estado.v1`, as mesmas chaves do app antigo). Não renomeie essas chaves.
+
+O campo `est.esq` guarda a versão do esquema. Mudanças entram em `src/migrar.ts`, só acrescentando campos. As cópias automáticas ficam em outro banco, `rbc-biblia-copias`.
+
+## Versão 3.1 (27/12/2026)
+- **Enciclopédia:** textos em `fonte-biblia/conteudo/*.txt`; gere com `npm run conteudo`, que confere cada referência nas 6 traduções.
+- **Referências e mapas:** `fonte-biblia/ferramentas/gerar-referencias.py`. **Integridade:** `data/integridade.json`, gerado no build.
+- **Relatório, inventário, licenças e pendências:** `fonte-biblia/RELATORIO-3.1.md`.
