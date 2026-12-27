@@ -4,7 +4,7 @@
    - Casca do app (HTML/CSS/JS/ícones): rede primeiro, com cópia salva como reserva (sempre a versão nova quando há internet).
    - Dados (/data/): cópia salva primeiro (a Bíblia não muda); versões ainda não baixadas são salvas na primeira abertura.
    Para publicar uma atualização, troque o número em VERSAO. */
-const VERSAO = "bc-v36";
+const VERSAO = "bc-v37";
 const CACHE_CASCA = VERSAO + "-casca";
 const CACHE_DADOS = "bc-dados-v1";           // dados bíblicos: só troque se mudar o conteúdo dos JSONs
 const CASCA = [
@@ -13,7 +13,7 @@ const CASCA = [
 ];
 const DADOS = [
   "data/canonical/versions.json", "data/canonical/meta.json", "data/canonical/TB-1.json", "data/canonical/TB-2.json",
-  "data/study/strong.json", "data/study/notes.json", "data/study/tradicao.json", "data/study/enciclopedia.json", "data/harpa/harpa.json"
+  "data/study/strong.json", "data/study/notes.json", "data/study/tradicao.json", "data/study/mestres.json", "data/study/enciclopedia.json", "data/harpa/harpa.json"
 ];
 
 self.addEventListener("install", e => {
