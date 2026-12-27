@@ -34,3 +34,6 @@ O campo `est.esq` guarda a versão do esquema. Mudanças entram em `src/migrar.t
 - **Enciclopédia:** textos em `fonte-biblia/conteudo/*.txt`; gere com `npm run conteudo`, que confere cada referência nas 6 traduções.
 - **Referências e mapas:** `fonte-biblia/ferramentas/gerar-referencias.py`. **Integridade:** `data/integridade.json`, gerado no build.
 - **Relatório, inventário, licenças e pendências:** `fonte-biblia/RELATORIO-3.1.md`.
+
+## Página do projeto
+Desde 27/12/2026 o app é divulgado em `/raizes-biblicas/` (RBC · Raízes Bíblicas Cristãs), projeto pessoal e sem fins lucrativos. Ele saiu da página comercial e não usa mais o `rbc-convite.js`. O endereço do app não mudou, para ninguém perder os dados.
