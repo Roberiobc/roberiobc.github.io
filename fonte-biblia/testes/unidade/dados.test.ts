@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { abrirBackup, criarBackup } from "../../src/backup";
+import { abrirBackup, criarBackup } from "../../src/arquivoBackup";
 import { ESQUEMA, migrar } from "../../src/migrar";
 import { guardarCopia, listarCopias } from "../../src/copias";
 import { criarICS } from "../../src/lembrete";
