@@ -104,7 +104,7 @@ export default function Painel({ abrir }: { abrir: (id: string) => void }) {
             </li>
           ))}
         </ul>
-        <p className={`mt-8 text-sm ${cheio ? "rounded-2xl bg-[#FEF3C7] p-4 text-[#713F12]" : "text-suave"}`}>{cheio ? "O espaço deste navegador está quase no fim. Faça um backup e apague mapas ou imagens antigas. " : ""}Seus mapas ficam só neste navegador{espaco && espaco.uso > 0 ? ` e ocupam ${(espaco.uso / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB com o app` : ""}. Limpar os dados do navegador apaga os mapas: guarde um backup de vez em quando.</p>
+        <p className={`mt-8 text-sm ${cheio ? "rounded-2xl bg-[#FEF3C7] p-4 text-[#713F12]" : "text-suave"}`}>{cheio ? "O espaço deste navegador está quase no fim. Faça um backup e apague mapas ou imagens antigas. " : ""}Seus mapas ficam só neste navegador.{espaco && espaco.uso > 0 ? ` Espaço usado por este site, somando os outros apps RBC: ${(espaco.uso / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB.` : ""} Limpar os dados do navegador apaga os mapas: guarde um backup de vez em quando.</p>
         <div ref={convite} data-rbc-convite="" />
       </main>
 
