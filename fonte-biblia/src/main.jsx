@@ -41,7 +41,6 @@ async function iniciar() {
     if (jaUsava) setTimeout(() => abrirPainel("O que há de novo", <Novidades />), 500);
   }
   registrarSW();
-  const s = document.createElement("script"); s.src = "/rbc-convite.js"; s.defer = true; s.onload = avisarMudanca; document.body.appendChild(s);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
 // referências cruzadas e mapas (cerca de 0,5 MB na rede): baixam em segundo plano, sem atrasar a abertura

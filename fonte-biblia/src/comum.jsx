@@ -16,7 +16,9 @@ export function useBiblia(id) {          // {bib, erro}
   useEffect(() => { let vivo = true; getBiblia(id).then(bib => vivo && set({ id, bib })).catch(() => vivo && set({ id, erro: true })); return () => { vivo = false; }; }, [id]);
   return s.id === id ? s : {};
 }
-export const Convite = () => <div data-rbc-convite="" ref={el => { if (el && window.RBCConvite) RBCConvite.montar(); }} />;
+// Página do projeto (pessoal e gratuito), separada da página comercial
+export const PAGINA = "https://roberiobc.github.io/raizes-biblicas/";
+export const Convite = () => <a className="convite" href={PAGINA}><b className="rbc-tag">RBC</b><span><b>Raízes Bíblicas Cristãs</b><small>Conheça a página deste projeto gratuito</small></span><Ic n="dir" /></a>;
 export const CORES = [["amarelo", "Amarelo"], ["verde", "Verde"], ["azul", "Azul"], ["rosa", "Rosa"], ["laranja", "Laranja"]];
 export const Vazio = ({ children }) => <div className="vazio">{children}</div>;
 export const quando = t => new Date(t).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useEstado } from "./estado.js";
 import { useUI, ir, fecharPainel, abrirPainel } from "./nav.js";
-import { Ic } from "./comum.jsx";
+import { Ic, PAGINA } from "./comum.jsx";
 import Aparencia from "./Aparencia.jsx";
 import Inicio from "./Inicio.jsx";
 import Ler from "./Ler.jsx";
@@ -73,7 +73,7 @@ export default function App() {
     <a className="pular" href="#principal" onClick={e => { e.preventDefault(); document.getElementById("principal").focus(); }}>Ir para o conteúdo</a>
     <header className="topo">
       <button className="btn-menu" type="button" aria-label="Menu: favoritos, anotações, histórico e configurações" aria-current={!ativa ? "page" : undefined} onClick={() => ir("mais")}><Ic n="menu" /></button>
-      <h1><a className="rbc-tag" href="https://roberiobc.github.io/" aria-label="RBC — página principal com mais trabalhos">RBC</a>Bíblia de Estudo <span>e Harpa Cristã</span></h1>
+      <h1><a className="rbc-tag" href={PAGINA} aria-label="RBC, Raízes Bíblicas Cristãs: página do projeto">RBC</a>Bíblia de Estudo <span>e Harpa Cristã</span></h1>
       <button className="btn-aa" type="button" aria-label="Aparência: tamanho da letra, espaçamento e tema" onClick={() => abrirPainel("Aparência do texto", <Aparencia />)}><span aria-hidden="true">A<small>a</small></span></button>
       {!inst && <button className="btn-baixar" type="button" aria-label="Baixar o APP" onClick={() => I.instalar()}><Ic n="baixar" /><span>Baixar</span></button>}
     </header>

@@ -520,3 +520,4 @@ body.foco .barra-voz{bottom:calc(70px + env(safe-area-inset-bottom))}body.com-vo
 svg.mapa,.mapa *{stroke-width:0}.mapa circle{stroke:none}.mapa .terra{stroke-width:var(--e1)}.mapa .bol{stroke:#fff;stroke-width:var(--e2)}.mapa text{stroke-width:var(--e3)}
 .campo-busca .opcoes{flex-wrap:wrap}.campo-busca select.chip{min-width:110px}
 .mapa{margin-left:auto;margin-right:auto}
+.convite{display:flex;align-items:center;gap:12px;margin:18px 0;padding:14px;border:2px solid var(--linha);border-radius:14px;background:var(--card);color:var(--txt);text-decoration:none}.convite>span{flex:1}.convite span b,.convite small{display:block}.convite small{color:var(--suave)}.convite .rbc-tag{margin:0;font-size:.95rem;padding:6px 10px}.convite svg{width:20px;height:20px}
