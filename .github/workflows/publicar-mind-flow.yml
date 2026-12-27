@@ -1,0 +1,35 @@
+name: Publicar Mind Flow Pro
+on:
+  push:
+    branches: [main]
+    paths: ["fonte-mind-flow/**", ".github/workflows/publicar-mind-flow.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: publicar-mind-flow
+  cancel-in-progress: true
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: fonte-mind-flow
+      - run: npm test
+        working-directory: fonte-mind-flow
+      - run: npm run build
+        working-directory: fonte-mind-flow
+        env: { SAIDA: ../mind-flow-pro }
+      - name: Gravar o app na pasta publicada
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git add -A mind-flow-pro
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Mind Flow Pro: nova versão publicada"
+          git pull --rebase origin main
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
