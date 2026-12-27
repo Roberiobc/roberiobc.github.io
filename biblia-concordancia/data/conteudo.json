@@ -1,0 +1,19 @@
+{
+ "_leia": "Mudou um texto? Aumente o número dele aqui: os aparelhos baixam de novo só esse arquivo.",
+ "arquivos": {
+  "data/canonical/ALM1911-1.json": 1,
+  "data/canonical/ALM1911-2.json": 1,
+  "data/canonical/BDL-1.json": 1,
+  "data/canonical/BDL-2.json": 1,
+  "data/canonical/BLIVRE-1.json": 1,
+  "data/canonical/BLIVRE-2.json": 1,
+  "data/canonical/BPM-1.json": 1,
+  "data/canonical/BPM-2.json": 1,
+  "data/canonical/ONBV-1.json": 1,
+  "data/canonical/ONBV-2.json": 1,
+  "data/canonical/TB-1.json": 1,
+  "data/canonical/TB-2.json": 1,
+  "data/canonical/meta.json": 1,
+  "data/canonical/versions.json": 1
+ }
+}
