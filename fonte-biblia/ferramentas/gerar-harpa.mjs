@@ -1,11 +1,24 @@
 // Gera data/harpa/harpa.json: índice dos 640 hinos + letras SOMENTE dos hinos com domínio público confirmado.
 // Uso: node ferramentas/gerar-harpa.mjs <harpa_crista_640_hinos.json> (repositório DanielLiberato/Harpa-Crista-JSON-640-Hinos-Completa)
-// Critério: autor/tradutor em português falecido há mais de 70 anos (Lei 9.610/98, art. 41) e atribuição confirmada em duas fontes.
+// Critério: letra em português de autor/tradutor falecido há mais de 70 anos (Lei 9.610/98, art. 41), conforme os créditos do
+// próprio hinário (iniciais) conferidos com hymnary.org, hinologia.org, letrasonora.com.br e doctypemusic.com.br.
+// Fora, por falta de confirmação da data de publicação ou da vida do autor: Frida e Gunnar Vingren, Ernesto Wootton e outros.
 import fs from "node:fs";
 const bruto = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-const W = "Henry Maxwell Wright (1849–1931)", N = "Justus H. Nelson (n. 1850)", R = "João Gomes da Rocha (1861–1947)";
-const LIVRES = { 36: N, 198: N, 42: N + " ou " + W + " (as fontes divergem)", 47: W + " ou " + R + " (as fontes divergem)", 187: R };
-[15, 19, 27, 29, 30, 31, 32, 33, 34, 35, 37, 38, 39, 40, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 60, 63, 64, 65, 66, 93, 99, 189, 216].forEach(n => { LIVRES[n] = W; });
+const W = "Henry Maxwell Wright (1849–1931)", N = "Justus H. Nelson (n. 1850)", R = "João Gomes da Rocha (1861–1947)", LIVRES = {};
+const por = (a, ...ns) => ns.forEach(n => { LIVRES[n] = a; });
+por(W, 6, 15, 19, 27, 29, 30, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 60, 63, 64, 65, 66, 93, 99, 189, 216, 452, 462, 464, 522, 530, 536, 542, 598, 606);
+por("Almeida Sobrinho (1875–1936)", 12, 18, 24, 98, 102, 103, 129, 155, 174, 188, 225, 232, 240, 300, 358, 372, 423, 463, 482, 509, 521);
+por("Adriano Nobre (1883–1938)", 2, 3, 10, 413);
+por("Kalley (Salmos e Hinos, séc. XIX)", 190, 195, 201); por("Sarah Poulton Kalley (1825–1907)", 557, 592);
+por("Richard Holden (1828–1886)", 562, 590, 618); por("Robert Hawkey Moreton (1844–1917)", 200, 566);
+por("James Theodore Houston (séc. XIX)", 181); por("Antônio José dos Santos Neves (séc. XIX)", 555);
+por(R, 187, 573, 591, 636); por("William Edwin Entzminger (1859–1930)", 584, 634); por(N, 36, 198, 594);
+por(N + " ou " + W + " (as fontes divergem)", 42); por(W + " ou " + R + " (as fontes divergem)", 47);
+por("Olavo Bilac (1865–1918)", 637); por("Joaquim Osório Duque-Estrada (1870–1927)", 638); por("Evaristo da Veiga (1799–1837)", 639); por("Medeiros e Albuquerque (1867–1934)", 640);
+// erros de digitação do arquivo de origem
+const CORRIGIR = { 216: [["De Cristo. as", "De Cristo as"]], 6: [["Tu. na", "Tu, na"]], 413: [["quEro", "quero"]], 225: [["poder,sê", "poder, sê"]], 240: [["alegreI", "alegre!"]], 636: [["só. doutrinas", "só doutrinas"]],
+  637: [["Salve lindo", "Salve, lindo"], ["Brasil. por", "Brasil, por"]], 638: [["peito á", "peito à"], ["O Pátria amada, idolatrada", "Ó Pátria amada, idolatrada"], ["passado\"", "passado”"]], 640: [["pertos valentes", "peitos valentes"], ["nobre pais", "nobre país"], ["nosso pais", "nosso país"]] };
 const TITULO = { 26: "A Formosa Jerusalém", 558: "Dai-me a Bíblia", 5: "Ó Desce, Fogo Santo", 7: "Cristo Cura, Sim!", 25: "Jesus, Tu És Bom", 57: "Vivifica-nos, Senhor", 88: "Revela a Nós, Senhor", 151: "Fala, Jesus Querido", 164: "Paz, Luz e Amor", 187: "Mais Perto, Meu Deus, de Ti!", 174: "Glória, Aleluia, Glória", 368: "Jesus, Tudo pra Mim", 433: "Sois Bem-vindos", 232: "Os Bem-aventurados", 543: "Cristo, Meu Redentor" };
 // Categorias temáticas: classificação do app, feita a partir do título
 const CATS = [
@@ -25,11 +38,13 @@ const CATS = [
 ];
 const FORCAR = { 127: "Missões e serviço", 117: "Salvação e testemunho", 171: "Salvação e testemunho", 249: "Oração e consagração", 283: "Confiança e consolo", 437: "Salvação e testemunho", 461: "Vida cristã" };
 const cat = t => (CATS.find(([, r]) => r.test(t)) || ["Vida cristã"])[0];
-const limpar = t => t.split(/\s*<br\s*\/?>\s*/).map(x => x.replace(/\\/g, "").replace(/\s+/g, " ").trim()).filter(Boolean);
+const limpar = t => t.split(/\s*<br\s*\/?>\s*/).map(x => x.replace(/\\/g, "").replace(/([a-zà-ú])\. (?=[a-zà-ú])/g, "$1, ").replace(/\s+/g, " ").trim()).filter(Boolean);
 const hinos = [];
 for (let n = 1; n <= 640; n++) {
   const h = bruto[n], t = TITULO[n] || h.hino.replace(/^\d+\s*-\s*/, "").trim().replace(/(?<=\S) (De|Da|Do|Das|Dos|Em|Com|O)(?= )/g, x => x.toLowerCase()), o = { n, t: t[0].toUpperCase() + t.slice(1), c: FORCAR[n] || cat(t) };
-  if (LIVRES[n]) { o.a = LIVRES[n]; o.e = Object.keys(h.verses).sort((a, b) => a - b).map(k => limpar(h.verses[k])); if (h.coro) o.r = limpar(h.coro); }
+  if (LIVRES[n]) {
+    (CORRIGIR[n] || []).forEach(([de, para]) => { let ok = 0; for (const k in h.verses) if (h.verses[k].includes(de)) { ok = 1; h.verses[k] = h.verses[k].replace(de, para); } if (!ok) throw new Error("correção sem efeito no hino " + n + ": " + de); });
+    o.a = LIVRES[n]; o.e = Object.keys(h.verses).sort((a, b) => a - b).map(k => limpar(h.verses[k])); if (h.coro) o.r = limpar(h.coro); }
   hinos.push(o);
 }
 fs.mkdirSync("../biblia-concordancia/data/harpa", { recursive: true });
