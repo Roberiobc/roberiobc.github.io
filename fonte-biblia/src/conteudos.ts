@@ -6,7 +6,7 @@ interface Integ { arquivos: Record<string, { sha: string; bytes: number }> }
 let I: Integ | null = null;
 export async function integridade(): Promise<Integ> { return I || (I = await getJSON("data/integridade.json") as Integ); }
 export const EXTRAS: Pacote[] = [
-  { id: "estudo", nome: "Estudos: léxico, notas e enciclopédia", arquivos: ["data/study/strong.json", "data/study/notes.json", "data/study/tradicao.json", "data/study/enciclopedia.json"], essencial: true },
+  { id: "estudo", nome: "Estudos: léxico, notas e enciclopédia", arquivos: ["data/study/strong.json", "data/study/notes.json", "data/study/tradicao.json", "data/study/mestres.json", "data/study/enciclopedia.json"], essencial: true },
   { id: "harpa", nome: "Harpa Cristã", arquivos: ["data/harpa/harpa.json"], essencial: true },
   { id: "refs", nome: "Referências cruzadas e mapas", arquivos: ["data/ref/refs.json", "data/ref/mapa.json"] }
 ];

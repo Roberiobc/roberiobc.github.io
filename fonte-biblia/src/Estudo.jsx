@@ -1,4 +1,4 @@
-// Estudo do versículo: texto · exegese lexical · referências · contexto histórico · nota teológica · vozes da tradição · aplicação · anotação
+// Estudo do versículo: texto · exegese lexical · referências · contexto histórico · nota teológica · mestres da Palavra · vozes da tradição · aplicação · anotação
 import { useEffect, useState } from "react";
 import { prefs } from "./estado.js";
 import { ehAT, getBiblia, getEstudo, refTxt, sigla, versaoInfo, versoDe } from "./biblia.js";
@@ -12,6 +12,7 @@ import Nota from "./Nota.jsx";
 import { busca } from "./Buscar.jsx";
 import { AplicacaoPratica, ContextoHistorico, Referencias } from "./EstudoExtras";
 import { CompararVerso } from "./Comparar.jsx";
+import { SecaoMestres } from "./Mestres";
 const IDIOMA = { "hebraico": ["he", "rtl"], "aramaico": ["arc", "rtl"], "grego koiné": ["grc", "ltr"] };
 export function CartaoLex({ code, S, foco }) {
   const w = S[code]; if (!w) return null; const [lang, dir] = IDIOMA[w.l] || ["", "ltr"];
@@ -51,6 +52,7 @@ export default function Estudo({ b, c, v, ver, foco }) {
       <div className="disp"><h4>Dispensação neste trecho: {disp.nome}</h4><dl><dt>Responsabilidade</dt><dd>{disp.resp}</dd><dt>Falha</dt><dd>{disp.falha}</dd><dt>Juízo</dt><dd>{disp.juizo}</dd></dl>
         <p className="suave" style={{ fontSize: ".76rem", marginTop: 6 }}>Esquema clássico de sete dispensações (síntese). Os limites são aproximados.</p></div>
       {nota ? <div className="nota-teo"><div className="fonte">{nota.f}</div><p>{nota.n}</p></div> : <p className="suave" style={{ marginTop: 8 }}>Nota específica: <b>estudo ainda não disponível</b> para este versículo.</p>}</section>
+    <SecaoMestres M={E.M} k={chave} />
     {trad.length > 0 && <section className="sec s-trad"><span className="etiqueta">Vozes da tradição · pais e mestres da Igreja</span>
       <p className="aviso-teo">Trechos de comentaristas antigos (séc. II–XI) de domínio público, com autor, obra e link da fonte. A tradução para o português é <b>livre e resumida</b> a partir do inglês; confira sempre a fonte. São leituras históricas, não texto bíblico.</p>
       {trad.map((e, i) => <blockquote className="trad" key={i}><p>{e.t}</p><footer><b>{e.a}</b>{e.y ? ` (c. ${e.y})` : ""} · <i>{e.o}</i> · <a href={e.u} target="_blank" rel="noopener">fonte ↗</a></footer></blockquote>)}</section>}

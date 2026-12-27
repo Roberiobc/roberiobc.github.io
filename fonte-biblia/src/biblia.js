@@ -23,8 +23,8 @@ export async function removerVersao(id) {
 }
 export async function getEstudo() {
   if (ESTUDO) return ESTUDO;
-  const [S, N, T] = await Promise.all([getJSON("data/study/strong.json"), getJSON("data/study/notes.json"), getJSON("data/study/tradicao.json").catch(() => ({ v: {} }))]);
-  return (ESTUDO = { S, D: N.dispensacoes, N: N.versiculos, T: T.v });
+  const [S, N, T, M] = await Promise.all([getJSON("data/study/strong.json"), getJSON("data/study/notes.json"), getJSON("data/study/tradicao.json").catch(() => ({ v: {} })), getJSON("data/study/mestres.json").catch(() => ({ autores: {}, v: {} }))]);
+  return (ESTUDO = { S, D: N.dispensacoes, N: N.versiculos, T: T.v, M });
 }
 export const nomeLivro = b => META[b][0];
 export const abrevLivro = b => META[b][1];
@@ -47,7 +47,7 @@ function indiceKW(E) {
   return KW;
 }
 export function marcarPalavras(t, b, c, v, E) {
-  const nota = E && (E.N[`${b}.${c}.${v}`] || E.T[`${b}.${c}.${v}`]);
+  const nota = E && (E.N[`${b}.${c}.${v}`] || E.T[`${b}.${c}.${v}`] || (E.M && E.M.v[`${b}.${c}.${v}`]));
   if (!E) return { partes: [t], estudo: false };
   const lista = indiceKW(E)[ehAT(b) ? "H" : "G"], out = []; let ult = 0, n = 0, m; const re = /[\p{L}]+/gu;
   while ((m = re.exec(t))) {

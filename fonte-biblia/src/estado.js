@@ -13,7 +13,7 @@ const LS = {
 };
 export const estVazio = () => ({ lidos: {}, dias: {}, plano: { modo: "365", inicio: {} }, notas: {}, notasT: {}, medalhas: {}, favs: {}, cores: {}, favHinos: {}, pl: {}, hist: [],
   notasV: {}, aplic: {}, plp: {}, meta: {}, concl: {}, histH: [] });   // 3.1: versão de origem das notas, aplicação pessoal, planos próprios, meta, conclusões, hinos vistos
-export const prefs = { fonte: 1, linha: 1, tema: "claro", fam: "serif", versao: "TB", online: "", padrao: "", b: 0, c: 1, comparar: [] };
+export const prefs = { fonte: 1, linha: 1, tema: "claro", fam: "serif", versao: "TB", online: "", padrao: "", b: 0, c: 1, comparar: [], rodape: true };
 export const est = estVazio();
 export let antesDaMigracao = null;     // retrato dos dados como estavam, para a cópia de segurança da atualização
 export let jaUsava = false;            // true = pessoa que veio do app antigo ou já abriu antes

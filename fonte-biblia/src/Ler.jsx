@@ -11,6 +11,7 @@ import { falar, parar, temVoz, useVoz } from "./voz";
 import { doOnline, ONLINE } from "./catalogo";
 import { getCap, motivo } from "./online";
 import { Credito } from "./Credito";
+import { Chamada, mostrarRodape, Rodape, versosComNota } from "./Mestres";
 
 export const abrirEstudo = (b, c, v, ver, foco) => abrirPainel("Estudo · " + refTxt(b, c, v), <Estudo {...{ b, c, v, ver, foco }} />);
 export async function trocarVersao(id) {
@@ -86,9 +87,10 @@ function Capitulo({ b, c, bib, versao, E, v0 = 0, seq, continuo, aoVer }) {
     try { const x = await getCap(id, b, c); if (n === pedido.current) setOutra({ v, id, t: versoDe(x, b, c, v), cred: x.cred }); }
     catch (e) { if (n === pedido.current) aviso(doOnline(id) ? motivo(e) : "Sem internet: esta versão ainda não foi baixada."); }
   };
+  const comNota = mostrarRodape() && E ? versosComNota(E.M, b, c) : [];
   const citar = (v, t, id) => `${refTxt(b, c, v)} (${sigla(id)}) — ${t}`;
   const tocar = e => {
-    const v = +(e.target.closest(".v") || { dataset: {} }).dataset.v, ws = e.target.closest(".ws"); if (!v || e.target.closest(".menu-v")) return;
+    const v = +(e.target.closest(".v") || { dataset: {} }).dataset.v, ws = e.target.closest(".ws"); if (!v || e.target.closest(".menu-v, .chamada")) return;
     if (ws) { setMenu(0); abrirEstudo(b, c, v, outra && outra.v === v ? outra.id : versao, ws.dataset.code); return; }
     if (e.type === "click" && String(getSelection()).length > 0) return;
     setMenu(menu === v ? 0 : v);
@@ -101,6 +103,7 @@ function Capitulo({ b, c, bib, versao, E, v0 = 0, seq, continuo, aoVer }) {
       const m = marcarPalavras(t, b, c, v, E), temEstudo = m.estudo || (alt && marcarPalavras(base, b, c, v, E).estudo), cor = corDe(k);
       return <div key={k} className={"v" + (m.estudo ? "" : " sem-estudo") + (m.soNota ? " so-nota" : "") + (est.notas[k] ? " tem-nota" : "") + (cor ? " cor-" + cor : "") + (lendo === k ? " lendo" : "") + (menu === v || alvo === v ? " sel" : "") + (alvo === v ? " pisca" : "")} data-v={v} tabIndex={0} role="button" aria-label={`Versículo ${v}: ${t} Toque para abrir as opções.`}>
         <span className="n">{v}{ehFav(k) && <b className="fav">★</b>}</span>{alt && <b className="tag-ver">{sigla(alt.id)}</b>}{alt && !alt.t ? <i>Esta tradução não traz este versículo separado.</i> : m.partes.map((p, j) => typeof p === "string" ? p : <span key={j} className="ws" role="link" tabIndex={0} data-code={p.code}>{p.w}</span>)}
+        {comNota.includes(v) && <Chamada {...{ b, c, v }} n={comNota.indexOf(v) + 1} />}
         {menu === v && <div className="menu-v" role="group" aria-label={"Opções do versículo " + v}>
           <div className="cores">{CORES.map(([id, n]) => <button key={id} className={"bola cor-" + id} aria-label={"Marcar em " + n} aria-pressed={cor === id} onClick={() => pintar(k, id, vid)} />)}{cor && <button className="bola nada" aria-label="Tirar a cor" onClick={() => pintar(k, cor)}>✕</button>}</div>
           <button onClick={() => aviso(alternarFav(k, vid) ? "Adicionado aos favoritos" : "Removido dos favoritos")}>{ehFav(k) ? "★ Favorito" : "☆ Favoritar"}</button>
@@ -117,7 +120,7 @@ function Capitulo({ b, c, bib, versao, E, v0 = 0, seq, continuo, aoVer }) {
         </div>}
       </div>;
     })}
-  </article>{continuo && <div className="acoes fim-cap"><button className={"btn ghost peq" + (feito ? " lido-ok" : "")} onClick={() => avisarMedalhas(marcarCapitulo(b, c, !feito))}>{feito ? "✓ " + refTxt(b, c) + " lido" : "Marcar " + refTxt(b, c) + " como lido"}</button></div>}</>;
+  </article><Rodape M={E && E.M} b={b} c={c} />{continuo && <div className="acoes fim-cap"><button className={"btn ghost peq" + (feito ? " lido-ok" : "")} onClick={() => avisarMedalhas(marcarCapitulo(b, c, !feito))}>{feito ? "✓ " + refTxt(b, c) + " lido" : "Marcar " + refTxt(b, c) + " como lido"}</button></div>}</>;
 }
 
 export default function Ler({ op, seq }) {
@@ -156,7 +159,8 @@ export default function Ler({ op, seq }) {
       {podeOuvir(versao) && <button className="chip" onClick={() => ouvir(b, c)}><Ic n="som" />Ouvir</button>}
       <button className="chip" onClick={() => setFoco(true)}><Ic n="foco" />Concentração</button>
       <button className="chip" onClick={() => ir("apresentar", { tipo: "b", b, c, v: 1, ver: versao })}><Ic n="tela" />Apresentar</button>
-      <button className="chip" aria-pressed={!!continua} onClick={() => { prefs.continua = !continua; salvarPrefs(); aviso(prefs.continua ? "Leitura contínua: o próximo capítulo aparece ao rolar" : "Leitura por capítulo"); }}><Ic n="seguir" />Contínua</button></div>
+      <button className="chip" aria-pressed={!!continua} onClick={() => { prefs.continua = !continua; salvarPrefs(); aviso(prefs.continua ? "Leitura contínua: o próximo capítulo aparece ao rolar" : "Leitura por capítulo"); }}><Ic n="seguir" />Contínua</button>
+      <button className="chip" aria-pressed={mostrarRodape()} onClick={() => { prefs.rodape = !mostrarRodape(); salvarPrefs(); aviso(prefs.rodape ? "Notas de rodapé no fim dos capítulos que têm nota" : "Notas de rodapé escondidas"); }}><Ic n="estudo" />Notas</button></div>
     {foco && <button className="sair-foco" onClick={() => setFoco(false)}>Sair da concentração</button>}
     <div onTouchStart={e => { toque.current = [e.touches[0].clientX, e.touches[0].clientY]; }}
       onTouchEnd={e => { const dx = e.changedTouches[0].clientX - toque.current[0], dy = e.changedTouches[0].clientY - toque.current[1]; if (Math.abs(dx) > 90 && Math.abs(dy) < 50) passo(dx < 0 ? 1 : -1); }}>
