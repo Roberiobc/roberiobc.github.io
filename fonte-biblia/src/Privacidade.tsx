@@ -8,6 +8,6 @@ export default function Privacidade() {
     <h3>Leitura em voz alta</h3><p>Usa a voz do seu aparelho ou navegador. Em alguns navegadores, o texto bíblico lido pode ser enviado ao fabricante para gerar a voz.</p>
     <h3>O que o app não faz</h3><p>Não tem anúncios, não vende dados e não rastreia o que você lê.</p>
     <h3>Seus direitos</h3><p><b>Ver e levar seus dados:</b> Configurações → Exportar backup.<br /><b>Corrigir:</b> edite no próprio app.<br /><b>Apagar deste aparelho:</b> Configurações → Apagar meus dados. As cópias automáticas somem ao remover o app ou limpar os dados do site.<br /><b>Apagar da nuvem:</b> Menu → Minha conta → Privacidade e exclusão. A conta e os dados são excluídos.</p>
-    <p>Outras dúvidas: escreva em <a href="https://github.com/roberiobc/roberiobc.github.io/issues" target="_blank" rel="noopener">github.com, na área de mensagens do projeto</a> (pede uma conta gratuita do GitHub e a mensagem é pública).</p></div>
+    <p>Dúvidas ou pedidos sobre os seus dados: escreva para <a href="mailto:roberiobc@gmail.com">roberiobc@gmail.com</a>.</p></div>
     <div className="acoes"><button className="btn ghost" onClick={() => ir("config")}>Abrir configurações</button></div></section>;
 }
