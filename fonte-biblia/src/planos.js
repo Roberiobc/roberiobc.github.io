@@ -47,8 +47,29 @@ function gerar(N, faixas) {
   }
   return dias;
 }
-export const planoInfo = id => PLANOS.find(p => p.id === id) || PLANOS[0];
-export function diasDe(id) { const p = planoInfo(id); return cache[p.id] || (cache[p.id] = p.temas || gerar(p.dias, p.livros)); }
+// Planos criados pela pessoa: ficam em est.plp e usam o mesmo motor dos demais
+export const MAX_DIAS = livros => livros.reduce((a, b) => a + nCaps(b), 0);
+export const planosPessoais = () => Object.values(est.plp).filter(p => p.on).map(deInfo);
+function deInfo(p) { const livros = [...new Set(p.livros)].filter(b => META[b]).sort((a, b) => a - b); return { id: p.id, nome: p.nome, curto: p.nome, dias: Math.min(Math.max(1, Math.round(p.dias)), MAX_DIAS(livros) || 1), livros: (livros.length ? livros : [0]).map(b => [b, b]), ic: "🗓️", meu: true, chave: p.id + "|" + p.dias + "|" + livros.join() }; }
+export const todosPlanos = () => [...PLANOS, ...planosPessoais()];
+export function criarPlano(nome, livros, dias) {
+  const id = "p" + Date.now().toString(36); est.plp[id] = { id, nome: nome.trim() || "Meu plano", livros, dias, t: Date.now(), on: true }; ativarPlano(id); return id;
+}
+export function removerPlano(id) {      // some da lista, mas o progresso continua guardado
+  if (!est.plp[id]) return; est.plp[id] = { ...est.plp[id], on: false, t: Date.now() }; if (est.plano.modo === id) est.plano.modo = "365"; salvarEst();
+}
+export const planoInfo = id => PLANOS.find(p => p.id === id) || (est.plp[id] && deInfo(est.plp[id])) || PLANOS[0];
+// Dias do plano que já passaram e ainda não foram lidos
+export function atrasados(id) {
+  const ini = inicioDe(id); if (!ini) return [];
+  const passados = Math.round((Date.parse(hojeISO() + "T12:00:00") - Date.parse(ini + "T12:00:00")) / 864e5), l = [];
+  for (let d = 0; d < Math.min(passados, diasDe(id).length); d++) if (!diaFeito(id, d)) l.push(d);
+  return l;
+}
+// Move o calendário para o próximo dia pendente cair hoje. Nada do que foi lido se perde.
+export function reorganizar(id) { const d = diaAtual(id); if (d < 0) return; const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - d); est.plano.inicio[id] = hojeISO(x); salvarEst(); }
+export function definirMeta(caps) { est.meta = { caps, t: Date.now() }; salvarEst(); }
+export function diasDe(id) { const p = planoInfo(id); const k = p.chave || p.id; return cache[k] || (cache[k] = p.temas || gerar(p.dias, p.livros)); }
 export const lido = (b, c) => !!est.lidos[b + "." + c];
 const antigo = id => id === "365" || id === "183";
 // nos planos por tema o mesmo capítulo pode aparecer mais de uma vez: por isso a marca leva o dia junto
@@ -125,6 +146,8 @@ export const MEDALHAS = [
   { id: "bib", ic: "🏆", n: "Bíblia completa", d: "Todos os capítulos", ok: () => nLidos() >= totalCaps() }
 ];
 export function verificarMedalhas() {
+  const id = est.plano.modo;
+  if (!est.concl[id] && diaAtual(id) < 0) { est.concl[id] = { n: planoInfo(id).nome, d: hojeISO(), t: Date.now() }; salvarEst(); }
   const novas = MEDALHAS.filter(m => !est.medalhas[m.id] && m.ok());
   if (novas.length) { novas.forEach(m => { est.medalhas[m.id] = hojeISO(); }); salvarEst(); }
   return novas;

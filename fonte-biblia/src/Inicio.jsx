@@ -21,6 +21,7 @@ export default function Inicio() {
     <div className="atalhos">
       <button className="atalho cont" onClick={() => lerEm(prefs.b, prefs.c)}><Ic n="livro" /><small>Continuar leitura</small><b>{refTxt(prefs.b, prefs.c)}</b></button>
       <button className="atalho harp" onClick={() => ir("harpa")}><Ic n="harpa" /><small>Harpa Cristã</small><b>640 hinos</b></button>
+      <button className="atalho estu" onClick={() => ir("estudos")}><Ic n="estudo" /><small>Estudos bíblicos</small><b>Assuntos, mapas e dicionário</b></button>
     </div>
     <button className="plano-inicio" onClick={() => ir("plano")}>
       <span className="anel mini" style={{ "--p": R.pct }}><span>{R.pct}%</span></span>

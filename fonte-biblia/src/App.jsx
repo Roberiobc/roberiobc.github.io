@@ -9,10 +9,14 @@ import Buscar from "./Buscar.jsx";
 import Harpa from "./Harpa.jsx";
 import Plano from "./Plano.jsx";
 import Comparar from "./Comparar.jsx";
+import Estudos from "./Estudos";
+import Apresentar from "./Apresentar";
+import BarraVoz from "./BarraVoz";
+import Privacidade from "./Privacidade";
 import { Menu, Config, Favoritos, Anotacoes, Historico } from "./Menu.jsx";
 
 const ABAS = [["inicio", "Início", "casa"], ["ler", "Bíblia", "livro"], ["buscar", "Pesquisa", "lupa"], ["harpa", "Harpa", "harpa"], ["plano", "Planos", "bandeira"]];
-const TELAS = { inicio: Inicio, ler: Ler, buscar: Buscar, harpa: Harpa, plano: Plano, mais: Menu, favoritos: Favoritos, anotacoes: Anotacoes, historico: Historico, comparar: Comparar, config: Config };
+const TELAS = { inicio: Inicio, ler: Ler, buscar: Buscar, harpa: Harpa, plano: Plano, mais: Menu, favoritos: Favoritos, anotacoes: Anotacoes, historico: Historico, comparar: Comparar, config: Config, estudos: Estudos, apresentar: Apresentar, privacidade: Privacidade };
 
 function Painel({ p }) {
   const caixa = useRef(), fechar = useRef(), html = typeof p.corpo === "string";
@@ -63,6 +67,7 @@ export default function App() {
   const u = useUI(), Tela = TELAS[u.vista] || Inicio, I = window.RBCInstalar;
   const [inst, setInst] = useState(() => !I || I.jaInstalado());
   useEffect(() => { const f = () => setInst(true); addEventListener("appinstalled", f); return () => removeEventListener("appinstalled", f); }, []);
+  if (u.vista === "apresentar") return <Apresentar key={u.seq} op={u.op} />;
   const ativa = ABAS.some(a => a[0] === u.vista) ? u.vista : u.vista === "comparar" ? "ler" : "";
   return <>
     <a className="pular" href="#principal" onClick={e => { e.preventDefault(); document.getElementById("principal").focus(); }}>Ir para o conteúdo</a>
@@ -74,6 +79,7 @@ export default function App() {
     </header>
     <main id="principal" tabIndex={-1}><Tela key={u.vista} op={u.op} seq={u.seq} /></main>
     <nav className="nav" aria-label="Navegação principal">{ABAS.map(([id, t, ic]) => <button key={id} type="button" aria-current={ativa === id ? "page" : undefined} onClick={() => ir(id)}><Ic n={ic} /><span>{t}</span></button>)}</nav>
+    <BarraVoz />
     {u.novaVersao && <div className="nova-versao" role="status"><span>Chegou uma atualização do app.</span><button type="button" onClick={() => location.reload()}>Atualizar agora</button></div>}
     {!u.novaVersao && !u.aviso && <FaixaInstalar />}<DialogoInstalar />
     {u.painel && <Painel p={u.painel} />}

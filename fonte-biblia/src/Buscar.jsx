@@ -5,6 +5,7 @@ import { equivalentesDe, palavras } from "./texto.js";
 import { lerEm } from "./nav.js";
 import { Carregando, fmt, Vazio } from "./comum.jsx";
 import { abrirEstudo } from "./Ler.jsx";
+import { SugestaoAssunto } from "./Estudos";
 import Worker from "./busca.worker.js?worker";
 
 export const busca = { q: "", escopo: "todos", inteira: false, livro: null, ver: "*", tipoF: "", limite: 50 };
@@ -36,6 +37,7 @@ export default function Buscar() {
         <select className="chip" aria-label="Onde pesquisar" value={busca.escopo} onChange={e => mudar({ escopo: e.target.value, livro: null })}><option value="todos">AT e NT</option><option value="at">Antigo Testamento</option><option value="nt">Novo Testamento</option></select>
         <select className="chip" aria-label="Versão da pesquisa" value={busca.ver} onChange={e => mudar({ ver: e.target.value })}><option value="*">{VERS.length} versões</option>{VERS.map(v => <option key={v.id} value={v.id}>{v.sigla} · {v.nome}</option>)}</select>
         <button className="chip" aria-label="Só a palavra inteira" aria-pressed={busca.inteira} onClick={() => mudar({ inteira: !busca.inteira })}>Inteira</button></div></div>
+    {!ref && <SugestaoAssunto q={q} />}
     {ref ? <><p className="resumo">Referência: <b>{refTxt(...ref.rf)}</b></p><article className="res"><div className="ref"><button className="link" onClick={() => lerEm(...ref.rf)}>{refTxt(...ref.rf)}</button><span className="vt">{sigla(ref.id)}</span><button className="abrir-cap" onClick={() => lerEm(...ref.rf)}>Abrir {ref.rf[2] ? "versículo" : "capítulo"} ›</button></div>{ref.txt && <p className="rt" onClick={() => abrirEstudo(...ref.rf, ref.id)}>{ref.txt}</p>}</article></>
       : !R ? <div className="ajuda-busca"><p>Pesquisa sem internet, sem depender de acento nem de maiúscula, em uma ou em todas as versões.</p>
         <div className="chips">{["O Senhor é meu pastor", "amor", "justific", "João 3:16", "caridade"].map(x => <button key={x} className="chip" onClick={() => setQ(x)}>{x}</button>)}</div>

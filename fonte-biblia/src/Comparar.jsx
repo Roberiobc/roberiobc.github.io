@@ -12,9 +12,14 @@ export function CompararVerso({ b, c, v }) {        // um versículo em todas as
     <p className="rt">{T[x.id] === undefined ? "…" : T[x.id] === null ? "Versão não baixada. Conecte-se à internet para ver." : T[x.id]}</p></article>)}
     <p className="suave peq">A divisão dos versículos pode variar um pouco entre as traduções.</p></>;
 }
+function Cartoes({ sel, T, b, c, total, uma, setUma }) {      // celular: uma versão por vez, trocando no mesmo versículo
+  return <><div className="abas-ver" role="tablist" aria-label="Versão exibida">{sel.map(id => <button key={id} role="tab" aria-selected={id === uma} onClick={() => setUma(id)}><b>{sigla(id)}</b><small>{versaoInfo(id).nome}</small></button>)}</div>
+    <div className="comp-cartao" role="tabpanel">{T[uma] === undefined ? <Carregando /> : T[uma] === null ? <p className="vazio">Versão não baixada. Conecte-se à internet para ver.</p> : Array.from({ length: total }, (_, i) => <button key={i} className="cv" onClick={() => abrirPainel("Versões · " + refTxt(b, c, i + 1), <CompararVerso b={b} c={c} v={i + 1} />)}><span><span className="n">{i + 1}</span>{versoDe(T[uma], b, c, i + 1) || "—"}</span></button>)}</div></>;
+}
 export default function Comparar() {
   useEstado();
-  const { b, c } = prefs, [T, set] = useState({});
+  const { b, c } = prefs, [T, set] = useState({}), [uma, setUma] = useState("");
+  const cartoes = prefs.compModo ? prefs.compModo === "cartoes" : innerWidth < 600;
   let sel = (prefs.comparar || []).filter(id => VERS.some(v => v.id === id));
   if (sel.length < 2) sel = [prefs.versao, prefs.versao === "TB" ? "BLIVRE" : "TB"];
   useEffect(() => { sel.forEach(id => getBiblia(id).then(bib => set(a => ({ ...a, [id]: bib }))).catch(() => set(a => ({ ...a, [id]: null })))); }, [sel.join()]);
@@ -30,11 +35,12 @@ export default function Comparar() {
       <button className="sel-livro" onClick={abrirSeletor}><span>{refTxt(b, c)}</span><small>▾</small></button>
       <button className="seta" aria-label="Próximo capítulo" disabled={!vizinho(b, c, 1)} onClick={() => passo(1)}><Ic n="dir" /></button></div>
     <div className="chips" role="group" aria-label="Versões comparadas">{VERS.map(v => <button key={v.id} className="chip" aria-pressed={sel.includes(v.id)} onClick={() => alternar(v.id)}>{v.sigla}</button>)}</div>
-    <div className="comp" style={{ "--n": sel.length }}>
+    <div className="seg"><button aria-pressed={!cartoes} onClick={() => { prefs.compModo = "colunas"; salvarPrefs(); }}>Lado a lado</button><button aria-pressed={cartoes} onClick={() => { prefs.compModo = "cartoes"; salvarPrefs(); }}>Cartões</button></div>
+    {cartoes ? <Cartoes {...{ sel, T, b, c, total, uma: sel.includes(uma) ? uma : sel[0], setUma }} /> : <div className="comp" style={{ "--n": sel.length }}>
       {sel.map(id => <div key={id} className="ch"><b>{sigla(id)}</b><small>{versaoInfo(id).nome}</small></div>)}
       {sel.every(id => T[id] === undefined) ? <div className="cheia"><Carregando /></div> : Array.from({ length: total }, (_, i) => <Fragment key={i}>{sel.map(id => <button key={id} className="cv" onClick={() => abrirPainel("Versões · " + refTxt(b, c, i + 1), <CompararVerso b={b} c={c} v={i + 1} />)}>
         <span><span className="n">{i + 1}</span>{T[id] === undefined ? "…" : T[id] === null ? "não baixada" : versoDe(T[id], b, c, i + 1) || "—"}</span></button>)}</Fragment>)}
-    </div>
-    <p className="suave peq">Cada coluna é uma tradução inteira, sem mistura de textos. A divisão dos versículos pode variar um pouco entre elas.</p>
+    </div>}
+    <p className="suave peq">Cada coluna ou cartão é uma tradução inteira, sem mistura de textos. A divisão dos versículos pode variar um pouco entre elas.</p>
     <div className="acoes"><button className="btn ghost" onClick={() => ir("ler", { b, c })}>Voltar à leitura</button></div></section>;
 }

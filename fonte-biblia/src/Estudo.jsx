@@ -1,4 +1,4 @@
-// Estudo do versículo: texto · exegese lexical · nota teológica · vozes da tradição · anotação
+// Estudo do versículo: texto · exegese lexical · referências · contexto histórico · nota teológica · vozes da tradição · aplicação · anotação
 import { useEffect, useState } from "react";
 import { prefs } from "./estado.js";
 import { ehAT, getBiblia, getEstudo, refTxt, sigla, versaoInfo, versoDe } from "./biblia.js";
@@ -7,6 +7,8 @@ import { abrirPainel, copiar, ir, lerEm } from "./nav.js";
 import { Carregando, Vazio } from "./comum.jsx";
 import Nota from "./Nota.jsx";
 import { busca } from "./Buscar.jsx";
+import { AplicacaoPratica, ContextoHistorico, Referencias } from "./EstudoExtras";
+import { CompararVerso } from "./Comparar.jsx";
 const IDIOMA = { "hebraico": ["he", "rtl"], "aramaico": ["arc", "rtl"], "grego koiné": ["grc", "ltr"] };
 export function CartaoLex({ code, S, foco }) {
   const w = S[code]; if (!w) return null; const [lang, dir] = IDIOMA[w.l] || ["", "ltr"];
@@ -31,23 +33,26 @@ export default function Estudo({ b, c, v, ver, foco }) {
   return <>
     <section className="sec s-texto"><span className="etiqueta">Texto bíblico explícito</span><blockquote>{texto}</blockquote>
       <p className="fonte">{ref} · {versaoInfo(vid).nome} ({versaoInfo(vid).licenca.toLowerCase()})</p>
-      <div className="acoes"><button className="btn ghost peq" onClick={() => copiar(`${ref} (${sigla(vid)}) — ${texto}`, "Versículo copiado")}>Copiar versículo</button><button className="btn ghost peq" onClick={() => lerEm(b, c, v)}>Abrir capítulo</button></div></section>
+      <div className="acoes"><button className="btn ghost peq" onClick={() => copiar(`${ref} (${sigla(vid)}) — ${texto}`, "Versículo copiado")}>Copiar versículo</button><button className="btn ghost peq" onClick={() => abrirPainel("Versões · " + ref, <CompararVerso {...{ b, c, v }} />)}>Comparar versões</button><button className="btn ghost peq" onClick={() => lerEm(b, c, v)}>Abrir capítulo</button></div></section>
     <section className="sec s-lex"><span className="etiqueta">Exegese lexical · línguas originais</span>
       <p className="suave" style={{ fontSize: ".84rem" }}>Formato do léxico de Strong (domínio público): termo original, transliteração, fonética em português, código, classe gramatical e significado literal. <b>RR</b> = som gutural (ח/χ); letras maiúsculas = sílaba tônica.</p>
       {foco && E.S[foco] && !diretos.includes(foco) && <><h3 className="sub">Palavra tocada</h3><CartaoLex code={foco} S={E.S} foco /></>}
       {nota ? <><h3 className="sub">Palavras do original neste versículo</h3>{nota.o.map(x => <CartaoLex key={x} code={x} S={E.S} foco={x === foco} />)}{nota.obs && <p className="suave" style={{ marginTop: 8 }}><b>Observação gramatical:</b> {nota.obs}</p>}</>
-        : <p className="suave" style={{ marginTop: 8 }}>Ainda não há análise palavra por palavra cadastrada para este versículo. Veja abaixo termos-chave do léxico relacionados ao texto.</p>}
+        : <p className="suave" style={{ marginTop: 8 }}><b>Estudo ainda não disponível</b> palavra por palavra neste versículo.{sug.length > 0 && " Veja abaixo termos-chave do léxico relacionados ao texto."}</p>}
       {sug.length > 0 && <details className="suger"><summary>Termos-chave relacionados ({sug.length}) — correspondência indicativa</summary><p className="suave" style={{ fontSize: ".8rem" }}>Sugestões por palavra em português; confirme no texto original antes de concluir.</p>{sug.map(x => <CartaoLex key={x} code={x} S={E.S} />)}</details>}
       <div className="acoes"><button className="btn ghost peq" onClick={abrirLexico}>Abrir léxico completo</button></div></section>
+    <Referencias {...{ b, c, v }} ver={vid} />
+    <ContextoHistorico {...{ b, c, v }} />
     <section className="sec s-teo"><span className="etiqueta">Nota teológica</span>
       <p className="aviso-teo">Isto é <b>interpretação</b>, não texto bíblico. Fontes de domínio público (Scofield, Darby, Bullinger). Outras tradições leem de modo diferente: confira sempre o texto.</p>
       <div className="disp"><h4>Dispensação neste trecho: {disp.nome}</h4><dl><dt>Responsabilidade</dt><dd>{disp.resp}</dd><dt>Falha</dt><dd>{disp.falha}</dd><dt>Juízo</dt><dd>{disp.juizo}</dd></dl>
         <p className="suave" style={{ fontSize: ".76rem", marginTop: 6 }}>Esquema clássico de sete dispensações (síntese). Os limites são aproximados.</p></div>
-      {nota ? <div className="nota-teo"><div className="fonte">{nota.f}</div><p>{nota.n}</p></div> : <p className="suave" style={{ marginTop: 8 }}>Sem nota específica para este versículo. Use o campo abaixo para registrar a sua.</p>}
-      <h3 className="sub">Minha anotação</h3><Nota k={chave} simples /></section>
+      {nota ? <div className="nota-teo"><div className="fonte">{nota.f}</div><p>{nota.n}</p></div> : <p className="suave" style={{ marginTop: 8 }}>Nota específica: <b>estudo ainda não disponível</b> para este versículo.</p>}</section>
     {trad.length > 0 && <section className="sec s-trad"><span className="etiqueta">Vozes da tradição · pais e mestres da Igreja</span>
       <p className="aviso-teo">Trechos de comentaristas antigos (séc. II–XI) de domínio público, com autor, obra e link da fonte. A tradução para o português é <b>livre e resumida</b> a partir do inglês; confira sempre a fonte. São leituras históricas, não texto bíblico.</p>
       {trad.map((e, i) => <blockquote className="trad" key={i}><p>{e.t}</p><footer><b>{e.a}</b>{e.y ? ` (c. ${e.y})` : ""} · <i>{e.o}</i> · <a href={e.u} target="_blank" rel="noopener">fonte ↗</a></footer></blockquote>)}</section>}
+    <AplicacaoPratica k={chave} />
+    <section className="sec s-minha"><span className="etiqueta">Minha anotação</span><Nota k={chave} simples ver={vid} /></section>
   </>;
 }
 function Lexico() {

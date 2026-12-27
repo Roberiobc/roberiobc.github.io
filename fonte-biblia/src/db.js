@@ -10,7 +10,7 @@ function abrir() {
       if (!d.objectStoreNames.contains("kv")) d.createObjectStore("kv");
       if (!d.objectStoreNames.contains("hinos")) d.createObjectStore("hinos", { keyPath: "n" });
     };
-    r.onsuccess = () => ok(r.result);
+    r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); aberto = null; }; ok(r.result); };
     r.onerror = () => erro(r.error);
     r.onblocked = () => erro(new Error("bloqueado"));
   });

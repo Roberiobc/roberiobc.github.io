@@ -1,18 +1,16 @@
 import { fecharPainel, ir } from "./nav.js";
-export const VERSAO_NOVIDADES = "3.0";
+export const VERSAO_NOVIDADES = "3.1";
 export default function Novidades() {
-  const ios = window.RBCInstalar && RBCInstalar.ios && RBCInstalar.instalado();
   return <div className="novidades">
-    <p><b>Bíblia e Concordância</b> agora é <b>RBC_Bíblia de Estudo e Harpa Cristã</b>.</p>
-    <p className="ok-dados">✓ Seu progresso, plano, medalhas, anotações e preferências continuam aqui.</p>
+    <p className="ok-dados">✓ Seu progresso, planos, medalhas, cores, anotações e preferências continuam aqui.</p>
     <ul>
-      <li><b>Harpa Cristã</b><span>Índice dos 640 hinos por número, título e tema, com letras de domínio público.</span></li>
-      <li><b>Pesquisa inteligente</b><span>“O Senhor é meu pastor” também acha “Jeová é o meu pastor”, e cada resultado diz se é literal, por equivalência ou aproximado.</span></li>
-      <li><b>Favoritos e cores</b><span>Toque no versículo para favoritar, pintar, anotar, comparar ou compartilhar.</span></li>
-      <li><b>Versões lado a lado</b><span>Compare o capítulo em até 4 traduções.</span></li>
-      <li><b>5 planos novos</b><span>Novo Testamento, Evangelhos, Salmos e Provérbios, Fundamentos da fé e Conhecendo Jesus.</span></li>
+      <li><b>Estudos bíblicos</b><span>Assuntos, dicionário, personagens, mapas, cronologia e costumes.</span></li>
+      <li><b>Estudo do versículo mais completo</b><span>Referências cruzadas, contexto histórico e espaço para a sua aplicação.</span></li>
+      <li><b>Novos modos de leitura</b><span>Ouvir em voz alta, concentração, leitura contínua e apresentação para cultos, também na Harpa.</span></li>
+      <li><b>Planos do seu jeito</b><span>Crie o seu plano, defina uma meta, ajuste dias atrasados e ponha um lembrete na agenda.</span></li>
+      <li><b>Dados mais protegidos</b><span>Backup com senha e cópias automáticas antes de cada atualização.</span></li>
     </ul>
-    {ios && <p className="suave">No iPhone, o nome embaixo do ícone só muda se você remover o ícone e adicionar de novo. Antes, exporte um backup em Menu → Configurações e importe depois, porque o iPhone apaga os dados junto com o ícone.</p>}
-    <div className="acoes"><button className="btn ouro" onClick={() => fecharPainel()}>Começar</button><button className="btn ghost" onClick={() => ir("harpa")}>Abrir a Harpa</button></div>
+    <details className="suger"><summary>Mudanças da versão 3.0</summary><p className="suave">O app “Bíblia e Concordância” passou a se chamar RBC_Bíblia de Estudo e Harpa Cristã, com a Harpa, a pesquisa inteligente, favoritos e cores, versões lado a lado e cinco planos novos.</p></details>
+    <div className="acoes"><button className="btn ouro" onClick={() => fecharPainel()}>Começar</button><button className="btn ghost" onClick={() => ir("estudos")}>Abrir os estudos</button></div>
   </div>;
 }
