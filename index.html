@@ -211,7 +211,7 @@ mostrar("Todos");
   const total = vals.reduce((a,v)=>a+(v||0),0);
   const el = document.getElementById("contador");
   const det = chaves.map((k,i)=>{ const t = trabalhos.find(x=>x.link.replace(/\/+$/,"")===k); return t.nome+": "+(vals[i]||0); }).join(" · ");
-  el.innerHTML = "<b>"+total.toLocaleString("pt-BR")+"</b>"+(total===1?"app instalado":"apps instalados")+"<small>"+det+"</small>";
+  el.innerHTML = "<b>"+total.toLocaleString("pt-BR")+"</b>"+(total===1?"app instalado":"apps instalados")+"<small>"+det+". Estimativa: conta 1 por aparelho na instalação.</small>";
   el.hidden = false;
 })();
 </script>
