@@ -54,5 +54,5 @@ test("atualização: quem usa a versão anterior recebe a nova com tudo preserva
   raiz = NOVA; await page.reload(); await expect(page.getByText("O que há de novo").first()).toBeVisible(); await page.getByText("Começar", { exact: true }).first().click(); await page.waitForTimeout(1500); const d = await ler();
   for (const k of ["lidos", "dias", "notas", "favs", "cores", "medalhas", "plano", "pl"]) expect(d[k], k).toEqual(antes[k]); await page.evaluate(() => { location.hash = 'x'; }); await page.goto('about:blank'); await abrir(page, 'l/0/2'); await expect.poll(async () => (await ler()).esq).toBe(4); expect((await ler()).notas).toEqual(antes.notas);
   expect(await page.evaluate(() => new Promise(ok => { const r = indexedDB.open("rbc-biblia-copias"); r.onsuccess = () => { const q = r.result.transaction("copias").objectStore("copias").getAll(); q.onsuccess = () => ok(q.result.map((x: any) => x.est.notas["42.3.16"])); }; }))).toEqual(["nota antiga"]);
-  await page.waitForFunction(async () => (await caches.keys()).includes("bc-v34-casca") && !(await caches.keys()).includes("bc-v32-casca")); expect(velhaV).toContain("bc-v32-casca");
+  await page.waitForFunction(async () => (await caches.keys()).includes("bc-v35-casca") && !(await caches.keys()).includes("bc-v32-casca")); expect(velhaV).toContain("bc-v32-casca");
 });
