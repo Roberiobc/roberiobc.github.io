@@ -1,38 +1,29 @@
-# Bíblia e Concordância (PWA offline)
+# RBC_Bíblia de Estudo e Harpa Cristã
+Palavra • Louvor • Estudo • Comunhão. PWA gratuito e offline, publicado no GitHub Pages.
 
-App bíblico 100% estático (HTML, CSS e JavaScript puro) para o GitHub Pages. Funciona sem internet depois do primeiro acesso.
+**Endereço:** https://roberiobc.github.io/biblia-concordancia/
+A pasta continua se chamando `biblia-concordancia` de propósito: se ela mudar, quem já instalou deixa de receber atualizações e perde o acesso aos próprios dados.
 
-## Estrutura
-```
-index.html · styles.css · app.js · sw.js · manifest.json · instalar.js
-icons/                    ícones do app (192, 512, maskable, apple-touch)
-data/canonical/           Bíblias em JSON local
-   meta.json              livros, abreviações e nº de versículos por capítulo
-   versions.json          catálogo de versões (o app lê esta lista)
-   TB, ALM1911, BLIVRE, BDL, ONBV, BPM (.json)
-data/study/
-   strong.json            léxico no formato Strong (hebraico, aramaico, grego)
-   notes.json             dispensações + notas por versículo
-tools/                     scripts Python que geram os JSONs
-```
+## Onde está cada coisa
+- `fonte-biblia/` (na raiz do repositório): código-fonte em React + Vite. É aqui que se edita.
+- `biblia-concordancia/`: app publicado. `assets/` é gerado pelo Vite; não edite à mão.
+  - `sw.js` (offline), `manifest.json`, `instalar.js`, `conta.js` (conta opcional)
+  - `data/canonical/` textos bíblicos · `data/study/` léxico, notas e tradição · `data/harpa/harpa.json` hinos
+  - `app.js` e `styles.css` soltos são do app antigo e já não são usados. Podem ser apagados.
 
-## Publicar
-Copie a pasta inteira para uma subpasta do repositório `roberiobc.github.io` (ex.: `biblia-concordancia/`). O app usa só caminhos relativos. Endereço final: `https://roberiobc.github.io/biblia-concordancia/`.
-Ao alterar qualquer arquivo do app, troque `VERSAO` no começo do `sw.js` (ex.: `bc-v2`) para que os aparelhos recebam a atualização.
+## Instalar, alterar e publicar
+1. Instale o Node.js 20 ou mais novo.
+2. Na pasta `fonte-biblia`: `npm install` e depois `npm run dev` para testar no computador.
+3. Troque o número em `VERSAO`, no começo de `biblia-concordancia/sw.js` (ex.: `bc-v31`).
+4. `npm run build`. O resultado vai direto para `biblia-concordancia/`.
+5. Envie ao GitHub as pastas `biblia-concordancia` e `fonte-biblia`. Em cerca de 1 minuto está no ar, e os aparelhos instalados recebem na próxima abertura com internet.
 
-## Injetar o JSON completo de outra versão (repositório damarals/biblias)
-O app lê o mesmo formato do `damarals/biblias`. Para acrescentar uma versão de domínio público/licença aberta:
-1. Baixe o JSON (ex.: `https://github.com/damarals/biblias/releases/latest/download/ALM1911.json`).
-2. Rode `python3 tools/build_data.py <pasta_dos_json> data/canonical` (ajuste a lista `vers` do script) ou copie o JSON direto para `data/canonical/`.
-   Formato aceito: `[ [ [versículo, ...] (capítulo), ... ] (livro), ... ]`, 66 livros em ordem canônica.
-3. Acrescente uma linha em `data/canonical/versions.json` (`id`, `nome`, `sigla`, `ano`, `licenca`, `arquivo`).
-4. Troque `VERSAO` no `sw.js`. A nova versão aparece em **Mais → Versão da Bíblia** e é salva para uso offline na primeira escolha.
+## Conteúdos
+- **Nova versão da Bíblia** (só domínio público ou licença aberta): dois arquivos `SIGLA-1.json` (AT) e `SIGLA-2.json` (NT) em `data/canonical/`, no formato `[livro][capítulo][versículo]`, mais uma linha em `versions.json` com licença e crédito.
+- **Corrigiu um texto?** Aumente o número do arquivo em `data/conteudo.json`. Os aparelhos baixam só o que mudou.
+- **Equivalências da pesquisa:** lista `GRUPOS` em `fonte-biblia/src/texto.js`.
+- **Planos:** `fonte-biblia/src/planos.js`.
+- **Letras da Harpa:** só entram com domínio público confirmado ou autorização. Em `harpa.json`, cada hino aceita `e` (estrofes), `r` (coro) e `a` (autor ou autorização). O critério atual está em `fonte-biblia/ferramentas/gerar-harpa.mjs`.
 
-Não inclua NAA, ARA, NVI nem a ARC moderna: têm direitos autorais.
-
-## Ampliar o estudo
-- **Léxico:** edite os dicionários em `tools/build_study.py` (função `add(...)`) e rode `python3 tools/build_study.py data/study`. Campos: código Strong, original, transliteração, fonética em português, classe gramatical, significado literal e palavras-chave em português.
-- **Notas dispensacionalistas:** use `note('livro.cap.vers', ['H7225', ...], 'texto', fonte)`. Livro vai de 0 (Gênesis) a 65 (Apocalipse). As notas atuais são **sínteses** na linha de Scofield, Darby e Bullinger, não citações. Se for colar trechos literais de obras antigas, confirme que a edição (e a tradução para o português) está em domínio público e cite a fonte.
-
-## Converter USFX (eBible.org / seven1m/open-bibles)
-`python3 tools/usfx_to_json.py por-xxx.usfx.xml data/canonical/XXX.json data/canonical/meta.json` converte arquivos USFX para o formato do app (BDL, ONBV e BPM foram feitas assim). As licenças CC BY e CC BY-SA exigem crédito: preencha o campo `credito` em `versions.json` (o app o mostra em Mais → Sobre).
+## Dados do usuário
+Ficam no aparelho: IndexedDB `rbc-biblia` e cópia em `localStorage` (`bc.prefs.v1`, `bc.estado.v1`, as mesmas chaves do app antigo). Não renomeie essas chaves.

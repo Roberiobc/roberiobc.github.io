@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Bíblia e Concordância",
-  "short_name": "Bíblia",
-  "description": "Bíblia offline com concordância, estudo das línguas originais, notas dispensacionalistas e plano de leitura.",
+  "name": "RBC_Bíblia de Estudo e Harpa Cristã",
+  "short_name": "Bíblia e Harpa",
+  "description": "Palavra • Louvor • Estudo • Comunhão. Bíblia de estudo em 6 versões, Harpa Cristã, pesquisa inteligente e planos de leitura, sem internet.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#04163f",
   "theme_color": "#04163f",
   "categories": ["books", "education", "lifestyle"],
@@ -16,5 +16,11 @@
     {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
     {"src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Continuar leitura", "url": "./#ler"},
+    {"name": "Pesquisar na Bíblia", "url": "./#buscar"},
+    {"name": "Harpa Cristã", "url": "./#harpa"},
+    {"name": "Plano de leitura", "url": "./#plano"}
   ]
 }

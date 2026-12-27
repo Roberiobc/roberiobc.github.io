@@ -59,17 +59,34 @@
     o.dias = Object.assign({}, rem.dias);
     for (const [k, v] of Object.entries(loc.dias || {})) o.dias[k] = Math.max(+o.dias[k] || 0, +v || 0);
     o.medalhas = Object.assign({}, rem.medalhas, loc.medalhas);
+    // anotações: a mais recente vale (inclusive se foi apagada); sem data, junta as duas para não perder nada
+    const tl = loc.notasT || {}, tr = rem.notasT || {};
+    o.notasT = porHora(tl, tr, x => x);
     o.notas = Object.assign({}, rem.notas);
+    for (const k of Object.keys(o.notas)) if (!(loc.notas || {})[k] && tl[k] && tl[k] > (tr[k] || 0)) delete o.notas[k];
     for (const [k, v] of Object.entries(loc.notas || {})) {
       const r = o.notas[k];
+      if (!r && tr[k] && tr[k] > (tl[k] || 0)) continue;
+      if (tl[k] && tr[k]) { o.notas[k] = tl[k] >= tr[k] ? v : r; continue; }
       o.notas[k] = (!r || r === v) ? v : (r.includes(v) ? r : v.includes(r) ? v : v + "\n— (outro aparelho) —\n" + r);
     }
     const pl = loc.plano || {}, pr = rem.plano || {};
     const base = Object.keys(pr.inicio || {}).length > Object.keys(pl.inicio || {}).length ? pr : pl;
     o.plano = { modo: base.modo || "365", inicio: Object.assign({}, pr.inicio, pl.inicio) };
+    // novidades da versão 3: favoritos, cores e hinos (vale o mais recente), planos por tema e histórico
+    ["favs", "cores", "favHinos"].forEach(c => { o[c] = porHora(loc[c], rem[c], x => (x && x.t) || 0); });
+    o.pl = {};
+    [rem.pl, loc.pl].forEach(p => Object.entries(p || {}).forEach(([id, m]) => { o.pl[id] = Object.assign(o.pl[id] || {}, m); }));
+    const vistos = new Set();
+    o.hist = [].concat(loc.hist || [], rem.hist || []).sort((a, b) => b.t - a.t).filter(h => { const k = h.b + "." + h.c + "." + new Date(h.t).toDateString(); return !vistos.has(k) && vistos.add(k); }).slice(0, 200);
     return o;
   }
-  const dados = () => ({ lidos: api.est.lidos, dias: api.est.dias, medalhas: api.est.medalhas, notas: api.est.notas, plano: api.est.plano });
+  function porHora(a, b, hora) {
+    const o = Object.assign({}, b);
+    for (const [k, v] of Object.entries(a || {})) if (!(k in o) || hora(v) >= hora(o[k])) o[k] = v;
+    return o;
+  }
+  const dados = () => ({ favs: api.est.favs, cores: api.est.cores, favHinos: api.est.favHinos, pl: api.est.pl, hist: api.est.hist, notasT: api.est.notasT, lidos: api.est.lidos, dias: api.est.dias, medalhas: api.est.medalhas, notas: api.est.notas, plano: api.est.plano });
   const ref = () => F.doc(db, "usuarios", user.uid);
 
   async function sincronizar(forcarLocal) {
@@ -104,7 +121,7 @@
     const e = api.esc;
     if (user) return `
       <div class="conta-ok" data-conta-raiz><p><b>✓ Conectado</b><br><span class="suave">${e(user.email)}</span></p>
-        <p class="suave" style="font-size:.84rem">Seu progresso de leitura, medalhas, plano e anotações são sincronizados entre os seus aparelhos. Última sincronização: <b>${e(hora())}</b>.</p>
+        <p class="suave" style="font-size:.84rem">Seu progresso de leitura, medalhas, planos, favoritos, marcações e anotações são sincronizados entre os seus aparelhos. Última sincronização: <b>${e(hora())}</b>.</p>
         ${msg ? `<p class="conta-msg ${tipoMsg}">${e(msg)}</p>` : ""}
         <div class="acoes"><button class="btn ouro" data-ct="sync" ${ocupado ? "disabled" : ""}>${ocupado ? "Sincronizando…" : "Sincronizar agora"}</button><button class="btn ghost" data-ct="sair">Sair</button></div>
         <details class="suger" style="margin-top:14px"><summary>Privacidade e exclusão</summary>
@@ -200,7 +217,7 @@
       // quem já entrou antes: reconecta em segundo plano (se houver internet) e sincroniza ao abrir o app
       if (ls.get(FLAG) && navigator.onLine) carregar().then(() => { if (user) sincronizar(false); }).catch(() => {});
     },
-    abrir, agendar, resumo,
+    abrir, agendar, resumo, mesclar,
     conectada: () => !!ls.get(FLAG)
   };
 })();

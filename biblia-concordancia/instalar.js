@@ -38,7 +38,7 @@
     contar();
     convite = null;
     document.querySelectorAll("[data-baixar]").forEach(b => b.hidden = true);
-    painel("App instalado", ["Procure o ícone <b>Bíblia</b> na tela inicial ou na lista de aplicativos."]);
+    painel("App instalado", ["Procure o ícone <b>Bíblia e Harpa</b> na tela inicial ou na lista de aplicativos."]);
   });
 
   // ---- estilo do painel ----
@@ -107,7 +107,7 @@
       "Você abriu por dentro de outro aplicativo. Nessa janela o Android não deixa instalar.", true);
     if (android) return painel("Instalar no Android",
       [["Toque no menu <b>⋮</b> (três pontinhos) no canto superior direito.", `<div class="fig"><span class="ico dest">${svgPontos}</span><span>Se aparecer <b>Abrir no Chrome</b>, toque nele primeiro: você está dentro de outro aplicativo.</span></div>`],
-       "Escolha <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).", "Confirme em <b>Instalar</b>. O ícone <b>Bíblia</b> aparece na tela inicial e abre sem a barra do navegador."],
+       "Escolha <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).", "Confirme em <b>Instalar</b>. O ícone <b>Bíblia e Harpa</b> aparece na tela inicial e abre sem a barra do navegador."],
       "O Chrome não abriu a instalação automática. Pelo menu ela é igual:");
     if (/Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Edg\//.test(ua)) return painel("Instalar no Mac",
       ["No menu do Safari, abra <b>Arquivo</b>.", "Escolha <b>Adicionar ao Dock</b>."]);
