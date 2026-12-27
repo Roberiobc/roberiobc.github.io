@@ -38,6 +38,7 @@ export default function Ler({ op, seq }) {
   useEstado();
   if (!META[prefs.b] || prefs.c < 1 || prefs.c > nCaps(prefs.b)) { prefs.b = 0; prefs.c = 1; }
   const { b, c, versao } = prefs, { bib, erro } = useBiblia(versao), [E, setE] = useState(null), [menu, setMenu] = useState(0), [alvo, setAlvo] = useState(0);
+  const [outra, setOutra] = useState(null), [slicer, setSlicer] = useState(false), pedido = useRef(0);   // outra = {v, id, t}: só este versículo em outra versão, enquanto estiver selecionado
   const toque = useRef([0, 0]), art = useRef();
   useEffect(() => { getEstudo().then(setE).catch(() => {}); }, []);
   useEffect(() => { setMenu(0); if (bib) registrarHistorico(b, c); }, [b, c, !!bib]);
@@ -47,8 +48,15 @@ export default function Ler({ op, seq }) {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [!!bib, seq]);
   useEffect(() => { const f = e => { if (!e.target.closest(".v")) setMenu(0); }; document.addEventListener("click", f); return () => document.removeEventListener("click", f); }, []);
+  useEffect(() => { pedido.current++; setOutra(null); setSlicer(false); }, [menu, b, c, versao]);   // saiu do versículo: volta à versão principal
+  const verEm = async (v, id) => {
+    const n = ++pedido.current;
+    if (id === versao) { setOutra(null); return; }
+    try { const x = await getBiblia(id); if (n === pedido.current) setOutra({ v, id, t: versoDe(x, b, c, v) }); }
+    catch (_) { if (n === pedido.current) aviso("Sem internet: esta versão ainda não foi baixada."); }
+  };
   const passo = d => { const n = vizinho(b, c, d); if (n) lerEm(n[0], n[1]); }, ant = vizinho(b, c, -1), prox = vizinho(b, c, 1), feito = lido(b, c);
-  const texto = v => versoDe(bib, b, c, v), citar = v => `${refTxt(b, c, v)} (${sigla(versao)}) — ${texto(v)}`;
+  const citar = (v, t, id) => `${refTxt(b, c, v)} (${sigla(id)}) — ${t}`;
   const cab = <div className="barra-ler">
     <button className="seta" aria-label="Capítulo anterior" disabled={!ant} onClick={() => passo(-1)}><Ic n="esq" /></button>
     <button className="sel-livro" aria-label="Escolher livro e capítulo" onClick={abrirSeletor}><span>{refTxt(b, c)}</span><small>▾</small></button>
@@ -58,7 +66,7 @@ export default function Ler({ op, seq }) {
   if (!bib) return <section className="vista">{cab}<Carregando /></section>;
   const tocar = e => {
     const v = +(e.target.closest(".v") || { dataset: {} }).dataset.v, ws = e.target.closest(".ws"); if (!v || e.target.closest(".menu-v")) return;
-    if (ws) { setMenu(0); abrirEstudo(b, c, v, undefined, ws.dataset.code); return; }
+    if (ws) { setMenu(0); abrirEstudo(b, c, v, outra && outra.v === v ? outra.id : undefined, ws.dataset.code); return; }
     if (e.type === "click" && String(getSelection()).length > 0) return;
     setMenu(menu === v ? 0 : v);
   };
@@ -67,19 +75,22 @@ export default function Ler({ op, seq }) {
       onTouchStart={e => { toque.current = [e.touches[0].clientX, e.touches[0].clientY]; }}
       onTouchEnd={e => { const dx = e.changedTouches[0].clientX - toque.current[0], dy = e.changedTouches[0].clientY - toque.current[1]; if (Math.abs(dx) > 90 && Math.abs(dy) < 50) passo(dx < 0 ? 1 : -1); }}>
       <h2 className="cap-titulo">{refTxt(b, c)} <small>{versaoInfo(versao).nome}</small></h2>
-      {((bib[b] && bib[b][c - 1]) || []).map((t, i) => {
-        if (!t) return null;
-        const v = i + 1, k = `${b}.${c}.${v}`, m = marcarPalavras(t, b, c, v, E), cor = corDe(k);
+      {((bib[b] && bib[b][c - 1]) || []).map((base, i) => {
+        if (!base) return null;
+        const v = i + 1, k = `${b}.${c}.${v}`, alt = menu === v && outra && outra.v === v ? outra : null, vid = alt && alt.t ? alt.id : versao, t = alt && alt.t ? alt.t : base;
+        const m = marcarPalavras(t, b, c, v, E), temEstudo = m.estudo || (alt && marcarPalavras(base, b, c, v, E).estudo), cor = corDe(k);
         return <div key={k} className={"v" + (m.estudo ? "" : " sem-estudo") + (m.soNota ? " so-nota" : "") + (est.notas[k] ? " tem-nota" : "") + (cor ? " cor-" + cor : "") + (menu === v || alvo === v ? " sel" : "") + (alvo === v ? " pisca" : "")} data-v={v} tabIndex={0} role="button" aria-label={`Versículo ${v}: ${t} Toque para abrir as opções.`}>
-          <span className="n">{v}{ehFav(k) && <b className="fav">★</b>}</span>{m.partes.map((p, j) => typeof p === "string" ? p : <span key={j} className="ws" role="link" tabIndex={0} data-code={p.code}>{p.w}</span>)}
+          <span className="n">{v}{ehFav(k) && <b className="fav">★</b>}</span>{alt && <b className="tag-ver">{sigla(alt.id)}</b>}{alt && !alt.t ? <i>Esta tradução não traz este versículo separado.</i> : m.partes.map((p, j) => typeof p === "string" ? p : <span key={j} className="ws" role="link" tabIndex={0} data-code={p.code}>{p.w}</span>)}
           {menu === v && <div className="menu-v" role="group" aria-label={"Opções do versículo " + v}>
             <div className="cores">{CORES.map(([id, n]) => <button key={id} className={"bola cor-" + id} aria-label={"Marcar em " + n} aria-pressed={cor === id} onClick={() => pintar(k, id)} />)}{cor && <button className="bola nada" aria-label="Tirar a cor" onClick={() => pintar(k, cor)}>✕</button>}</div>
             <button onClick={() => aviso(alternarFav(k) ? "Adicionado aos favoritos" : "Removido dos favoritos")}>{ehFav(k) ? "★ Favorito" : "☆ Favoritar"}</button>
             <button onClick={() => abrirPainel("Anotação · " + refTxt(b, c, v), <Nota k={k} texto={t} />)}>Anotar</button>
             <button onClick={() => abrirPainel("Versões · " + refTxt(b, c, v), <CompararVerso {...{ b, c, v }} />)}>Comparar</button>
-            <button onClick={() => copiar(citar(v), "Versículo copiado")}>Copiar</button>
-            <button onClick={() => compartilhar(refTxt(b, c, v), citar(v))}>Compartilhar</button>
-            {m.estudo ? <button className="est" onClick={() => abrirEstudo(b, c, v)}>Abrir estudo</button> : <small className="sem-txt">Sem estudo neste versículo</small>}
+            <button onClick={() => copiar(citar(v, t, vid), "Versículo copiado")}>Copiar</button>
+            <button onClick={() => compartilhar(refTxt(b, c, v), citar(v, t, vid))}>Compartilhar</button>
+            <div className="par-est">{temEstudo ? <button className="est" onClick={() => abrirEstudo(b, c, v, m.estudo ? vid : versao)}>Abrir estudo</button> : <small className="sem-txt">Sem estudo neste versículo</small>}
+            <button className="ver-em" aria-expanded={slicer} onClick={() => setSlicer(!slicer)}>{alt ? "Lendo em " + sigla(alt.id) : "Ler em outra versão"} <small>{slicer ? "▴" : "▾"}</small></button></div>
+            {slicer && <div className="slicer" role="group" aria-label={"Ler só o versículo " + v + " em outra versão"}>{VERS.map(x => { const on = x.id === (alt ? alt.id : versao); return <button key={x.id} aria-pressed={on} onClick={() => verEm(v, x.id)}><b>{x.sigla}</b><small>{x.id === versao ? "Sua versão principal" : x.nome}</small></button>; })}</div>}
           </div>}
         </div>;
       })}
