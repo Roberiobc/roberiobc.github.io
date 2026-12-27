@@ -90,6 +90,11 @@
    "bytes": 42253,
    "rev": 1
   },
+  "data/study/mestres.json": {
+   "sha": "d7b112781e1ecb6b1d8abe4b6e933b37734bda4e73cdc3e19897c4d8b107c2cf",
+   "bytes": 34529,
+   "rev": 1
+  },
   "data/study/notes.json": {
    "sha": "fde5e488ede0975f6cd5543252a0e2661c654cc6ed708d132967661df7466750",
    "bytes": 13177,
