@@ -1,0 +1,109 @@
+{
+ "arquivos": {
+  "data/canonical/ALM1911-1.json": {
+   "sha": "be98ba0ad163202046a29cadd70ae36eaced11fe921b3a6536761a2f82dc8a6b",
+   "bytes": 3072954,
+   "rev": 1
+  },
+  "data/canonical/ALM1911-2.json": {
+   "sha": "b82b3736c5160fad2b40d5fc2aee3d9698a2a01aa44668594d102b32fd3178d1",
+   "bytes": 928900,
+   "rev": 1
+  },
+  "data/canonical/BDL-1.json": {
+   "sha": "478a8c330369aaf2120caf56dc3ba8f06a40dbcc5d9ca6b87aaf5214e47c268d",
+   "bytes": 3173140,
+   "rev": 1
+  },
+  "data/canonical/BDL-2.json": {
+   "sha": "92c06df4ed85adb3184236c803457a9b7b71382033948dbbe28366a06930366a",
+   "bytes": 970960,
+   "rev": 1
+  },
+  "data/canonical/BLIVRE-1.json": {
+   "sha": "77b0ebd5de9dd48cd556d8da1d194483d80389d6272f2b821cdfabc97c99c80a",
+   "bytes": 3005690,
+   "rev": 1
+  },
+  "data/canonical/BLIVRE-2.json": {
+   "sha": "b8f07b2f12b239f3939ea0e8759c2e4017e13008a22cbf01e6464bfbf809d8aa",
+   "bytes": 936845,
+   "rev": 1
+  },
+  "data/canonical/BPM-1.json": {
+   "sha": "a97ebf0f6f09d87210755b6fb7f5826078e46f8dcff492088644914dbf5e652c",
+   "bytes": 3172885,
+   "rev": 1
+  },
+  "data/canonical/BPM-2.json": {
+   "sha": "57699ee793ad4ad55f5deab7cacce2b384856def7a5d9b347b646456eaac21ad",
+   "bytes": 972721,
+   "rev": 1
+  },
+  "data/canonical/ONBV-1.json": {
+   "sha": "ccb4fca94996dcce12d2c692d6faa9d923640f3623d3d3f8773bc0c0da7a30e9",
+   "bytes": 3371476,
+   "rev": 1
+  },
+  "data/canonical/ONBV-2.json": {
+   "sha": "88a10b679005b6b210d73cde68156a7911cd26dd50ea7db187a2a8cdc50ad766",
+   "bytes": 1129216,
+   "rev": 1
+  },
+  "data/canonical/TB-1.json": {
+   "sha": "a4bc3f97fb7c526f260c29a693ff2f558be3313da9dbec9cfc8f3209db092678",
+   "bytes": 3032642,
+   "rev": 1
+  },
+  "data/canonical/TB-2.json": {
+   "sha": "883cd6a4b865093a78a29610e316aac85df9a6cd624891cf2646a1cbbb98d59e",
+   "bytes": 916685,
+   "rev": 1
+  },
+  "data/canonical/meta.json": {
+   "sha": "9f2b5316ec5458461d15f8863871c35712d3f8ae0344978f968fb94969d8917e",
+   "bytes": 4832,
+   "rev": 1
+  },
+  "data/canonical/versions.json": {
+   "sha": "0fe3ad06c4f5e609f0d69c9eb66220ba818e3f17c00169eaeb856cd99c48d4bc",
+   "bytes": 1895,
+   "rev": 1
+  },
+  "data/harpa/harpa.json": {
+   "sha": "51967eb9a56b9de9426b85ce1b02c19e4a80dfe49ef7f965c887eb92633dda06",
+   "bytes": 113858,
+   "rev": 1
+  },
+  "data/ref/mapa.json": {
+   "sha": "02748129e1179d53ad7ae7fa904819467eb72039a181d5e50bca5032153bea97",
+   "bytes": 37222,
+   "rev": 1
+  },
+  "data/ref/refs.json": {
+   "sha": "96ffe9755f346e7bbe5c21110b68d040dd6bcf14f9e0c34f34d5a88a16bed13b",
+   "bytes": 1471688,
+   "rev": 1
+  },
+  "data/study/enciclopedia.json": {
+   "sha": "8df24765158c32ba25257ec5cbe4c607cde252957b3f374eaa0469b6fdfec315",
+   "bytes": 42253,
+   "rev": 1
+  },
+  "data/study/notes.json": {
+   "sha": "fde5e488ede0975f6cd5543252a0e2661c654cc6ed708d132967661df7466750",
+   "bytes": 13177,
+   "rev": 1
+  },
+  "data/study/strong.json": {
+   "sha": "d30e51bff31072d1623ad7092de958adeea6892fe67fa32463c76302657e8865",
+   "bytes": 23201,
+   "rev": 1
+  },
+  "data/study/tradicao.json": {
+   "sha": "2277f307f04dfc8f94c426c3a04e75cf4b35079989dc11de96f41be759fce02a",
+   "bytes": 36664,
+   "rev": 1
+  }
+ }
+}
