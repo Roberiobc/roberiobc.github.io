@@ -1,0 +1,132 @@
+# Gera data/study/mestres.json: notas de rodapé de mestres clássicos (domínio público), traduzidas e resumidas do inglês.
+# Regra: só entra o que está no texto da fonte ligada em "u". Tipos: E exegese, H hermenêutica, P profecia, D doutrina.
+import json
+G, K, M, A, S = "Arno C. Gaebelein", "William Kelly", "C. H. Mackintosh", "Sir Robert Anderson", "C. I. Scofield"
+autores = {
+ G: ["1861–1945", "Pregador metodista nascido na Alemanha, editor da revista Our Hope e colaborador da Bíblia de Referência Scofield."],
+ K: ["1821–1906", "Estudioso irlandês do grego do Novo Testamento, ligado aos Irmãos. Expôs quase toda a Bíblia, versículo a versículo."],
+ M: ["1820–1896", "Pregador e escritor irlandês, ligado aos Irmãos. Conhecido pelas Notas sobre o Pentateuco."],
+ A: ["1841–1918", "Jurista irlandês de família presbiteriana, dirigiu a investigação criminal da Scotland Yard. Escreveu sobre as setenta semanas de Daniel."],
+ S: ["1843–1921", "Pastor congregacional norte-americano, organizador da Bíblia de Referência Scofield."]}
+L = {0:("genesis","Gênesis"),1:("exodus","Êxodo"),2:("leviticus","Levítico"),18:("psalms","Salmos"),22:("isaiah","Isaías"),23:("jeremiah","Jeremias"),25:("ezekiel","Ezequiel"),26:("daniel","Daniel"),37:("zechariah","Zacarias"),39:("matthew","Mateus"),42:("john","João"),43:("acts","Atos"),44:("romans","Romanos"),45:("1_corinthians","1 Coríntios"),48:("ephesians","Efésios"),49:("philippians","Filipenses"),51:("1_thessalonians","1 Tessalonicenses"),52:("2_thessalonians","2 Tessalonicenses"),54:("2_timothy","2 Timóteo"),55:("titus","Tito"),57:("hebrews","Hebreus"),61:("1_john","1 João"),65:("revelation","Apocalipse")}
+MK = {"g":("Notas sobre Gênesis","37915"),"e":("Notas sobre Êxodo","40596"),"v":("A Vinda do Senhor","40556")}
+AN = {"p":("O Príncipe que Há de Vir, prefácio de 1915","03-preface1915"),"6":("O Príncipe que Há de Vir, cap. 6","09-c06-the-prophetic-year"),"10":("O Príncipe que Há de Vir, cap. 10","13-c10-fulfilment-of-the-prophecy"),"12":("O Príncipe que Há de Vir, cap. 12","15-c12-the-fulness-of-the-gentiles"),"13":("O Príncipe que Há de Vir, cap. 13","16-c13-the-second-sermon-on-the-mount"),"14":("O Príncipe que Há de Vir, cap. 14","17-c14-the-patmos-visions")}
+N = [
+("0.3.15",G,"P","A primeira profecia da Bíblia anuncia o descendente da mulher, Cristo: a sua vitória sobre a serpente e também a sua morte. É dessa primeira predição que toda a profecia se desenvolve."),
+("0.3.21",M,"D","A roupa que Deus fez cobria de verdade porque foi Deus quem a proveu, e ela custou derramamento de sangue. O avental de Adão não. Do mesmo modo, a justiça de Deus aparece na cruz; a do homem, nas obras das suas próprias mãos.","g"),
+("0.5.24",M,"P","Enoque foi levado antes que o juízo caísse. Mackintosh vê nele uma figura da Igreja, tirada do mundo antes do juízo; em Noé, que atravessou as águas, uma figura do remanescente de Israel, guardado em meio à tribulação.","g"),
+("0.12.3",G,"H","Tudo o que Deus prometeu a Abrão, Ele cumpriu, e cumpriu literalmente. As promessas continuam de pé e ainda pertencem à descendência de Abraão (Rm 9.4)."),
+("0.15.6",G,"H","Romanos 4 é o comentário da própria Escritura sobre esta promessa e sobre a fé de Abrão, e deve ser estudado junto com este versículo. O filho prometido é Isaque, e nele Cristo está prefigurado."),
+("0.22.8",G,"H","Isaque é figura do Filho Unigênito: não resiste e obedece ao pai até a morte. Em Abraão vemos o Pai, que não poupou o seu próprio Filho. O contraste é que, no caso de Cristo, nenhuma mão deteve o golpe."),
+("0.24.4",M,"H","Todo o pensamento de Abraão era uma esposa para o seu filho. Rebeca já fazia parte desse propósito antes de saber dele, como a Igreja nos conselhos de Deus. E o servo a atrai falando de Isaque, assim como o Espírito Santo fala de Cristo (Jo 16.13-15).","g"),
+("1.12.13",G,"D","O sangue era o sinal para o Senhor: não eram os israelitas que precisavam vê-lo, era Ele. A paz dentro das casas vinha de crer no que o Senhor tinha dito."),
+("1.12.13",M,"D","O cordeiro tinha de ser sem defeito, mas, sem o sangue derramado, não haveria livramento (Hb 9.22). Para ter paz diante do destruidor, nada mais era exigido além do sangue aplicado.","e"),
+("2.17.11",G,"D","Este versículo é o centro do capítulo. O sangue é santo porque a vida pertence a Deus, e Ele mesmo o deu sobre o altar para fazer expiação."),
+("18.2.7",G,"E","“Hoje te gerei” não é a declaração da filiação eterna, embora ela esteja implícita. Fala dEle como o Encarnado e o Ressuscitado (At 13.33-34)."),
+("18.22.1",G,"D","O centro da expiação não são as dores físicas, mas o que Ele sofreu da parte de Deus quando foi feito pecado por nós. A resposta ao “por quê?” vem logo adiante: “Tu és santo” (v. 3)."),
+("18.22.1",K,"H","Aqui não se trata só de um dia de angústia: Deus abandona o seu Servo eleito e amado para não abandonar ninguém que se arrepende e crê. Da metade do v. 21 em diante aparece a graça que resulta disso."),
+("18.110.1",G,"P","Os inimigos não se tornam estrado dos seus pés pela pregação nem pela obra da Igreja. Isso acontece quando Deus enviar o Filho de volta à terra."),
+("18.110.1",K,"E","Ninguém além do Messias foi chamado a sentar-se à direita do Senhor. Ele é ao mesmo tempo filho de Davi e Senhor de Davi."),
+("22.7.14",G,"E","Os críticos dizem que almah significa apenas “mulher jovem casada”. Gaebelein responde com as outras passagens em que a palavra aparece, como Gn 24.43 e Êx 2.8, e com a Septuaginta, tradução grega feita antes de Cristo."),
+("22.7.14",K,"D","Se o homem, por incredulidade, se recusa a pedir, Deus não deixa de dar um sinal para a sua própria glória: o Filho da virgem, o descendente da mulher, Emanuel."),
+("22.9.6",G,"H","A primeira e a segunda vinda do Senhor aparecem unidas nos versículos 6 e 7, sem que o texto marque o intervalo entre elas."),
+("22.11.6",G,"H","Os versículos 6 a 10 não precisam ser espiritualizados. Romanos 8.18-23 fala de uma criação real, que geme e será libertada quando o Senhor se manifestar pela segunda vez."),
+("22.11.6",K,"H","Aplicar esta linguagem aos efeitos espirituais de hoje é um engano. Agora temos a liberdade da graça; a criação espera a liberdade da glória, quando os filhos de Deus forem manifestados com Cristo."),
+("22.53.5",G,"D","O Novo Testamento inteiro confirma esta visão da cruz e do sofrimento do Filho de Deus em lugar dos pecadores. Negar que o texto fale de Cristo equivale a rejeitar a revelação do Novo Testamento."),
+("23.30.7",K,"H","Não pode ser a volta da Babilônia, que não veio depois de uma angústia assim. Nem o cerco de Tito, porque ali Jacó foi disperso, e não livrado. Resta que seja um tempo ainda futuro, seguido do grande livramento."),
+("23.31.31",K,"D","A nova aliança não segue a lei, mas a graça. O Senhor mesmo a fará com a casa de Israel e com a casa de Judá."),
+("25.37.11",G,"H","A visão pode ser aplicada de várias formas, mas a única interpretação é a que o próprio Senhor dá nos versículos 11 a 14: a restauração futura de Israel, nacional e espiritual."),
+("25.37.11",S,"H","Os ossos são toda a casa de Israel, e as sepulturas são as nações onde ela habita. A ordem é: sair das nações, voltar para a terra, converter-se e receber o Espírito."),
+("26.2.44",S,"P","A pedra destrói o poder mundial dos gentios de um só golpe, e não por conversão gradual. Só depois ela enche a terra. Isso não aconteceu na primeira vinda, quando foi um oficial do quarto império que condenou Cristo à morte."),
+("26.7.13",K,"H","Em Daniel, o Filho do Homem se aproxima do Ancião de Dias. Em Apocalipse 1, as duas glórias aparecem unidas na pessoa de Cristo. E o reino dos santos não substitui o reino do Filho do Homem."),
+("26.9.24",S,"E","São “semanas” de anos: setenta setes de anos. Dividem-se em sete (49 anos), sessenta e duas (434 anos) e uma (7 anos)."),
+("26.9.25",A,"P","Anderson conta da ordem de Artaxerxes para reedificar Jerusalém, em 445 a.C., até a entrada de Jesus na cidade, em 32 d.C.: 173.880 dias, ou 69 semanas de anos de 360 dias.","10","O cálculo é dele. As datas de partida e de chegada são discutidas entre os estudiosos."),
+("26.9.27",K,"E","O texto não diz “a aliança”, e sim “uma aliança”, ou a ideia geral de firmar aliança. O artigo “a”, acrescentado em algumas versões, levou muitos ao erro."),
+("26.9.27",A,"E","A metade da semana aparece em três medidas que se confirmam: um tempo, tempos e metade de um tempo; 42 meses; e 1.260 dias. Isso só fecha com anos de 360 dias.","6"),
+("26.9.27",S,"P","Entre a semana 69, depois da qual o Messias foi morto, e a semana 70 fica toda a era da Igreja. Quem firma a aliança é o “príncipe que há de vir” do v. 26."),
+("26.12.1",G,"P","“Naquele tempo” é o tempo do fim, o mesmo a que o Senhor se refere em Mateus 24.21. Apocalipse 12 mostra Miguel na batalha em que Satanás é lançado para a terra."),
+("26.12.1",K,"H","O texto liga a angústia ao livramento do povo. Sob Tito houve angústia, mas não houve livramento. Por isso, este tempo ainda está por vir."),
+("37.12.10",G,"H","João 19.36 diz “para que se cumprisse a Escritura”, mas o v. 37, ao citar esta profecia, não repete a expressão. O olhar do povo para Aquele a quem traspassaram ainda está por cumprir-se."),
+("37.14.4",G,"P","No ano 70 não vieram todas as nações, mas uma só, e o Senhor não lutou contra Roma nem pôs os pés no monte das Oliveiras. O capítulo é futuro: Ele volta ao lugar de onde subiu ao Pai."),
+("37.14.4",S,"P","Nenhum dos acontecimentos ligados a este capítulo ocorreu na primeira vinda, embora o Senhor tenha estado tantas vezes no monte das Oliveiras. O v. 5 indica que a fenda será causada por um terremoto."),
+("39.13.33",K,"H","O fermento representa uma doutrina que se espalha por dentro da massa. O próprio Senhor usou a palavra assim ao falar da doutrina dos fariseus e saduceus (Mt 16.6-12)."),
+("39.16.18",K,"E","A rocha é a confissão de que Jesus é o Filho do Deus vivo. E o verbo está no futuro: “edificarei”. Ele ainda não tinha começado a edificar a sua Igreja."),
+("39.16.18",S,"E","Há um jogo de palavras no grego: Pedro é petros, “pedra pequena”; a rocha é petra. O Senhor não promete edificar sobre Pedro, mas sobre si mesmo, como o próprio Pedro ensina (1Pe 2.4-9)."),
+("39.24.14",K,"H","O evangelho da graça anuncia que Deus salva agora, por favor imerecido, por meio de Cristo. O evangelho do reino anuncia o reino que Ele vai estabelecer com poder. Haverá esse testemunho especial antes do fim."),
+("39.24.21",K,"H","Não pode haver duas tribulações para o mesmo povo, sendo cada uma a maior de todas. Mateus 24.21 e Daniel 12.1 falam, portanto, do mesmo tempo, e em Daniel ele termina em livramento."),
+("39.24.21",A,"P","A tribulação sem igual pertence à segunda metade da semana 70 de Daniel. Esse ponto serve de marco para ordenar os demais acontecimentos do fim.","13"),
+("39.24.34",S,"E","A palavra grega genea tem como sentido primário “raça, família, linhagem”. Ele entende que a promessa é a preservação de Israel até que tudo se cumpra, porque essas coisas não aconteceram no ano 70.",None,"Outros intérpretes entendem “geração” como as pessoas que viviam naquela época ou as que viverão no tempo do fim."),
+("39.25.1",K,"H","As lâmpadas são a profissão de fé, e o azeite representa o Espírito Santo. As insensatas não eram crentes descuidadas: tinham a profissão, mas não tinham o azeite."),
+("39.25.1",S,"H","Dois fatos mostram quem eram as insensatas: não levaram azeite e ouviram do Senhor “não vos conheço”. Ele não diria isso a nenhum crente (Rm 8.9)."),
+("42.14.3",G,"P","O Senhor não falava da morte dos discípulos. Quando o crente morre, é ele que vai para Cristo. “Virei outra vez” é a vinda do Senhor para buscar os seus, explicada depois em 1 Tessalonicenses 4.13-18."),
+("42.14.3",M,"E","Ele não disse “mandarei buscar-vos”, nem “vireis a mim quando morrerdes”. Disse: “virei outra vez”. Mandar um anjo, ou uma legião deles, não seria a mesma coisa que vir Ele mesmo.","v"),
+("42.14.3",S,"P","Esta promessa se distingue da volta em glória à terra. Aqui Ele vem para os seus santos (1Ts 4.14-17); em Mateus 24.29-30, vem para julgar as nações."),
+("42.16.13",G,"D","São sete coisas ditas sobre o Espírito da verdade: guia em toda a verdade, não fala de si mesmo, fala o que ouve, anuncia o que há de vir, glorifica a Cristo, recebe do que é de Cristo e o anuncia a nós."),
+("43.1.11",G,"P","Aqui está a vinda visível, para reinar sobre a terra, a mesma de Daniel 7.14 e Apocalipse 1.7. Não deve ser confundida com a bendita esperança da Igreja: nesta vinda, os santos vêm com Ele (Cl 3.4)."),
+("43.1.11",K,"P","É a volta do Senhor em pessoa, tão certa quanto a subida que as testemunhas viram. O texto fala do aspecto geral da vinda, para o reino, e não do encontro com os seus na casa do Pai."),
+("43.2.1",G,"D","No dia de Pentecostes, o Espírito uniu todos os crentes em um só corpo. Foi o dia do nascimento da Igreja. A verdade completa sobre ela, porém, só foi revelada depois, por meio de Paulo."),
+("43.15.14",G,"P","Quatro passos nos versículos 14 a 18: Deus visita os gentios e tira deles um povo; depois disso, Cristo volta; o tabernáculo de Davi é reerguido; e então os demais homens buscam o Senhor."),
+("43.15.14",K,"H","Trata-se de um chamado para reunir um povo, tirado dentre os gentios. O texto não dá lugar à ideia de que uma nação inteira, e menos ainda todas, será levada pelo evangelho a confessar o Senhor nesta era."),
+("44.3.24",S,"E","Três palavras gregas são traduzidas por “redimir”: agorazo, comprar no mercado; exagorazo, comprar e tirar do mercado, para nunca mais ser vendido; e lutroo, soltar mediante o pagamento de um preço."),
+("44.3.24",G,"D","Se cremos em Jesus, somos justificados livremente pela sua graça, isto é, como um presente. Justificação é absolvição: ficamos livres do pecado e de qualquer acusação por causa dele."),
+("44.5.1",K,"E","Muitos manuscritos importantes trazem “tenhamos paz”. Kelly prefere “temos paz”, porque o contexto pede uma afirmação. Essa paz com Deus é diferente da “paz de Deus”, de que o crente precisa todos os dias."),
+("44.5.1",G,"D","A paz foi feita no sangue da cruz. Depois de cinquenta anos de vida cristã fiel, ninguém tem mais paz com Deus do que tinha no momento em que creu."),
+("44.8.1",G,"E","As palavras “que não andam segundo a carne, mas segundo o Espírito”, presentes no v. 1 em algumas versões, são um acréscimo. O lugar delas é o fim do v. 4. A promessa do v. 1 é, portanto, sem condição."),
+("44.8.1",K,"D","O texto não diz apenas que os que estão em Cristo não são condenados: diz que não há condenação para eles. Paulo fala de modo absoluto, sem deixar brecha para enfraquecer essa libertação."),
+("44.11.26",G,"P","“Todo o Israel” é o Israel que estiver vivo naquele dia, quando o Libertador vier. Entre a vinda para os santos e a vinda em glória estão os dias da angústia de Jacó."),
+("45.12.13",G,"E","Não é o batismo nas águas, que não salva nem faz de ninguém membro do corpo de Cristo. É o batismo do Espírito, que aconteceu no dia de Pentecostes e uniu os crentes em um só corpo."),
+("45.15.51",G,"H","A palavra “mistério” é a chave. A vinda visível já estava em todo o Antigo Testamento, então não era mistério. O que se revela aqui é a vinda do Senhor para os seus santos."),
+("45.15.51",K,"H","Que os mortos ressuscitariam, os santos antigos já sabiam (Jó 19). O que era segredo é que alguns serão transformados sem passar pela morte."),
+("48.1.13",G,"D","Três palavras andam juntas neste versículo: ouvir, crer e ser selado. Quem ouve o evangelho e crê é selado com o Espírito Santo, que é o penhor da herança."),
+("48.1.13",S,"E","O próprio Espírito Santo é o selo. Na Escritura, o selo indica três coisas: negócio concluído (Jr 32.9-10), propriedade (2Tm 2.19) e segurança (Dn 6.17; Ef 4.30)."),
+("48.2.8",G,"D","O começo do capítulo é o nosso retrato verdadeiro: morte, ruína e ira. O “mas Deus” do v. 4 é a ponte que nos tira dessa condição sem esperança."),
+("48.3.6",S,"D","Que os gentios seriam salvos não era mistério. O mistério era o propósito de fazer de judeus e gentios uma coisa inteiramente nova: a Igreja, corpo de Cristo, na qual essa distinção terrena desaparece."),
+("48.3.6",K,"H","O mistério não é o evangelho. A promessa de um Salvador já era conhecida do povo de Deus. Segredo era judeus e gentios formarem um só corpo, em pé de igualdade, algo de que o Antigo Testamento nunca fala."),
+("49.3.20",G,"E","A palavra grega é politeuma, de onde vem “política”. A ideia é de pátria ou cidadania: a nossa está nos céus, e é de lá que esperamos o Salvador."),
+("49.3.20",K,"D","Não é só que vamos para o céu: já pertencemos a ele agora. O que fomos como cidadãos da terra acabou, e por isso esperamos dali o Senhor Jesus."),
+("51.1.10",G,"D","Está aqui o essencial do cristianismo: converter-se a Deus, deixando os ídolos, servir ao Deus vivo e esperar dos céus o seu Filho. Esperar a vinda do Senhor faz parte do evangelho."),
+("51.1.10",M,"P","Para os tessalonicenses, esperar o Filho era tão real quanto deixar os ídolos e servir a Deus. Se duvidamos de uma dessas coisas, temos de duvidar de todas.","v"),
+("51.4.17",G,"P","É uma revelação inteiramente nova: nada parecido se encontra no Antigo Testamento. Foi dada para consolar os que pensavam que os irmãos falecidos perderiam o encontro com o Senhor."),
+("51.4.17",K,"P","Os tessalonicenses já sabiam que o Senhor viria e que os santos viriam com Ele. Agora aprendem como isso é possível: primeiro Ele desce para buscá-los e depois os traz consigo."),
+("51.4.17",M,"P","É a esperança mais brilhante da Igreja. O próprio Senhor desce, com um chamado destinado somente aos ouvidos e ao coração dos seus.","v"),
+("51.4.17",A,"H","Alguns textos dizem que Ele virá ao monte das Oliveiras; este diz que virá aos ares, e que os seus serão chamados ao seu encontro. Anderson conclui que são acontecimentos distintos.","12"),
+("51.5.9",G,"P","O crente pode olhar sempre para cima, sem medo, mesmo quando as nuvens do juízo se juntam sobre este mundo: Deus não nos destinou para a ira."),
+("52.2.3",G,"P","Antes do dia do Senhor é preciso que venham a apostasia e o homem do pecado. Nenhuma dessas condições é exigida antes da vinda do Senhor para os seus santos."),
+("52.2.3",K,"E","Ao completar a frase, que no grego fica em suspenso, algumas versões inglesas antigas escreveram “o Senhor não virá”. O assunto, porém, é o dia do Senhor, e não a vinda dEle para os seus."),
+("52.2.7",S,"P","Quem detém é uma pessoa. Scofield entende que só pode ser o Espírito Santo na Igreja, que será tirado do caminho. Só então o iníquo será revelado.",None,"A identidade daquele que detém é discutida desde os primeiros séculos."),
+("54.3.16",G,"E","Gaebelein rejeita a tradução “toda Escritura inspirada por Deus é útil”, porque ela dá a entender que haveria partes não inspiradas. Para ele, o versículo afirma que toda a Escritura é inspirada."),
+("55.2.13",K,"P","O alvo que temos diante de nós é o que forma o nosso caráter. O versículo reúne duas coisas: a bendita esperança e a manifestação da glória do nosso grande Deus e Salvador Jesus Cristo."),
+("55.2.13",A,"P","Nada precisa acontecer antes que esta esperança se cumpra. Por isso o cristão é ensinado a viver aguardando.","14"),
+("55.2.13",M,"P","A esperança própria do crente é a vinda de Cristo para o seu povo, e ela pode cumprir-se nesta mesma noite. Não se confunde com o dia do Senhor, que traz juízo.","v"),
+("57.9.28",G,"E","“Sem pecado” faz contraste com “levar os pecados de muitos”. Quanto ao seu povo, a questão do pecado foi resolvida na primeira vinda; na segunda, Ele traz a libertação completa."),
+("57.9.28",K,"D","O versículo põe lado a lado dois destinos: morte e juízo para os homens; para os que esperam a Cristo, a salvação. E nem todos os crentes morrerão, como mostra 1 Coríntios 15.51."),
+("61.3.2",K,"E","Kelly traduz “se Ele for manifestado”, e não “quando”. A partícula não põe a vinda em dúvida: evita a ideia de que só seremos semelhantes a Ele na manifestação. Essa mudança já terá acontecido antes."),
+("65.1.19",S,"H","Este versículo dá a chave do livro em três partes: as coisas que viste (cap. 1), as que são (as igrejas, caps. 2 e 3) e as que hão de acontecer depois destas (do cap. 4 em diante)."),
+("65.3.10",K,"E","A “hora da provação” é mais ampla que a grande tribulação e virá sobre toda a terra habitada. Não adianta procurar outro país para fugir dela, porque ela alcança os que habitam na terra."),
+("65.3.10",M,"P","Colocar a Igreja na terra durante os juízos de Apocalipse 6 a 18 seria contrariar a promessa clara e positiva do seu Senhor.","v"),
+("65.4.1",G,"P","A cena muda de repente: já não estamos na terra, mas no céu. Para Gaebelein, a verdadeira Igreja já partiu."),
+("65.4.1",K,"E","“Depois destas coisas” nunca tem, no Novo Testamento, o sentido vago de “no futuro”. Aqui faz contraste claro com “as coisas que são”, isto é, com o período das igrejas."),
+("65.4.1",S,"P","O chamado “Sobe aqui” parece indicar o cumprimento de 1 Tessalonicenses 4.14-17. A palavra “igreja” só volta a aparecer no livro quando tudo já está cumprido.",None,"A palavra reaparece em Ap 22.16. Outros intérpretes veem aqui apenas o chamado feito a João."),
+("65.7.14",G,"P","A multidão não é a Igreja glorificada, que já terá entrado na glória. São gentios que ouvirão o testemunho final, crerão e serão lavados no sangue do Cordeiro."),
+("65.7.14",S,"P","A grande tribulação será também um tempo de salvação: um grupo de Israel é selado, e uma multidão incontável de gentios sai dela salva."),
+("65.12.5",K,"H","O filho homem é Cristo. Como Cristo e a Igreja são um só (1Co 12.12) e têm a mesma promessa de reger as nações, Kelly entende que o arrebatamento dos santos está incluído nesta figura."),
+("65.19.11",G,"P","O cavalo branco simboliza guerra vitoriosa. Este cavaleiro não é o de Apocalipse 6.2, que é o falso rei. Os exércitos que o seguem são os santos glorificados, reconhecidos pelo linho fino."),
+("65.20.4",K,"H","Não é figura do novo nascimento nem de uma fase próspera da Igreja: é uma ressurreição de verdade. A própria Escritura explica a visão: “esta é a primeira ressurreição”."),
+("65.20.5",M,"E","Se a Escritura fala de uma primeira ressurreição, nem todos ressuscitarão ao mesmo tempo. O texto coloca mil anos entre as duas.","v"),
+("65.20.5",S,"P","Lucas 14.14 e João 5.29 já distinguiam a ressurreição da vida e a da condenação. Aqui ficamos sabendo, pela primeira vez, quanto tempo separa uma da outra."),
+("65.22.20",G,"P","É a terceira vez, neste capítulo, que Ele anuncia a sua vinda, e a última palavra do Senhor vinda do céu. A resposta é a da Igreja: “Amém. Vem, Senhor Jesus!”"),
+]
+v = {}
+for k, a, tipo, t, *x in N:
+    b, c, _ = map(int, k.split(".")); en, pt = L[b]; f = x[0] if x else None
+    if a == M: o, u = MK[f][0], "https://www.gutenberg.org/ebooks/" + MK[f][1]
+    elif a == A: o, u = AN[f][0], "https://www.blueletterbible.org/comm/anderson_robert/the-coming-prince/%s.cfm" % AN[f][1]
+    else:
+        o = {G: "The Annotated Bible, 1913–1922", K: "Exposição de " + pt, S: "Notas de referência, 1917"}[a]
+        u = "https://biblehub.com/commentaries/%s/%s/%d.htm" % ({G: "gaebelein", K: "kelly", S: "sco"}[a], en, c)
+    e = {"a": a, "k": tipo, "o": o, "u": u, "t": t}
+    if len(x) > 1: e["obs"] = x[1]
+    v.setdefault(k, []).append(e)
+json.dump({"autores": {n: {"vida": d[0], "bio": d[1]} for n, d in autores.items()}, "v": dict(sorted(v.items(), key=lambda i: tuple(map(int, i[0].split(".")))))}, open("../biblia-concordancia/data/study/mestres.json", "w"), ensure_ascii=False, separators=(",", ":"))
+from collections import Counter
+print(len(N), "notas em", len(v), "versículos", len({k.rsplit(".", 1)[0] for k in v}), "capítulos", Counter(n[1] for n in N), Counter(n[2] for n in N))
