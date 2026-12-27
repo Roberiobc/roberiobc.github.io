@@ -15,3 +15,10 @@ describe("conteúdo", () => {
   it("lê referências digitadas", async () => { expect(refDigitada("Salmos 23:1")).toEqual([18, 23, 1]); expect(refDigitada("salmos 23.1")).toEqual([18, 23, 1]); expect(refDigitada("Salmos 151")).toBeNull(); expect(versoDe(await getBiblia("TB"), 18, 23, 1)).toMatch(/pastor/); });
   it("apresentação repete o coro depois de cada estrofe", () => expect(slidesHino({ n: 1, e: [["a"], ["b"]], r: ["c"] }).map(s => s.linhas[0])).toEqual(["a", "c", "b", "c"]));
 });
+describe("notas de rodapé dos mestres", () => {
+  const M = ler("study/mestres.json"), meta = ler("canonical/meta.json") as [string, string, number[]][];
+  it("todas têm versículo existente, autor cadastrado, tipo, fonte segura e texto curto", () => {
+    const l = Object.entries(M.v) as [string, { a: string; k: string; o: string; u: string; t: string }[]][]; expect(l.length).toBeGreaterThan(60);
+    for (const [k, ns] of l) { const [b, c, v] = k.split(".").map(Number); expect(meta[b][2][c - 1], k).toBeGreaterThanOrEqual(v); expect(new Set(ns.map(n => n.a)).size, k).toBe(ns.length); for (const n of ns) { expect(M.autores[n.a]).toBeTruthy(); expect("EHPD").toContain(n.k); expect(n.u).toMatch(/^https:\/\/(biblehub\.com|www\.gutenberg\.org|www\.blueletterbible\.org)\//); expect(n.o).toBeTruthy(); expect(n.t.length).toBeGreaterThan(60); expect(n.t.length).toBeLessThan(330); } }
+  });
+});
