@@ -20,7 +20,7 @@ function Hino({ n0 }) {
       {h.e && !h.meu && <button className="btn ghost peq" onClick={() => compartilhar(`Harpa Cristã ${n} — ${h.t}`, `Harpa Cristã ${n} — ${h.t}\n\n${letraTexto(h)}`)}>Compartilhar</button>}
       {(!h.e || h.meu) && !ed && <button className="btn ghost peq" onClick={() => setEd(true)}>{h.meu ? "Editar letra" : "Adicionar letra"}</button>}</div>
     {ed ? <Editar n={n} feito={() => setEd(false)} /> : h.e ? <div className="letra">{h.e.map((e, i) => <div key={i}><p><b className="n">{i + 1}</b>{e.map((x, j) => <span key={j}>{x}</span>)}</p>{h.r && i === 0 && <p className="coro"><b>Coro</b>{h.r.map((x, j) => <span key={j}>{x}</span>)}</p>}</div>)}
-      <footer>{h.meu ? (h.a || "Letra acrescentada por você, salva só neste aparelho.") : <>Letra em português: {h.a}. Domínio público (Lei 9.610/98, art. 41).</>}</footer></div>
+      <footer>{h.meu ? (h.a || "Letra acrescentada por você, salva só neste aparelho.") : <>Letra em português: {h.a}. Domínio público.</>}</footer></div>
       : <div className="sem-letra"><b>Letra ainda não disponível</b><p>Este hino está no índice, mas a letra tem direitos autorais ou autoria sem confirmação. Ela entra quando houver autorização. Se você tem a sua Harpa em mãos, pode acrescentar a letra para uso pessoal.</p></div>}
     <div className="hino-nav"><button className="btn ghost peq" disabled={n === 1} onClick={() => vai(-1)}>← Anterior</button><button className="btn ghost peq" disabled={n === 640} onClick={() => vai(1)}>Próximo →</button></div></>;
 }
