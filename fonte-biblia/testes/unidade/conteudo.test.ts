@@ -1,0 +1,17 @@
+import fs from "node:fs"; import crypto from "node:crypto"; import { beforeAll, describe, expect, it } from "vitest";
+import { carregarBase, getBiblia, META, VERS, refDigitada, versoDe } from "../../src/biblia.js";
+import { getEnciclopedia, lerRefs } from "../../src/enciclopedia"; import { INDISPONIVEIS } from "../../src/catalogo"; import { slidesHino } from "../../src/Apresentar";
+import type { Enciclopedia, Ref } from "../../src/tipos";
+const P = "../biblia-concordancia/data/", ler = (f: string) => JSON.parse(fs.readFileSync(P + f, "utf8")); let E: Enciclopedia;
+const existe = ([b, c, v, f = v]: Ref) => c <= META[b][2].length && f <= META[b][2][c - 1] && v >= 1 && f >= v;
+beforeAll(async () => { await carregarBase(); E = await getEnciclopedia(); });
+describe("conteúdo", () => {
+  it("as 6 versões têm 66 livros, sigla, licença e fonte", async () => { expect(VERS.map((v: { id: string }) => v.id)).toEqual(["TB", "BDL", "BLIVRE", "ONBV", "BPM", "ALM1911"]); for (const v of VERS as { id: string; licenca: string; sigla: string }[]) { expect((await getBiblia(v.id)).length).toBe(66); expect(v.licenca && v.sigla).toBeTruthy(); } });
+  it("versões protegidas não têm texto no app", () => { const a = fs.readdirSync(P + "canonical").join(); INDISPONIVEIS.forEach(v => { expect(a).not.toContain(v.sigla + "-"); expect(VERS.some((x: { sigla: string }) => x.sigla === v.sigla)).toBe(false); }); });
+  it("toda referência da enciclopédia existe", () => { expect(E.livros).toHaveLength(66); [...E.pessoas, ...E.dicionario, ...E.costumes, ...E.cronologia, ...E.lugares, ...E.assuntos].forEach(x => { expect(x.r.length, x.n).toBeGreaterThan(0); x.r.forEach(r => expect(existe(r), x.n + r).toBe(true)); }); });
+  it("toda referência cruzada existe", () => { const R = ler("ref/refs.json") as Record<string, string>; let ruim = 0; for (const [k, v] of Object.entries(R)) { if (!existe(k.split(".").map(Number) as Ref)) ruim++; lerRefs(v).forEach(r => { if (!existe(r)) ruim++; }); } expect(ruim).toBe(0); });
+  it("Harpa: 640 hinos e crédito em toda letra", () => { const h = ler("harpa/harpa.json").hinos as { e?: string[][]; a?: string }[]; expect(h).toHaveLength(640); expect(h.filter(x => x.e)).toHaveLength(101); expect(h.filter(x => x.e && !x.a)).toHaveLength(0); });
+  it("integridade confere com os arquivos", () => { const o = ler("integridade.json").arquivos as Record<string, { sha: string }>; for (const [a, x] of Object.entries(o)) expect(crypto.createHash("sha256").update(fs.readFileSync("../biblia-concordancia/" + a)).digest("hex"), a).toBe(x.sha); });
+  it("lê referências digitadas", async () => { expect(refDigitada("Salmos 23:1")).toEqual([18, 23, 1]); expect(refDigitada("salmos 23.1")).toEqual([18, 23, 1]); expect(refDigitada("Salmos 151")).toBeNull(); expect(versoDe(await getBiblia("TB"), 18, 23, 1)).toMatch(/pastor/); });
+  it("apresentação repete o coro depois de cada estrofe", () => expect(slidesHino({ n: 1, e: [["a"], ["b"]], r: ["c"] }).map(s => s.linhas[0])).toEqual(["a", "c", "b", "c"]));
+});
