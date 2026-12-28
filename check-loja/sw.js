@@ -1,5 +1,5 @@
 // Abre rápido e funciona sem internet: usa a cópia salva e atualiza em segundo plano.
-const CACHE = "rbc-check-v10";
+const CACHE = "rbc-check-v11";
 const ARQUIVOS = ["./","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","instalar.js","marca.png","archivo.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, {cache:"reload"}))))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
