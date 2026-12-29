@@ -34,8 +34,13 @@ h2{font:700 clamp(1.5rem,3.4vw,2.1rem)/1.2 var(--serif);margin-bottom:10px}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px 34px;margin-top:26px}dt{font-weight:700}dd{color:var(--suave);margin:0}
 .compromisso{background:var(--broto)}.compromisso ul{padding-left:20px;margin-top:8px}.compromisso li{margin-bottom:6px}
 blockquote{font:italic 1.2rem/1.6 var(--serif);max-width:38em}blockquote+p{color:var(--suave);margin-top:6px}
-.baixados{display:flex;align-items:center;gap:16px;margin-top:26px}.baixados[hidden]{display:none}.baixados b{font:700 clamp(2.6rem,7vw,3.6rem)/1 var(--serif);color:var(--trigo);font-variant-numeric:tabular-nums}.baixados span{line-height:1.35}.baixados small{display:block;color:#cfdcc4;font-size:.9rem}
-.conta{color:var(--suave);font-size:.9rem;margin-top:16px}footer{padding:30px 0 44px;color:var(--suave);font-size:.92rem}
+.baixados{display:flex;align-items:center;gap:16px;margin-top:26px}.baixados[hidden]{display:none}.baixados b{font:700 clamp(2.6rem,7vw,3.6rem)/1 var(--serif);color:var(--trigo);font-variant-numeric:lining-nums tabular-nums}.baixados span{line-height:1.35}.baixados small{display:block;color:#cfdcc4;font-size:.9rem}
+.conta{display:flex;align-items:center;gap:20px;margin-top:28px;max-width:520px;padding:20px 24px;background:var(--broto);border-radius:18px}.conta[hidden]{display:none}
+.conta svg{flex:none;width:56px;height:56px;padding:13px;border-radius:16px;background:var(--oliva);fill:none;stroke:var(--trigo);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.conta b{font:700 clamp(2.8rem,8vw,3.6rem)/1 var(--serif);color:var(--oliva);font-variant-numeric:lining-nums tabular-nums}
+.conta strong{display:block;font-size:1.12rem;line-height:1.3}.conta small{display:block;margin-top:4px;color:#46503f;font-size:.92rem;line-height:1.4}
+@media (max-width:480px){.conta{gap:14px;padding:18px}.conta svg{width:46px;height:46px;padding:11px;border-radius:13px}}
+footer{padding:30px 0 44px;color:var(--suave);font-size:.92rem}
 @media (max-width:760px){header{padding-bottom:42px}.capa{grid-template-columns:1fr;gap:32px;margin-top:30px}.app{grid-template-columns:1fr}.app img{width:104px;height:104px;border-radius:22px}main section{padding:42px 0}.bt{flex:1 1 auto;justify-content:center}}
 </style>
 </head>
@@ -53,7 +58,7 @@ blockquote{font:italic 1.2rem/1.6 var(--serif);max-width:38em}blockquote+p{color
     <div><h2>RBC_Bíblia de Estudo e Harpa Cristã</h2><p>Bíblia, estudo e louvor num só lugar. Instala no Android, no iPhone e no computador e, depois de baixado, funciona sem internet.</p>
       <dl><div><dt>6 traduções</dt><dd>Leitura, comparação lado a lado e pesquisa por palavra ou assunto.</dd></div><div><dt>Línguas originais</dt><dd>Termos em hebraico, aramaico e grego, com pronúncia em português.</dd></div><div><dt>Contexto</dt><dd>Mapas, personagens, cronologia, costumes e referências cruzadas.</dd></div><div><dt>Harpa Cristã</dt><dd>Índice dos 640 hinos, com letra nos que são de domínio público.</dd></div><div><dt>Planos de leitura</dt><dd>Sete planos prontos ou o seu próprio, com metas e lembrete.</dd></div><div><dt>Para o culto</dt><dd>Apresentação de versículos e hinos em tela cheia.</dd></div></dl>
       <div class="botoes"><a class="bt cheio" href="../biblia-concordancia/?instalar=1">Baixar o app</a><a class="bt" href="../biblia-concordancia/">Abrir no navegador</a></div>
-      <p class="conta" id="conta" hidden></p></div></div></section>
+      <div class="conta" id="conta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11.500l3 3 3-3M11 18.500h2"/></svg><b id="conta-n"></b><div><strong id="conta-t"></strong><small id="conta-d"></small></div></div></div></div></section>
   <section class="compromisso"><div class="area"><h2>Gratuito de verdade</h2><ul><li>Sem anúncios, sem assinatura e sem compras.</li><li>Projeto pessoal, sem fins lucrativos.</li><li>Seus dados ficam no seu aparelho. A conta é opcional.</li><li>Traduções, estudos e hinos com fonte, licença e crédito.</li></ul></div></section>
   <section><div class="area"><blockquote>“arraigados, e edificados nele, e confirmados na vossa fé, como fostes ensinados, abundando em ações de graças.”</blockquote><p>Colossenses 2:7, Tradução Brasileira</p></div></section>
   <section style="border:0"><div class="area"><h2>Quem faz</h2><p>Robério Barros Cavalcante, teólogo e professor de Bíblia. Este é um trabalho pessoal, feito para divulgar a Palavra.</p></div></section>
@@ -74,7 +79,9 @@ blockquote{font:italic 1.2rem/1.6 var(--serif);max-width:38em}blockquote+p{color
   el("baixados-t").textContent = total === 1 ? "download do app" : "downloads do app";
   el("baixados-d").textContent = aoVivo ? "desde 20/12/2026" : "até " + RESERVA.dia;
   el("baixados").hidden = false;
-  el("conta").textContent = "Downloads: conta 1 por aparelho, quando o app é instalado (número aproximado).";
+  el("conta-n").textContent = total.toLocaleString("pt-BR");
+  el("conta-t").textContent = total === 1 ? "aparelho com o app instalado" : "aparelhos com o app instalado";
+  el("conta-d").textContent = (aoVivo ? "Desde 20/12/2026" : "Até " + RESERVA.dia) + ". Estimativa: cada aparelho conta uma vez.";
   el("conta").hidden = false;
 })();
 </script>
