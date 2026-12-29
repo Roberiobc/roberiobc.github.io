@@ -34,6 +34,7 @@ h2{font:700 clamp(1.5rem,3.4vw,2.1rem)/1.2 var(--serif);margin-bottom:10px}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px 34px;margin-top:26px}dt{font-weight:700}dd{color:var(--suave);margin:0}
 .compromisso{background:var(--broto)}.compromisso ul{padding-left:20px;margin-top:8px}.compromisso li{margin-bottom:6px}
 blockquote{font:italic 1.2rem/1.6 var(--serif);max-width:38em}blockquote+p{color:var(--suave);margin-top:6px}
+.baixados{display:flex;align-items:center;gap:16px;margin-top:26px}.baixados[hidden]{display:none}.baixados b{font:700 clamp(2.6rem,7vw,3.6rem)/1 var(--serif);color:var(--trigo);font-variant-numeric:tabular-nums}.baixados span{line-height:1.35}.baixados small{display:block;color:#cfdcc4;font-size:.9rem}
 .conta{color:var(--suave);font-size:.9rem;margin-top:16px}footer{padding:30px 0 44px;color:var(--suave);font-size:.92rem}
 @media (max-width:760px){header{padding-bottom:42px}.capa{grid-template-columns:1fr;gap:32px;margin-top:30px}.app{grid-template-columns:1fr}.app img{width:104px;height:104px;border-radius:22px}main section{padding:42px 0}.bt{flex:1 1 auto;justify-content:center}}
 </style>
@@ -43,7 +44,8 @@ blockquote{font:italic 1.2rem/1.6 var(--serif);max-width:38em}blockquote+p{color
   <div class="marca"><b>RBC</b> Raízes Bíblicas Cristãs</div>
   <div class="capa">
     <div><h1>Estudar a Palavra desde a raiz</h1><p>Aplicativos e estudos bíblicos gratuitos, das línguas originais à vida diária. Para quem ensina, para quem prega e para quem está começando.</p>
-      <div class="botoes"><a class="bt cheio" href="../biblia-concordancia/?instalar=1">Baixar o app</a><a class="bt claro" href="../biblia-concordancia/">Abrir no navegador</a></div></div>
+      <div class="botoes"><a class="bt cheio" href="../biblia-concordancia/?instalar=1">Baixar o app</a><a class="bt claro" href="../biblia-concordancia/">Abrir no navegador</a></div>
+      <div class="baixados" id="baixados" hidden><b id="baixados-n"></b><span><span id="baixados-t"></span><small id="baixados-d"></small></span></div></div>
     <div class="verbete"><div class="heb" lang="he" dir="rtl" style="text-align:left">שֹׁרֶשׁ</div><strong>shoresh</strong><span>pronuncia-se SHÔ-resh · hebraico, “raiz”</span></div>
   </div></div></header>
 <main>
@@ -58,7 +60,23 @@ blockquote{font:italic 1.2rem/1.6 var(--serif);max-width:38em}blockquote+p{color
 </main>
 <footer><div class="area">RBC · Raízes Bíblicas Cristãs. “De graça recebestes, de graça dai” (Mateus 10:8).</div></footer>
 <script>
-fetch("https://abacus.jasoncameron.dev/get/roberiobc-github-io/biblia-concordancia",{cache:"no-store"}).then(r=>r.ok?r.json():0).then(j=>{const n=Number(j&&j.value)||0;if(n>0){const c=document.getElementById("conta");c.textContent="Instalado em cerca de "+n.toLocaleString("pt-BR")+(n===1?" aparelho":" aparelhos")+" (estimativa: conta 1 por aparelho na instalação).";c.hidden=false}}).catch(()=>{});
+// Contador de downloads: cada aparelho conta 1 vez, na instalação (quem soma é o instalar.js do app, desde 20/12/2026).
+(async () => {
+  const RESERVA = { n: 19, dia: "29/12/2026" }; // último valor conferido; aparece só se o serviço estiver fora do ar
+  let n = 0;
+  try {
+    const r = await fetch("https://abacus.jasoncameron.dev/get/roberiobc-github-io/biblia-concordancia", { cache: "no-store", signal: AbortSignal.timeout(6000) });
+    if (r.ok) n = Number((await r.json()).value) || 0;
+  } catch (e) {}
+  const aoVivo = n > 0, total = aoVivo ? n : RESERVA.n;
+  const el = id => document.getElementById(id);
+  el("baixados-n").textContent = total.toLocaleString("pt-BR");
+  el("baixados-t").textContent = total === 1 ? "download do app" : "downloads do app";
+  el("baixados-d").textContent = aoVivo ? "desde 20/12/2026" : "até " + RESERVA.dia;
+  el("baixados").hidden = false;
+  el("conta").textContent = "Downloads: conta 1 por aparelho, quando o app é instalado (número aproximado).";
+  el("conta").hidden = false;
+})();
 </script>
 </body>
 </html>
