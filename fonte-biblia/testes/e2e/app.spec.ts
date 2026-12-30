@@ -55,7 +55,7 @@ test("atualização: quem usa a versão anterior recebe a nova com tudo preserva
   raiz = NOVA; await page.reload(); await expect(page.getByText("O que há de novo").first()).toBeVisible(); await page.getByText("Começar", { exact: true }).first().click(); await page.waitForTimeout(1500); const d = await ler();
   for (const k of ["lidos", "dias", "notas", "favs", "cores", "medalhas", "plano", "pl"]) expect(d[k], k).toEqual(antes[k]); await page.evaluate(() => { location.hash = 'x'; }); await page.goto('about:blank'); await abrir(page, 'l/0/2'); await expect.poll(async () => (await ler()).esq).toBe(4); expect((await ler()).notas).toEqual(antes.notas);
   expect(await page.evaluate(() => new Promise(ok => { const r = indexedDB.open("rbc-biblia-copias"); r.onsuccess = () => { const q = r.result.transaction("copias").objectStore("copias").getAll(); q.onsuccess = () => ok(q.result.map((x: any) => x.est.notas["42.3.16"])); }; }))).toEqual(["nota antiga"]);
-  await page.waitForFunction(async () => (await caches.keys()).includes("bc-v37-casca") && !(await caches.keys()).includes("bc-v32-casca")); expect(velhaV).toContain("bc-v32-casca");
+  await page.waitForFunction(async () => (await caches.keys()).includes("bc-v38-casca") && !(await caches.keys()).includes("bc-v32-casca")); expect(velhaV).toContain("bc-v32-casca");
 });
 test("versões online: lê, compara, estuda, trata limite e volta para a versão baixada", async ({ page }) => {
   pedidos = []; await abrir(page, "l/18/117"); await expect(page.locator('[data-v="1"]')).toBeVisible(); expect(pedidos).toEqual([]); const trocar = async (s: RegExp) => { await page.locator(".sel-versao").click(); await page.locator("#painelCorpo .op", { hasText: s }).click(); };
@@ -72,4 +72,19 @@ test("notas de rodapé: número no versículo leva à nota, seção no estudo e 
   await page.locator(".chamada").first().click(); await expect(n).toBeInViewport(); await expect(page.locator(".menu-v")).toHaveCount(0); await n.locator(".volta").click(); await expect(page.locator('.v[data-v="17"]')).toBeInViewport();
   await page.locator('.v[data-v="17"] .n').click(); await page.getByText("Abrir estudo").click(); await expect(page.locator(".s-mestres")).toContainText("Mestres da Palavra"); await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Notas", exact: true }).click(); await expect(page.locator(".rodape-notas, .chamada")).toHaveCount(0); await page.reload(); await expect(page.locator(".v").first()).toBeVisible(); await expect(page.locator(".rodape-notas")).toHaveCount(0);
+});
+
+test("compartilhar em cartão: cor, formato, redes no computador e no celular", async ({ page }) => {
+  await page.route(/whatsapp\.com|instagram\.com|facebook\.com|tiktok\.com/, r => r.fulfill({ body: "ok" }));
+  await page.addInitScript(() => { const w = window as any; w.abertos = []; w.copias = 0; w.open = (u: string) => { w.abertos.push(u); return null; }; Object.defineProperty(navigator, "clipboard", { value: { write: async () => { w.copias++; }, writeText: async () => {} } }); });
+  await abrir(page, "l/14/1"); const v = page.locator('[data-v="1"]'); await v.locator(".n").click(); await v.getByText("Compartilhar", { exact: true }).click(); const p = page.locator("#painelCorpo"), cv = p.locator("canvas");
+  const pixel = () => cv.evaluate((c: HTMLCanvasElement) => [...c.getContext("2d")!.getImageData(2, 2, 1, 1).data].slice(0, 3).join());
+  const vistas = new Set<string>(); const bs = p.locator(".cv-cores button"); expect(await bs.count()).toBe(10); for (let i = 0; i < 10; i++) { await bs.nth(i).click(); vistas.add(await pixel()); } expect(vistas.size).toBe(10);
+  await p.getByText("Story e TikTok").click(); expect(await cv.evaluate((c: HTMLCanvasElement) => c.height)).toBe(1920);
+  await p.getByRole("button", { name: "WhatsApp", exact: true }).click(); expect(await page.evaluate(() => (window as any).copias)).toBe(1);
+  const [d] = await Promise.all([page.waitForEvent("download"), p.getByRole("button", { name: "Instagram", exact: true }).click()]); expect(d.suggestedFilename()).toBe("Esdras-1-1-TB.png");
+  await expect.poll(() => page.evaluate(() => (window as any).abertos.length)).toBe(2);
+  await page.evaluate(() => { const w = window as any, mm = w.matchMedia.bind(w); w.matchMedia = (q: string) => q === "(pointer:coarse)" ? { matches: true } : mm(q); const n = navigator as any; n.canShare = () => true; n.share = async (x: any) => { w.enviado = x.files[0].type + x.files[0].size; }; });
+  await p.getByLabel("Verde").click(); await p.getByRole("button", { name: "TikTok", exact: true }).click(); expect(await page.evaluate(() => (window as any).enviado)).toMatch(/^image\/png\d{4,}/);
+  for (const w of [320, 390, 1280]) { await page.setViewportSize({ width: w, height: 800 }); expect(await p.evaluate(e => e.scrollWidth <= e.clientWidth + 1)).toBe(true); }
 });
