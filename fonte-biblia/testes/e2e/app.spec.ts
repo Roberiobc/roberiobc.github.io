@@ -55,7 +55,7 @@ test("atualização: quem usa a versão anterior recebe a nova com tudo preserva
   raiz = NOVA; await page.reload(); await expect(page.getByText("O que há de novo").first()).toBeVisible(); await page.getByText("Começar", { exact: true }).first().click(); await page.waitForTimeout(1500); const d = await ler();
   for (const k of ["lidos", "dias", "notas", "favs", "cores", "medalhas", "plano", "pl"]) expect(d[k], k).toEqual(antes[k]); await page.evaluate(() => { location.hash = 'x'; }); await page.goto('about:blank'); await abrir(page, 'l/0/2'); await expect.poll(async () => (await ler()).esq).toBe(4); expect((await ler()).notas).toEqual(antes.notas);
   expect(await page.evaluate(() => new Promise(ok => { const r = indexedDB.open("rbc-biblia-copias"); r.onsuccess = () => { const q = r.result.transaction("copias").objectStore("copias").getAll(); q.onsuccess = () => ok(q.result.map((x: any) => x.est.notas["42.3.16"])); }; }))).toEqual(["nota antiga"]);
-  await page.waitForFunction(async () => (await caches.keys()).includes("bc-v38-casca") && !(await caches.keys()).includes("bc-v32-casca")); expect(velhaV).toContain("bc-v32-casca");
+  await page.waitForFunction(async () => (await caches.keys()).includes("bc-v39-casca") && !(await caches.keys()).includes("bc-v32-casca")); expect(velhaV).toContain("bc-v32-casca");
 });
 test("versões online: lê, compara, estuda, trata limite e volta para a versão baixada", async ({ page }) => {
   pedidos = []; await abrir(page, "l/18/117"); await expect(page.locator('[data-v="1"]')).toBeVisible(); expect(pedidos).toEqual([]); const trocar = async (s: RegExp) => { await page.locator(".sel-versao").click(); await page.locator("#painelCorpo .op", { hasText: s }).click(); };
@@ -84,7 +84,17 @@ test("compartilhar em cartão: cor, formato, redes no computador e no celular", 
   await p.getByRole("button", { name: "WhatsApp", exact: true }).click(); expect(await page.evaluate(() => (window as any).copias)).toBe(1);
   const [d] = await Promise.all([page.waitForEvent("download"), p.getByRole("button", { name: "Instagram", exact: true }).click()]); expect(d.suggestedFilename()).toBe("Esdras-1-1-TB.png");
   await expect.poll(() => page.evaluate(() => (window as any).abertos.length)).toBe(2);
-  await page.evaluate(() => { const w = window as any, mm = w.matchMedia.bind(w); w.matchMedia = (q: string) => q === "(pointer:coarse)" ? { matches: true } : mm(q); const n = navigator as any; n.canShare = () => true; n.share = async (x: any) => { w.enviado = x.files[0].type + x.files[0].size; }; });
-  await p.getByLabel("Verde").click(); await p.getByRole("button", { name: "TikTok", exact: true }).click(); expect(await page.evaluate(() => (window as any).enviado)).toMatch(/^image\/png\d{4,}/);
+  await page.evaluate(() => { const w = window as any, mm = w.matchMedia.bind(w); w.matchMedia = (q: string) => q === "(pointer:coarse)" ? { matches: true } : mm(q); const n = navigator as any; n.canShare = () => true; n.share = async (x: any) => { w.enviado = x.files[0].type + x.files[0].size; w.texto = x.text || ""; }; });
+  await p.getByLabel("Verde").click(); await p.getByRole("button", { name: "TikTok", exact: true }).click(); expect(await page.evaluate(() => (window as any).enviado)).toMatch(/^image\/png\d{4,}/); expect(await page.evaluate(() => (window as any).texto)).toBe("");
+  await p.getByRole("button", { name: "WhatsApp", exact: true }).click(); expect(await page.evaluate(() => (window as any).texto)).toContain("https://roberiobc.github.io/biblia");
   for (const w of [320, 390, 1280]) { await page.setViewportSize({ width: w, height: 800 }); expect(await p.evaluate(e => e.scrollWidth <= e.clientWidth + 1)).toBe(true); }
+});
+
+test("link curto de download: abre a tela de instalação; texto, hino e app levam o link", async ({ page }) => {
+  await page.goto(base.replace("biblia-concordancia", "biblia")); await expect(page.locator("dialog.inst")).toContainText("Instalar RBC_Bíblia"); await page.screenshot({ path: "/tmp/inst.png" }); expect(page.url()).toContain("instalar=1");
+  await page.evaluate(() => { const w = window as any; w.t = []; (navigator as any).share = async (x: any) => { w.t.push(x.text); }; });
+  await page.getByText("Agora não").click(); if (await page.locator(".painel .fechar").count()) await page.locator(".painel .fechar").click();
+  await page.locator(".btn-menu").click(); await page.getByText("Compartilhar o app").click();
+  await page.locator(".nav").getByText("Bíblia").click(); await page.locator('[data-v="1"] .n').click(); await page.locator('[data-v="1"]').getByText("Compartilhar", { exact: true }).click(); await page.getByText("Enviar só o texto").click();
+  const t = await page.evaluate(() => (window as any).t as string[]); expect(t.length).toBe(2); for (const x of t) expect(x.split("https://roberiobc.github.io/biblia").length).toBe(2);
 });
