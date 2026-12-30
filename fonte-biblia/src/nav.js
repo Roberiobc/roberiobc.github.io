@@ -38,6 +38,10 @@ export function aviso(msg, ms = 2800) { ui.aviso = msg; emitir(); clearTimeout(t
 export function avisarMedalhas(l) { if (l && l.length) aviso("🏅 Nova medalha: " + l.map(m => m.n).join(", "), 4200); }
 export function marcarNovaVersao() { ui.novaVersao = true; emitir(); }
 export async function copiar(t, ok = "Copiado") { try { await navigator.clipboard.writeText(t); aviso(ok); } catch (_) { aviso("Não foi possível copiar"); } }
-export async function compartilhar(titulo, texto, url) {
-  if (navigator.share) { try { await navigator.share({ title: titulo, text: texto, url }); } catch (_) {} } else copiar(texto + (url ? "\n" + url : ""), "Copiado para você colar onde quiser");
+// Todo compartilhamento leva o link de download: /biblia/ abre o app já na tela de instalação.
+export const LINK_APP = "https://roberiobc.github.io/biblia";
+export const comConvite = texto => `${texto}\n\n📖 Baixe grátis a RBC_Bíblia de Estudo:\n${LINK_APP}`;
+export async function compartilhar(titulo, texto) {
+  texto = comConvite(texto);
+  if (navigator.share) { try { await navigator.share({ title: titulo, text: texto }); } catch (_) {} } else copiar(texto, "Copiado para você colar onde quiser");
 }

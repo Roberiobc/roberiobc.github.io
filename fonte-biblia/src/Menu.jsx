@@ -13,7 +13,6 @@ import Pacotes from "./Pacotes";
 import Backup from "./Backup";
 import { INDISPONIVEIS, ONLINE } from "./catalogo";
 
-const URL_APP = "https://roberiobc.github.io/biblia-concordancia/";
 const ordem = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
 const Op = ({ ic, t, d, fn, n }) => <button className="op" onClick={fn}><span className="ic"><Ic n={ic} /></span><span className="t"><b>{t}</b><small>{d}</small></span>{n > 0 && <span className="selo">{n}</span>}<Ic n="dir" /></button>;
 
@@ -24,7 +23,7 @@ export function Menu() {
     <div className="lista-op"><Op ic="estrela" t="Favoritos e marcações" d="Versículos, cores e hinos" n={nf + nc} fn={() => ir("favoritos")} /><Op ic="lapis" t="Anotações" d="Seus estudos por versículo" n={Object.keys(est.notas).length} fn={() => ir("anotacoes")} />
       <Op ic="relogio" t="Histórico" d="Capítulos abertos recentemente" fn={() => ir("historico")} /><Op ic="colunas" t="Comparar versões" d="O capítulo lado a lado" fn={() => ir("comparar")} /><Op ic="estudo" t="Estudos bíblicos" d="Assuntos, dicionário, personagens, mapas e cronologia" fn={() => ir("estudos")} /><Op ic="letras" t="Léxico" d="Hebraico, aramaico e grego, no formato Strong" fn={abrirLexico} />
       <button className="op op-conta" onClick={() => window.RBCConta && RBCConta.abrir()}><span className="ic"><Ic n="pessoa" /></span><span className="t"><b>Minha conta <small className="selo">opcional</small></b><small id="resumoConta">{window.RBCConta && RBCConta.conectada() ? "Conta conectada" : "Sincronize entre aparelhos"}</small></span><Ic n="dir" /></button>
-      <Op ic="engre" t="Configurações" d="Versões, aparência, backup e licenças" fn={() => ir("config")} /><Op ic="escudo" t="Privacidade e seus dados" d="O que fica no aparelho e como excluir" fn={() => ir("privacidade")} /><Op ic="enviar" t="Compartilhar o app" d="Envie o link para a sua igreja" fn={() => compartilhar("RBC_Bíblia de Estudo e Harpa Cristã", "Bíblia de estudo em 6 versões, Harpa Cristã e planos de leitura. Grátis e funciona sem internet.", URL_APP)} /></div>
+      <Op ic="engre" t="Configurações" d="Versões, aparência, backup e licenças" fn={() => ir("config")} /><Op ic="escudo" t="Privacidade e seus dados" d="O que fica no aparelho e como excluir" fn={() => ir("privacidade")} /><Op ic="enviar" t="Compartilhar o app" d="Envie o link para a sua igreja" fn={() => compartilhar("RBC_Bíblia de Estudo e Harpa Cristã", "Bíblia de estudo em 6 versões, Harpa Cristã e planos de leitura. Grátis e funciona sem internet.")} /></div>
     <Convite /><p className="lema">Palavra • Louvor • Estudo • Comunhão</p></section>;
 }
 function Lista({ ks, extra, origem }) {
