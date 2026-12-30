@@ -537,3 +537,16 @@ svg.mapa,.mapa *{stroke-width:0}.mapa circle{stroke:none}.mapa .terra{stroke-wid
 .sec.s-mestres{--c:var(--sec-teo)}
 body.foco .rodape-notas,body.foco .chamada{display:none}
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ----- compartilhar versículo em cartão ----- */
+.cartao-v{display:grid;gap:14px;justify-items:center}
+.cartao-v canvas{display:block;width:auto;max-width:100%;height:auto;max-height:44dvh;border-radius:12px;border:1px solid var(--linha);box-shadow:var(--sombra)}
+.cv-op{width:100%;min-width:0}.cv-op .sub{margin:10px 0 6px}
+.cv-cores{display:flex;flex-wrap:wrap;gap:10px}
+.cv-cores button{width:44px;height:44px;border-radius:50%;border:2px solid var(--suave);padding:0}
+.cv-cores button[aria-pressed="true"]{outline:4px solid var(--ouro);outline-offset:2px;border-color:var(--txt)}
+.cv-op .chip{min-height:44px}
+.cv-redes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cv-redes .btn{color:#fff}.cv-op .btn:disabled{opacity:.5}
+.rede-whatsapp{background:#0b7a3e}.rede-instagram{background:#b3246e}.rede-facebook{background:#1559c0}.rede-tiktok{background:#111;border:1px solid #777}
+.cv-dica{font-size:.86rem;margin:8px 0}
+@media(min-width:760px){.cartao-v{grid-template-columns:auto 1fr;align-items:start;gap:24px}.cartao-v canvas{max-height:66dvh;max-width:44vw}}

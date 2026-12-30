@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { prefs, est, salvarPrefs, useEstado, registrarHistorico, ehFav, alternarFav, corDe, pintar } from "./estado.js";
 import { META, VERS, getBiblia, getEstudo, marcarPalavras, nCaps, nomeLivro, refTxt, sigla, versaoInfo, versoDe, vizinho } from "./biblia.js";
-import { abrirPainel, aviso, avisarMedalhas, copiar, compartilhar, ir, lerEm } from "./nav.js";
+import { abrirPainel, aviso, avisarMedalhas, copiar, ir, lerEm } from "./nav.js";
 import { Carregando, CORES, Ic, useBiblia, Vazio } from "./comum.jsx";
 import { lido, marcarCapitulo } from "./planos.js";
 import Estudo from "./Estudo.jsx";
@@ -11,6 +11,7 @@ import { falar, parar, temVoz, useVoz } from "./voz";
 import { doOnline, ONLINE } from "./catalogo";
 import { getCap, motivo } from "./online";
 import { Credito } from "./Credito";
+import { abrirCartao } from "./CartaoVerso.jsx";
 import { Chamada, mostrarRodape, Rodape, versosComNota } from "./Mestres";
 
 export const abrirEstudo = (b, c, v, ver, foco) => abrirPainel("Estudo · " + refTxt(b, c, v), <Estudo {...{ b, c, v, ver, foco }} />);
@@ -110,7 +111,7 @@ function Capitulo({ b, c, bib, versao, E, v0 = 0, seq, continuo, aoVer }) {
           <button onClick={() => abrirPainel("Anotação · " + refTxt(b, c, v), <Nota k={k} texto={t} ver={vid} />)}>Anotar</button>
           <button onClick={() => abrirPainel("Versões · " + refTxt(b, c, v), <CompararVerso {...{ b, c, v }} />)}>Comparar</button>
           <button onClick={() => copiar(citar(v, t, vid), "Versículo copiado")}>Copiar</button>
-          <button onClick={() => compartilhar(refTxt(b, c, v), citar(v, t, vid))}>Compartilhar</button>
+          <button onClick={() => abrirCartao(b, c, v, t, vid)}>Compartilhar</button>
           {podeOuvir(versao) && <button onClick={() => { setMenu(0); ouvir(b, c, v); }}>Ouvir daqui</button>}
           <button onClick={() => ir("apresentar", { tipo: "b", b, c, v, ver: vid })}>Apresentar</button>
           <div className="par-est"><button className="est" onClick={() => abrirEstudo(b, c, v, m.estudo || !temEstudo ? vid : versao)}>Abrir estudo</button>

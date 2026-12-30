@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { prefs, est, useEstado, ehFav, alternarFav } from "./estado.js";
 import { META, nCaps, nomeLivro, refTxt, sigla, versiculoDoDia, versoDe } from "./biblia.js";
-import { ir, lerEm, compartilhar } from "./nav.js";
+import { ir, lerEm } from "./nav.js";
+import { abrirCartao } from "./CartaoVerso.jsx";
 import { Ic, useBiblia, Convite } from "./comum.jsx";
 import { lido, planoInfo, resumoPlano, diasDe, textoDia, inicioDe } from "./planos.js";
 import { busca } from "./Buscar.jsx";
@@ -15,7 +16,7 @@ export default function Inicio() {
     return <button key={b} className={n === tot ? "ok" : ""} onClick={() => lerEm(b, 1)}><span>{nomeLivro(b)}</span><i>{n === tot ? "✓" : n ? n + "/" + tot : tot + " cap."}</i></button>; };
   return <section className="vista" aria-label="Início">
     <article className="do-dia"><small>Versículo do dia</small><blockquote>{txt || "…"}</blockquote><p>{refTxt(b, c, v)} <span>{sigla(prefs.versao)}</span></p>
-      <div><button onClick={() => lerEm(b, c, v)}>Ler no contexto</button><button aria-pressed={ehFav(k)} onClick={() => alternarFav(k)}>{ehFav(k) ? "★ Favorito" : "☆ Favoritar"}</button><button onClick={() => compartilhar("Versículo do dia", `“${txt}”\n${refTxt(b, c, v)} (${sigla(prefs.versao)})`)}>Compartilhar</button></div></article>
+      <div><button onClick={() => lerEm(b, c, v)}>Ler no contexto</button><button aria-pressed={ehFav(k)} onClick={() => alternarFav(k)}>{ehFav(k) ? "★ Favorito" : "☆ Favoritar"}</button><button disabled={!txt} onClick={() => abrirCartao(b, c, v, txt, prefs.versao)}>Compartilhar</button></div></article>
     <form className="busca-inicio" role="search" onSubmit={e => { e.preventDefault(); busca.q = q; busca.livro = null; busca.tipoF = ""; ir("buscar"); }}>
       <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Palavra, frase ou referência" aria-label="Pesquisar na Bíblia" enterKeyHint="search" /><button className="btn" aria-label="Pesquisar"><Ic n="lupa" /></button></form>
     <div className="atalhos">
