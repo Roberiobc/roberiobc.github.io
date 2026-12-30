@@ -74,7 +74,7 @@
       ${copiar ? '<button type="button" class="outro" data-c>Copiar o link</button>' : ""}<button type="button" data-ok>Entendi</button>`;
     d.querySelector("[data-ok]").onclick = () => d.close();
     const c = d.querySelector("[data-c]");
-    if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname); c.textContent = "Link copiado"; } catch (_) { c.textContent = location.origin + location.pathname; } };
+    if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname + "?instalar=1"); c.textContent = "Link copiado"; } catch (_) { c.textContent = location.origin + location.pathname; } };
     d.onclose = () => d.remove();
     document.body.appendChild(d); d.showModal();
   }
@@ -101,7 +101,7 @@
       ], "No iPhone e iPad a Apple não deixa nenhum site instalar sozinho por um botão. São só 3 toques:");
     }
     // Android aberto por dentro de outro app (janela embutida do Chrome): ali o sistema não instala
-    if (android && /^android-app:\/\//.test(document.referrer) && !instalado()) return painel("Abra no Chrome para instalar",
+    if (android && (/^android-app:\/\//.test(document.referrer) || /[?&]de=app/.test(location.search)) && !instalado()) return painel("Abra no Chrome para instalar",
       [["Toque no menu <b>⋮</b>, no canto superior direito.", `<div class="fig"><span class="ico dest">${svgPontos}</span><span>Três pontinhos, no alto da tela</span></div>`],
        "Toque em <b>Abrir no navegador Chrome</b> (primeiro item do menu).", "No Chrome, toque de novo em <b>Baixar o APP</b> e confirme <b>Instalar</b>."],
       "Você abriu por dentro de outro aplicativo. Nessa janela o Android não deixa instalar.", true);
