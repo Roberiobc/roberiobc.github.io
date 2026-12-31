@@ -11,15 +11,15 @@
 
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); convite = e; if (espera) espera(); });
   // Contador de instalações (lido na página inicial). Conta uma vez por aparelho e por app.
-  const CONTA = "https://api.counterapi.dev/v1/roberiobc-github-io/";
+  const CONTA = "https://abacus.jasoncameron.dev/hit/roberiobc-github-io/";
   const chave = location.pathname.replace(/\/+$/, "").split("/").pop() || "site";
   let contando = false;
   function contar() {
     try {
-      const k = "rbc-inst-" + chave;
+      const k = "rbc-inst2-" + chave;
       if (contando || localStorage.getItem(k)) return;
       contando = true;
-      fetch(CONTA + chave + "/up", { cache: "no-store" })
+      fetch(CONTA + chave, { cache: "no-store" })
         .then(r => { if (r.ok) localStorage.setItem(k, "1"); })
         .catch(() => {})
         .finally(() => { contando = false; });
