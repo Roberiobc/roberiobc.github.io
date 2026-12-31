@@ -35,11 +35,17 @@ Para usar em outro repositório: `BASE=/nome-do-repositorio/ npm run build` e pu
 | `motor.ts`, `modelos.ts` | Texto → mapa, repetidos, categorias, conexões, modelos prontos |
 | `banco.ts`, `loja.ts` | IndexedDB (Dexie), salvamento automático, versões, desfazer/refazer |
 | `exportar.ts` | PNG, SVG, PDF, JSON e Markdown |
+| `toque.ts`, `Toques.tsx` | Gestos, vibração, teclado virtual, botão voltar, ditado, folha de ações, apresentação |
 | `Painel.tsx`, `Editor.tsx`, `Mapa.tsx`, `Visoes.tsx`, `Detalhes.tsx` | Telas |
 
 As funções "inteligentes" são regras de texto, não IA generativa. Um modelo local pode ser ligado no futuro implementando `MotorInteligente` em `motor.ts`.
 
+## Uso no celular
+Toque seleciona (vale até 24 px ao lado) · segurar abre as ações · dois toques editam · deslizar e pinçar funcionam sobre os tópicos · só o tópico selecionado é arrastado · Enter cria a próxima ideia · puxar o cabeçalho para baixo fecha a janela.
+
 ## Limitações
+- Ditar usa o serviço de voz do navegador, que costuma enviar o áudio ao fabricante (Google, Apple) e precisar de internet. O botão só aparece onde existe suporte. O resto do app continua sem internet.
+- A vibração não existe no iPhone. Receber texto de outros apps e os atalhos do ícone funcionam no app instalado no Android.
 - Os mapas ficam no navegador de cada aparelho. Não há sincronização: use Backup e Importar para levar de um para outro.
 - Limpar os dados do navegador apaga os mapas. No iPhone, o Safari pode apagar dados de sites não instalados após 7 dias sem uso: instale o app e guarde backups.
 - É um PWA, não um APK nem um app da App Store.

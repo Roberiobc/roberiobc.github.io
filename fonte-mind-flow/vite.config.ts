@@ -17,6 +17,11 @@ export default defineConfig({
         name: "RBC_MIND FLOW PRO", short_name: "Mind Flow Pro", description: "Mapas mentais inteligentes, gratuitos e sem internet.",
         lang: "pt-BR", id: base, start_url: base, scope: base, display: "standalone", orientation: "any",
         background_color: "#0B1120", theme_color: "#0B1120", categories: ["productivity", "education"],
+        share_target: { action: base, method: "GET", params: { title: "titulo", text: "texto", url: "link" } },
+        shortcuts: [
+          { name: "Novo mapa", url: base + "?novo", icons: [{ src: "icon-192.png", sizes: "192x192", type: "image/png" }] },
+          { name: "Criar mapa de um texto", url: base + "?colar", icons: [{ src: "icon-192.png", sizes: "192x192", type: "image/png" }] },
+        ],
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "icon-512.png", sizes: "512x512", type: "image/png" },
