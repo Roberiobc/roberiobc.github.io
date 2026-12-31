@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Background, ConnectionMode, Handle, MiniMap, ReactFlow, useReactFlow, type Edge, type Node, type NodeProps, type OnNodeDrag } from "@xyflow/react";
+import { Background, ConnectionMode, Handle, MiniMap, NodeToolbar, Position, ReactFlow, useReactFlow, useStore, type Edge, type Node, type NodeProps, type OnNodeDrag } from "@xyflow/react";
 import { animate } from "motion/react";
+import { Minus, Plus } from "lucide-react";
 import type { Mapa as TMapa, No, XY } from "./tipos";
 import { descendentes, emOrdem, indice } from "./modelo";
 import { ALTURA_IMG, medir, type Medida } from "./medida";
@@ -10,9 +11,10 @@ import { POSICAO, limitesDoMapa } from "./exportar";
 import { imagemNaMemoria, lerImagem } from "./banco";
 import { conectar, criar, criarFilho, editar, estrutura, layoutAtual, mudarPai, posicionar, recolher, selecionar, useLoja, vistaAtual } from "./loja";
 import { alterarNo, remover } from "./modelo";
+import { TOQUE, usePrefs, useTeclado, vibrar } from "./toque";
 
 const LADOS: Lado[] = ["d", "e", "t", "b", "c"];
-type DadosNo = { no: No; nivel: number; cor: string; medida: Medida; sel: boolean; editando: boolean; alvo: boolean; dentro: number; tema: Tema; raio: number };
+type DadosNo = { no: No; nivel: number; cor: string; medida: Medida; sel: boolean; editando: boolean; alvo: boolean; dentro: number; tema: Tema; raio: number; fora: boolean };
 type NoTopico = Node<DadosNo, "topico">;
 type NoGrupo = Node<{ titulo: string; cor: string }, "grupo">;
 
@@ -53,12 +55,12 @@ const Topico = memo(({ data: d }: NodeProps<NoTopico>) => {
   const { no, medida: m, tema } = d, c = coresNo(d.nivel, d.cor, tema, !!no.cor), img = useImagem(no.imagem);
   const larg = m.chips.length ? m.chips[m.chips.length - 1].x + m.chips[m.chips.length - 1].w : 0, x0 = (m.w - larg) / 2 - 2;
   return (
-    <div className={`topico${d.sel ? " sel" : ""}${d.alvo ? " alvo" : ""}`} style={{ background: c.css, borderColor: c.borda, color: c.texto, borderRadius: d.raio }}>
+    <div className={`topico${d.sel ? " sel" : ""}${d.alvo ? " alvo" : ""}${d.fora ? " fora" : ""}`} style={{ background: c.css, borderColor: c.borda, color: c.texto, borderRadius: d.raio }}>
       <Pontos />
       {img && <img src={img} alt="" draggable={false} style={{ position: "absolute", left: 10, top: 6, width: m.w - 24, height: ALTURA_IMG, objectFit: "contain" }} />}
       {m.linhas.map((l, i) => <span key={i} className="linha" style={{ top: m.topo - 2 + i * m.entre, lineHeight: m.entre + "px", fontSize: m.fonte, fontWeight: m.peso, textDecoration: no.situacao === "feito" ? "line-through" : undefined }}>{l}</span>)}
       {m.chips.map((k, i) => <span key={i} className="chip" style={{ left: x0 + k.x, top: m.topo - 2 + m.linhas.length * m.entre + 5, width: k.w, background: CHIP[k.tipo][tema][0], color: CHIP[k.tipo][tema][1] }}>{k.texto}</span>)}
-      {d.dentro > 0 && <button className={`dobra nodrag${no.recolhido ? "" : " aberta"}`} style={{ borderColor: d.cor }} aria-label={`${no.recolhido ? "Expandir" : "Recolher"} ${no.titulo}`} onClick={e => { e.stopPropagation(); recolher(no.id); }}>{no.recolhido ? d.dentro : "−"}</button>}
+      {d.dentro > 0 && <button className={`dobra nodrag${no.recolhido ? "" : " aberta"}`} style={{ borderColor: d.cor }} aria-label={`${no.recolhido ? "Expandir" : "Recolher"} ${no.titulo}`} onClick={e => { e.stopPropagation(); vibrar(); recolher(no.id); }}>{no.recolhido ? d.dentro : "−"}</button>}
       {d.editando && <Editor no={no} m={m} />}
     </div>
   );
@@ -69,10 +71,23 @@ const Grupo = memo(({ data }: NodeProps<NoGrupo>) => (
   </div>
 ));
 const tiposNo = { topico: Topico, grupo: Grupo };
+/** Botões do tamanho do dedo ao lado do tópico selecionado. Não encolhem quando o mapa é afastado. */
+function BotoesDoTopico({ id, lado, dentro, recolhido, cor }: { id: string; lado: Position; dentro: number; recolhido: boolean; cor: string }) {
+  if (useStore(s => s.transform[2]) < 0.5) return null;
+  const deitado = lado === Position.Bottom;
+  return (
+    <NodeToolbar nodeId={id} isVisible position={lado} offset={8} style={{ zIndex: 5 }}>
+      <div className={`flex gap-2 ${deitado ? "" : "flex-col"}`}>
+        <button type="button" aria-label="Criar subtópico aqui" className="no-botao bg-[#2563EB] text-white" onClick={() => { vibrar(); criarFilho(id); }}><Plus size={24} strokeWidth={2.6} aria-hidden /></button>
+        {dentro > 0 && <button type="button" aria-label={recolhido ? "Abrir os subtópicos" : "Fechar os subtópicos"} className="no-botao border-2 bg-painel text-tinta" style={{ borderColor: cor }} onClick={() => { vibrar(); recolher(id); }}>{recolhido ? dentro : <Minus size={20} strokeWidth={2.6} aria-hidden />}</button>}
+      </div>
+    </NodeToolbar>
+  );
+}
 const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function Mapa({ mapa, abrirGrupo, abrirLigacao }: { mapa: TMapa; abrirGrupo: (id: string) => void; abrirLigacao: (id: string) => void }) {
-  const { selecao, editando, multi, conectando, tema, enquadrar } = useLoja();
+export default function Mapa({ mapa, abrirGrupo, abrirLigacao, abrirAcoes }: { mapa: TMapa; abrirGrupo: (id: string) => void; abrirLigacao: (id: string) => void; abrirAcoes: (id: string) => void }) {
+  const { selecao, editando, multi, conectando, tema, enquadrar, foco, passo } = useLoja(), teclado = useTeclado();
   const rf = useReactFlow(), [pronto, setPronto] = useState(false);
   const vista = vistaAtual(mapa), layout = layoutAtual(mapa), pos = mapa.vistas[vista]?.pos;
   const visiveis = useMemo(() => emOrdem(mapa.nos), [mapa.nos]);
@@ -114,9 +129,42 @@ export default function Mapa({ mapa, abrirGrupo, abrirLigacao }: { mapa: TMapa; 
     else void rf.setViewport({ zoom: z, x: el.width / 2 - (l.x + l.width / 2) * z, y: (el.height - 30) / 2 - (l.y + l.height / 2) * z }, { duration });
   }, [pronto, pos, enquadrar, mapa, rf, grande]);
 
+  // leva um tópico para a parte livre da tela, entre o cabeçalho e as barras de baixo
+  const enquadrarCaixa = useCallback((b: { x: number; y: number; width: number; height: number }, zMin: number, zMax: number, sempre: boolean) => {
+    const s = useLoja.getState(), el = document.querySelector(".react-flow")!.getBoundingClientRect(), v = rf.getViewport();
+    const topo = s.passo !== null ? 16 : 76, baixo = s.passo !== null ? 90 : TOQUE && s.editando ? teclado + 130 : 190, h = Math.max(80, el.height - topo - baixo);
+    const z = sempre ? Math.min(el.width / (b.width + 60), h / (b.height + 40), zMax) : Math.min(Math.max(v.zoom, zMin), zMax);
+    const x = b.x * v.zoom + v.x, y = b.y * v.zoom + v.y;
+    if (!sempre && z === v.zoom && x > 8 && y > topo && x + b.width * z < el.width - 8 && y + b.height * z < topo + h) return;
+    void rf.setViewport({ zoom: z, x: el.width / 2 - (b.x + b.width / 2) * z, y: topo + h / 2 - (b.y + b.height / 2) * z }, { duration: semMovimento() ? 0 : 280 });
+  }, [rf, teclado]);
+  const trazer = useCallback((id: string, zMin = 0) => {
+    const m = useLoja.getState().mapa, p = m?.vistas[vistaAtual(m)]?.pos, b = m && p?.[id] && limitesDoMapa(m, p, new Set([id]));
+    if (b) enquadrarCaixa(b, zMin, 2.5, false);
+  }, [enquadrarCaixa]);
+  /** Ao tocar em um texto pequeno: chega perto mostrando também os subtópicos, se couberem na largura. */
+  const chegarPerto = useCallback((id: string) => {
+    const m = useLoja.getState().mapa, p = m?.vistas[vistaAtual(m)]?.pos;
+    if (!m || !p || !usePrefs.getState().aproximar || rf.getZoom() >= 0.7) return trazer(id);
+    const so = limitesDoMapa(m, p, new Set([id])), b = limitesDoMapa(m, p, new Set([id, ...(indice(m.nos).filhos.get(id) ?? []).map(n => n.id)]));
+    if (!so || !b) return;
+    const z = Math.min(0.95, (innerWidth - 28) / b.width);
+    // muito alto ou largo para caber: fica só o tópico, no meio
+    enquadrarCaixa(z >= 0.7 ? { x: b.x, width: b.width, y: so.y, height: so.height } : so, z >= 0.7 ? z : 0.95, 2.5, false);
+  }, [rf, trazer, enquadrarCaixa]);
+  useEffect(() => { if (TOQUE && editando && pronto) trazer(editando, 0.9); }, [editando, pos, pronto, trazer]);
+  const ramo = useMemo(() => foco && mapa.nos.some(n => n.id === foco) ? new Set([foco, ...descendentes(mapa.nos, foco)]) : null, [foco, mapa.nos]);
+  useEffect(() => {
+    const b = ramo && pos && pronto && limitesDoMapa(mapa, pos, ramo);
+    if (b) enquadrarCaixa(b, 0, 1.6, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ramo, pos, pronto, passo]);
+
   const cache = useRef(new Map<string, NoTopico>());
   const { nivel, cor, total } = indice(mapa.nos);
   const selec = useMemo(() => new Set(selecao), [selecao]);
+  // no toque, só o tópico selecionado se move: deslizar sobre os outros anda pelo mapa, sem tirar nada do lugar
+  const solto = (id: string, ed: boolean) => !ed && !conectando && !multi && editando !== id && (!TOQUE || selec.has(id));
   const nodes = useMemo(() => {
     const novo = new Map<string, NoTopico>(), saida: Node[] = [];
     for (const g of mapa.grupos) {
@@ -127,24 +175,24 @@ export default function Mapa({ mapa, abrirGrupo, abrirLigacao }: { mapa: TMapa; 
       const p = mostradas[n.id];
       if (!p) continue;
       const nv = nivel.get(n.id)!, velho = cache.current.get(n.id), medida = medir(n, nv), k = cor.get(n.id)!, dentro = total.get(n.id)!;
-      const sel = selec.has(n.id), ed = editando === n.id, al = alvo === n.id || conectando === n.id, d = velho?.data;
+      const sel = selec.has(n.id), ed = editando === n.id && !TOQUE, fora = !!ramo && !ramo.has(n.id), al = alvo === n.id || conectando === n.id, d = velho?.data;
       let node: NoTopico;
-      if (d && d.no === n && d.medida === medida && d.cor === k && d.sel === sel && d.editando === ed && d.alvo === al && d.dentro === dentro && d.tema === tema && d.nivel === nv) {
+      if (d && d.no === n && d.medida === medida && d.cor === k && d.sel === sel && d.editando === ed && d.alvo === al && d.dentro === dentro && d.tema === tema && d.nivel === nv && d.fora === fora && velho!.draggable === solto(n.id, ed)) {
         node = velho!.position.x === p[0] && velho!.position.y === p[1] ? velho! : { ...velho!, position: { x: p[0], y: p[1] } };
       } else {
         const cx = { x: 0, y: 0, w: medida.w, h: medida.h };
         node = {
           id: n.id, type: "topico", position: { x: p[0], y: p[1] }, width: medida.w, height: medida.h, measured: { width: medida.w, height: medida.h }, zIndex: ed ? 10 : 1,
-          ariaLabel: n.titulo, draggable: !ed && !conectando,
+          ariaLabel: n.titulo, draggable: solto(n.id, ed),
           handles: LADOS.map(l => { const [x, y] = ponto(l, cx); return { id: l, type: "source" as const, position: POSICAO[l], x, y, width: 0.01, height: 0.01 }; }),
-          data: { no: n, nivel: nv, cor: k, medida, sel, editando: ed, alvo: al, dentro, tema, raio: nv === 0 ? 18 : vista === "fluxograma" && !dentro ? 22 : 12 },
+          data: { no: n, nivel: nv, cor: k, medida, sel, editando: ed, alvo: al, dentro, tema, fora, raio: nv === 0 ? 18 : vista === "fluxograma" && !dentro ? 22 : 12 },
         };
       }
       novo.set(n.id, node); saida.push(node);
     }
     cache.current = novo;
     return saida;
-  }, [visiveis, mostradas, mapa, nivel, cor, total, selec, editando, alvo, conectando, tema, vista]);
+  }, [visiveis, mostradas, mapa, nivel, cor, total, selec, editando, alvo, conectando, multi, tema, vista, ramo]);
 
   const edges = useMemo(() => {
     if (!pos) return [];
@@ -154,20 +202,22 @@ export default function Mapa({ mapa, abrirGrupo, abrirLigacao }: { mapa: TMapa; 
       const a = n.pai && cx.get(n.pai), b = cx.get(n.id);
       if (!a || !b) continue;
       const t = tracado(layout, a, b, nivel.get(n.pai!)!), k = cor.get(n.id)!;
-      saida.push({ id: "r:" + n.id, source: n.pai!, target: n.id, sourceHandle: t.de, targetHandle: t.para, type: t.reta ? "smoothstep" : "default", focusable: false, interactionWidth: 0, style: { stroke: k, strokeWidth: nivel.get(n.id) === 1 ? 3 : 1.8 }, ...(layout === "fluxograma" ? { markerEnd: { type: "arrowclosed" as any, color: k } } : {}) });
+      saida.push({ id: "r:" + n.id, className: "galho", source: n.pai!, target: n.id, sourceHandle: t.de, targetHandle: t.para, type: t.reta ? "smoothstep" : "default", focusable: false, interactionWidth: 0, style: { stroke: k, strokeWidth: nivel.get(n.id) === 1 ? 3 : 1.8, opacity: ramo && !(ramo.has(n.id) && ramo.has(n.pai!)) ? 0.12 : 1 }, ...(layout === "fluxograma" ? { markerEnd: { type: "arrowclosed" as any, color: k } } : {}) });
     }
     for (const l of mapa.ligacoes) {
       const a = cx.get(l.de), b = cx.get(l.para);
       if (!a || !b) continue;
       const t = tracado("organico", a, b, 0);
-      saida.push({ id: "l:" + l.id, source: l.de, target: l.para, sourceHandle: t.de, targetHandle: t.para, label: l.rotulo, interactionWidth: 28, zIndex: 0, focusable: false, style: { stroke: T.suave, strokeWidth: 1.8, strokeDasharray: "6 5", cursor: "pointer" }, labelStyle: { fill: T.tinta, fontSize: 12 }, labelBgStyle: { fill: T.fundo }, markerEnd: { type: "arrowclosed" as any, color: T.suave } });
+      saida.push({ id: "l:" + l.id, source: l.de, target: l.para, sourceHandle: t.de, targetHandle: t.para, label: l.rotulo, interactionWidth: 28, zIndex: 0, focusable: false, style: { stroke: T.suave, strokeWidth: 1.8, strokeDasharray: "6 5", cursor: "pointer", opacity: ramo && !(ramo.has(l.de) && ramo.has(l.para)) ? 0.12 : 1 }, labelStyle: { fill: T.tinta, fontSize: 12 }, labelBgStyle: { fill: T.fundo }, markerEnd: { type: "arrowclosed" as any, color: T.suave } });
     }
     return saida;
-  }, [visiveis, pos, layout, mapa.ligacoes, nivel, cor, tema]);
+  }, [visiveis, pos, layout, mapa.ligacoes, nivel, cor, tema, ramo]);
 
   const pegar: OnNodeDrag = (_, node) => {
     const base = mostradasRef.current[node.id];
-    if (!base) return;
+    clearTimeout(segura.current.t);
+    if (!base || segura.current.abriu) return;
+    vibrar();
     const vis = new Set(visiveis.map(n => n.id)), lista = selec.has(node.id) ? selecao : [node.id];
     const ids = new Set(lista.flatMap(i => [i, ...descendentes(mapa.nos, i)]).filter(i => vis.has(i)));
     arrasto.current = { ini: { ...mostradasRef.current }, base: [...base], ids, unico: lista.length === 1 && node.id !== mapa.nos[0].id };
@@ -183,6 +233,7 @@ export default function Mapa({ mapa, abrirGrupo, abrirLigacao }: { mapa: TMapa; 
     const t = "touches" in e ? (e as any).touches[0] ?? (e as any).changedTouches[0] : e, q = rf.screenToFlowPosition({ x: t.clientX, y: t.clientY });
     const pai = indice(mapa.nos).porId.get(node.id)?.pai;
     const em = visiveis.find(n => { if (a.ids.has(n.id) || n.id === pai) return false; const o = a.ini[n.id], m = medir(n, nivel.get(n.id)!); return o && q.x >= o[0] && q.x <= o[0] + m.w && q.y >= o[1] && q.y <= o[1] + m.h; });
+    if (em && em.id !== alvo) vibrar(15);
     setAlvo(em?.id ?? null);
   };
   const soltar: OnNodeDrag = (_, node) => {
@@ -196,7 +247,34 @@ export default function Mapa({ mapa, abrirGrupo, abrirLigacao }: { mapa: TMapa; 
     posicionar(Object.fromEntries([...a.ids].map(i => [i, [Math.round(p[i][0]), Math.round(p[i][1])] as XY])));
   };
 
-  const ultimoToque = useRef({ id: "", t: 0 });
+  const ultimoToque = useRef({ id: "", t: 0 }), espera = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const segura = useRef<{ t?: ReturnType<typeof setTimeout>; x: number; y: number; abriu: boolean; fim: number; dedo: number }>({ x: 0, y: 0, abriu: false, fim: 0, dedo: -1 });
+  useEffect(() => () => { clearTimeout(espera.current); clearTimeout(segura.current.t); }, []);
+  const soltarDedo = () => { clearTimeout(segura.current.t); segura.current.fim = Date.now(); };
+  /** O clique que sobra depois de segurar o dedo não pode valer como toque. */
+  const sobra = () => segura.current.abriu && Date.now() - segura.current.fim < 400;
+  const tocar = (id: string, somar: boolean) => {
+    if (conectando) { if (id !== conectando) vibrar(18); conectar(conectando, id); useLoja.setState({ conectando: null }); return selecionar([id]); }
+    const agora = Date.now(), dois = ultimoToque.current.id === id && agora - ultimoToque.current.t < 380;
+    ultimoToque.current = { id, t: agora };
+    clearTimeout(espera.current);
+    if (multi || somar) { vibrar(); return selecionar(selec.has(id) ? selecao.filter(i => i !== id) : [...selecao, id]); }
+    if (dois) return editar(id);
+    if (editando === id) return;
+    vibrar();
+    selecionar([id]);
+    // espera passar o tempo do segundo toque para o tópico não sair debaixo do dedo
+    if (TOQUE) espera.current = setTimeout(() => { const s = useLoja.getState(); if (s.editando || s.selecao[0] !== id || arrasto.current || document.querySelector("dialog[open]")) return; chegarPerto(id); }, 400);
+  };
+  /** Dedo não tem pontaria: um toque até 24 px ao lado vale para o tópico mais próximo. */
+  const maisPerto = (cx: number, cy: number) => {
+    const q = rf.screenToFlowPosition({ x: cx, y: cy }), z = rf.getZoom();
+    let id = "", menor = 24;
+    for (const n of visiveis) { const p = mostradasRef.current[n.id]; if (!p) continue; const m = medir(n, nivel.get(n.id)!), d = Math.hypot(Math.max(p[0] - q.x, 0, q.x - p[0] - m.w), Math.max(p[1] - q.y, 0, q.y - p[1] - m.h)) * z; if (d < menor) { menor = d; id = n.id; } }
+    return id;
+  };
+  const so = selecao.length === 1 ? indice(mapa.nos).porId.get(selecao[0]) : undefined;
+  const ladoBotoes = !so || !["horizontal", "radial", "organico"].includes(layout) ? Position.Bottom : so.pai && pos?.[so.id] && pos[so.pai] && pos[so.id][0] < pos[so.pai][0] ? Position.Left : Position.Right;
   return (
     <ReactFlow
       className={visiveis.length > 200 ? "rapido" : ""} nodes={nodes} edges={edges} nodeTypes={tiposNo} connectionMode={ConnectionMode.Loose}
@@ -204,16 +282,30 @@ export default function Mapa({ mapa, abrirGrupo, abrirLigacao }: { mapa: TMapa; 
       onlyRenderVisibleElements={visiveis.length > 120} minZoom={0.03} maxZoom={2.5} zoomOnDoubleClick={false} nodeDragThreshold={6} deleteKeyCode={null} attributionPosition="bottom-left" colorMode={tema === "escuro" ? "dark" : "light"}
       onInit={() => setPronto(true)} onNodeDragStart={pegar} onNodeDrag={mexer} onNodeDragStop={soltar}
       onNodeClick={(e, n) => {
+        if (sobra()) return;
         if (n.id.startsWith("g:")) return abrirGrupo(n.id.slice(2));
-        if (conectando) { conectar(conectando, n.id); useLoja.setState({ conectando: null }); return selecionar([n.id]); }
-        const agora = Date.now(), dois = ultimoToque.current.id === n.id && agora - ultimoToque.current.t < 380;
-        ultimoToque.current = { id: n.id, t: agora };
-        if (multi || e.shiftKey || e.ctrlKey || e.metaKey) return selecionar(selec.has(n.id) ? selecao.filter(i => i !== n.id) : [...selecao, n.id]);
-        if (dois) return editar(n.id);
-        if (editando !== n.id) selecionar([n.id]);
+        tocar(n.id, e.shiftKey || e.ctrlKey || e.metaKey);
       }}
+      onPointerDownCapture={e => {
+        const s = segura.current;
+        clearTimeout(s.t);
+        if (e.pointerType === "mouse") { s.abriu = false; s.dedo = -1; return; }
+        if (!e.isPrimary) return; // segundo dedo: é pinça
+        Object.assign(s, { x: e.clientX, y: e.clientY, abriu: false, dedo: e.pointerId });
+        const alvoDedo = e.target as HTMLElement;
+        if (conectando || multi || alvoDedo.closest("button")) return;
+        const id = alvoDedo.closest<HTMLElement>(".react-flow__node-topico")?.dataset.id ?? (alvoDedo.closest(".react-flow__pane") ? maisPerto(e.clientX, e.clientY) : "");
+        if (id) s.t = setTimeout(() => { s.abriu = true; s.fim = Date.now(); clearTimeout(espera.current); vibrar(25); selecionar([id]); abrirAcoes(id); }, 460);
+      }}
+      onPointerMoveCapture={e => { const s = segura.current; if (e.pointerId === s.dedo && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 9) clearTimeout(s.t); }}
+      onPointerUpCapture={soltarDedo} onPointerCancelCapture={soltarDedo}
+      onNodeContextMenu={(e, n) => { e.preventDefault(); if (segura.current.dedo === -1 && n.type === "topico" && editando !== n.id) { selecionar([n.id]); abrirAcoes(n.id); } }}
+      onPaneContextMenu={e => { if (TOQUE) e.preventDefault(); }}
       onEdgeClick={(_, e) => e.id.startsWith("l:") && abrirLigacao(e.id.slice(2))}
       onPaneClick={e => {
+        if (sobra()) return;
+        const perto = TOQUE ? maisPerto(e.clientX, e.clientY) : "";
+        if (perto) return tocar(perto, false);
         const agora = Date.now(), dois = ultimoToque.current.id === "fundo" && agora - ultimoToque.current.t < 380;
         ultimoToque.current = { id: "fundo", t: agora };
         useLoja.setState({ conectando: null });
@@ -221,6 +313,7 @@ export default function Mapa({ mapa, abrirGrupo, abrirLigacao }: { mapa: TMapa; 
         else if (!multi) selecionar([]);
       }}
     >
+      {TOQUE && so && !multi && !conectando && !editando && passo === null && <BotoesDoTopico id={so.id} lado={ladoBotoes} dentro={total.get(so.id) ?? 0} recolhido={!!so.recolhido} cor={cor.get(so.id)!} />}
       <Background color={TEMAS[tema].ponto} gap={24} size={1.6} />
       {visiveis.length > 12 && <MiniMap className="max-lg:hidden!" pannable zoomable style={{ width: 170, height: 110 }} bgColor={TEMAS[tema].painel} maskColor={tema === "escuro" ? "rgb(11 17 32 / .6)" : "rgb(203 213 225 / .45)"} nodeColor={n => n.type === "grupo" ? "transparent" : (n.data as DadosNo).cor} />}
     </ReactFlow>

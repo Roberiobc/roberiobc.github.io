@@ -3,6 +3,7 @@ import { AnimatePresence, m } from "motion/react";
 import { X, type LucideIcon } from "lucide-react";
 import { liveQuery } from "dexie";
 import { fecharAviso, useLoja } from "./loja";
+import { TOQUE, usePuxar } from "./toque";
 
 export function useVivo<T>(consulta: () => Promise<T>, deps: unknown[] = []): T | undefined {
   const [v, set] = useState<T>();
@@ -27,9 +28,10 @@ export const Icone = ({ nome, icone: I, ativo, className = "", ...p }: ButtonHTM
 export function Janela({ titulo, fechar, children, rodape, largura = 520 }: { titulo: string; fechar: () => void; children: ReactNode; rodape?: ReactNode; largura?: number }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); return () => d.close(); }, []);
+  const puxar = usePuxar(ref, fechar);
   return (
     <dialog ref={ref} className="janela" style={{ "--largura": largura + "px" } as React.CSSProperties} aria-label={titulo} onCancel={e => { e.preventDefault(); fechar(); }} onPointerDown={e => { if (e.target === ref.current) fechar(); }}>
-      <header className="flex items-center gap-2 border-b border-linha py-2 pl-5 pr-2"><h2 className="flex-1 font-titulo text-lg font-bold">{titulo}</h2><Icone nome="Fechar" icone={X} onClick={fechar} /></header>
+      <header {...(TOQUE ? puxar : {})} className="folha-topo flex items-center gap-2 border-b border-linha py-2 pl-5 pr-2"><h2 className="min-w-0 flex-1 truncate font-titulo text-lg font-bold">{titulo}</h2><Icone nome="Fechar" icone={X} onClick={fechar} /></header>
       <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
       {rodape && <footer className="flex flex-wrap justify-end gap-2 border-t border-linha p-4">{rodape}</footer>}
     </dialog>
@@ -47,15 +49,15 @@ export function Pergunta({ titulo, texto, acao, perigo, inicial, fechar, confirm
 }
 export const CAMPO = "w-full min-h-11 rounded-xl border border-linha bg-campo px-3 py-2 text-tinta placeholder:text-suave";
 
-export function Avisos() {
+export function Avisos({ painel }: { painel?: boolean }) {
   const avisos = useLoja(s => s.avisos);
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-16 z-50 flex flex-col items-center gap-2 px-3" role="status" aria-live="polite">
+    <div className={`pointer-events-none fixed inset-x-0 z-50 flex flex-col items-center gap-2 px-3 ${painel ? "bottom-[max(20px,env(safe-area-inset-bottom))]" : "top-[76px]"}`} role="status" aria-live="polite">
       <AnimatePresence>
         {avisos.map(a => (
           <m.div key={a.id} initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl px-4 py-2 text-[15px] shadow-xl ${a.erro ? "bg-[#991B1B] text-white" : "bg-[#0F172A] text-white dark:bg-[#E8EDF7] dark:text-[#0B1120]"}`}>
             <span className="py-1">{a.texto}</span>
-            {a.acao && <button className="min-h-9 shrink-0 rounded-lg px-2 font-bold underline underline-offset-4" onClick={() => { a.acao!.fazer(); fecharAviso(a.id); }}>{a.acao.nome}</button>}
+            {a.acao && <button className="min-h-11 shrink-0 rounded-lg px-3 font-bold underline underline-offset-4" onClick={() => { a.acao!.fazer(); fecharAviso(a.id); }}>{a.acao.nome}</button>}
           </m.div>
         ))}
       </AnimatePresence>

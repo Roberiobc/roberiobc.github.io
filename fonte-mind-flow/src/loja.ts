@@ -6,6 +6,7 @@ import { banco, explicarErro, guardarVersao } from "./banco";
 import { calcular } from "./layout";
 import { medir } from "./medida";
 import { elk } from "./elk";
+import { vibrar } from "./toque";
 
 export interface Aviso { id: number; texto: string; erro?: boolean; acao?: { nome: string; fazer: () => void } }
 interface Estado {
@@ -14,6 +15,8 @@ interface Estado {
   selecao: string[]; editando: string | null; multi: boolean; conectando: string | null; detalhes: boolean;
   salvo: "salvo" | "salvando" | "erro"; organizando: boolean;
   enquadrar: number; // muda quando a tela deve centralizar o mapa
+  foco: string | null; // ramo em destaque; o resto do mapa fica apagado
+  passo: number | null; // apresentação: 0 mostra o mapa inteiro, depois um ramo por vez
   avisos: Aviso[];
   tema: "claro" | "escuro";
 }
@@ -23,7 +26,7 @@ const preferido = (): Estado["tema"] => {
 };
 export const useLoja = create<Estado>(() => ({
   mapa: null, passado: [], futuro: [], chave: "", quando: 0, selecao: [], editando: null, multi: false, conectando: null, detalhes: false,
-  salvo: "salvo", organizando: false, enquadrar: 0, avisos: [], tema: preferido(),
+  salvo: "salvo", organizando: false, enquadrar: 0, foco: null, passo: null, avisos: [], tema: preferido(),
 }));
 const { setState: set, getState: get } = useLoja;
 
@@ -48,7 +51,7 @@ export async function abrir(id: string): Promise<boolean> {
   const m = await banco.mapas.get(id);
   if (!m) return false;
   const mapa = { ...m, aberto: Date.now() };
-  set({ mapa, passado: [], futuro: [], chave: "", selecao: [], editando: null, multi: false, conectando: null, detalhes: false, salvo: "salvo" });
+  set({ mapa, passado: [], futuro: [], chave: "", selecao: [], editando: null, multi: false, conectando: null, detalhes: false, foco: null, passo: null, salvo: "salvo" });
   ultimaVersao = Date.now(); versaoDe = m;
   banco.mapas.update(id, { aberto: mapa.aberto }).catch(() => {});
   garantirVista();
@@ -65,7 +68,7 @@ export async function salvarAgora() {
   } catch (e) { set({ salvo: "erro" }); falhou(e); }
 }
 function agendar() { set({ salvo: "salvando" }); clearTimeout(espera); espera = setTimeout(salvarAgora, 500); }
-export async function fechar() { await salvarAgora(); set({ mapa: null, passado: [], futuro: [], selecao: [], editando: null, detalhes: false }); }
+export async function fechar() { await salvarAgora(); set({ mapa: null, passado: [], futuro: [], selecao: [], editando: null, detalhes: false, foco: null, passo: null }); }
 if (typeof document !== "undefined") {
   document.addEventListener("visibilitychange", () => { if (document.hidden) void salvarAgora(); });
   addEventListener("pagehide", () => void salvarAgora());
@@ -138,7 +141,7 @@ export function garantirVista() {
 }
 export function trocarVisao(visao: Visao) {
   aplicar(m => ({ ...m, visao }), { historico: false });
-  set({ editando: null, conectando: null });
+  set({ editando: null, conectando: null, foco: null });
   garantirVista();
 }
 export function posicionar(novas: Record<string, XY>) {
@@ -183,9 +186,10 @@ export function excluir(ids: string[]) {
   if (!ids.length) return;
   const pai = indice(m.nos).porId.get(ids[0])?.pai, antes = m.nos.length;
   estrutura(a => remover(a, ids));
+  vibrar(18);
   const n = antes - get().mapa!.nos.length;
   set({ selecao: pai && !ids.includes(pai) ? [pai] : [], editando: null, detalhes: false });
-  if (n > 1) avisar(`${n} tópicos excluídos.`, { acao: { nome: "Desfazer", fazer: desfazer } });
+  if (n) avisar(n > 1 ? `${n} tópicos excluídos.` : "Tópico excluído.", { acao: { nome: "Desfazer", fazer: desfazer } });
 }
 export function recolher(id: string) {
   const m = get().mapa, i = m && indice(m.nos);
@@ -205,9 +209,25 @@ function garantirPosicoes() {
 export function mudarPai(id: string, pai: string) {
   const antes = get().mapa;
   estrutura(m => mover(m, id, pai));
+  if (get().mapa !== antes) vibrar(18);
   if (get().mapa !== antes) avisar(`Agora faz parte de “${antes!.nos.find(n => n.id === pai)!.titulo.slice(0, 40)}”.`, { acao: { nome: "Desfazer", fazer: desfazer } });
 }
 export function conectar(de: string, para: string) {
   if (de === para) return;
   aplicar(m => m.ligacoes.some(l => (l.de === de && l.para === para) || (l.de === para && l.para === de)) ? m : { ...m, ligacoes: [...m.ligacoes, { id: novoId(), de, para }] });
+}
+
+// ---------- foco e apresentação ----------
+export function focar(id: string | null) { set({ foco: id, selecao: [], detalhes: false, editando: null }); if (!id) set(s => ({ enquadrar: s.enquadrar + 1 })); }
+/** Paradas da apresentação: o mapa inteiro (null) e cada ramo principal. */
+export const paradas = (m: Mapa): (string | null)[] => [null, ...(indice(m.nos).filhos.get(m.nos[0].id) ?? []).map(n => n.id)];
+export function apresentar(passo: number | null) {
+  const m = get().mapa;
+  if (!m) return;
+  if (passo === null) { set({ passo: null }); return focar(null); }
+  const p = paradas(m);
+  if (passo < 0 || passo >= p.length) return;
+  vibrar();
+  set({ passo, multi: false, conectando: null });
+  focar(p[passo]);
 }

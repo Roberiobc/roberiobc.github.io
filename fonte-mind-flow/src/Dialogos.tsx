@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Copy, FileCode2, FileImage, FileJson, FileText, FileType, LoaderCircle, Trash2 } from "lucide-react";
+import { MessageCircle, Share2, Copy, FileCode2, FileImage, FileJson, FileText, FileType, LoaderCircle, Trash2 } from "lucide-react";
 import type { Mapa } from "./tipos";
 import { aplicar, avisar, falhou, garantirVista, useLoja } from "./loja";
 import { banco, guardarVersao } from "./banco";
-import { exportar, type Formato } from "./exportar";
+import { compartilharImagem, exportar, gerarTextoZap, podeCompartilharImagem, type Formato } from "./exportar";
+import { TOQUE, mudarPrefs, usePrefs, vibrar } from "./toque";
 import { useInstalar } from "./instalar";
 import { Botao, CAMPO, Janela, useVivo } from "./ui";
 import { Cores } from "./Detalhes";
@@ -15,8 +16,22 @@ const FORMATOS: [Formato, string, string, typeof FileText][] = [
 export function Exportar({ mapa, fechar }: { mapa: Mapa; fechar: () => void }) {
   const [indo, setIndo] = useState<Formato | null>(null), tema = useLoja(s => s.tema), [fundo, setFundo] = useState(tema);
   const ir = async (f: Formato) => { setIndo(f); try { const a = await exportar(mapa, f, fundo); if (a) avisar(a, { erro: true }); fechar(); } catch (e) { falhou(e); } finally { setIndo(null); } };
+  const [enviando, setEnviando] = useState(false);
+  const imagem = async () => { setEnviando(true); try { await compartilharImagem(mapa, fundo); fechar(); } catch (e) { falhou(e); } finally { setEnviando(false); } };
+  const texto = async () => {
+    const t = gerarTextoZap(mapa);
+    try {
+      if (TOQUE && navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); avisar("Texto copiado. É só colar no WhatsApp."); }
+      fechar();
+    } catch (e) { if ((e as Error).name !== "AbortError") falhou(e); }
+  };
+  const G = "pressao flex min-h-20 flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl px-3 text-center font-semibold leading-tight";
   return (
-    <Janela titulo="Exportar mapa" fechar={fechar}>
+    <Janela titulo="Compartilhar e exportar" fechar={fechar}>
+      <div className="mb-5 flex gap-2">
+        {podeCompartilharImagem() && <button disabled={enviando} onClick={imagem} className={G + " bg-[#2563EB] text-white"}>{enviando ? <LoaderCircle className="animate-spin" /> : <Share2 aria-hidden />}Compartilhar imagem</button>}
+        <button onClick={texto} className={G + " bg-verde text-[#04251B]"}><MessageCircle aria-hidden />Texto para WhatsApp</button>
+      </div>
       <div className="mb-4 flex items-center gap-3"><label htmlFor="fd" className="font-semibold">Fundo da imagem</label><select id="fd" className={CAMPO + " w-auto!"} value={fundo} onChange={e => setFundo(e.target.value as typeof fundo)}><option value="claro">Claro</option><option value="escuro">Escuro</option></select></div>
       <div className="grid gap-2">{FORMATOS.map(([f, n, t, I]) => <button key={f} disabled={!!indo} onClick={() => ir(f)} className="flex min-h-16 items-center gap-4 rounded-2xl border border-linha px-4 text-left hover:bg-campo">{indo === f ? <LoaderCircle className="animate-spin" /> : <I className="text-azul" />}<span><b className="block">{n}</b><span className="text-sm text-suave">{t}</span></span></button>)}</div>
       <p className="mt-4 text-sm text-suave">PNG, PDF e SVG mostram o mapa como está na tela: ramos recolhidos continuam recolhidos.</p>
@@ -57,11 +72,14 @@ export function JanelaLigacao({ mapa, id, fechar }: { mapa: Mapa; id: string; fe
   );
 }
 export function Ajuda({ fechar }: { fechar: () => void }) {
+  const prefs = usePrefs();
   const Tab = ({ l }: { l: [string, string][] }) => <dl className="mb-6">{l.map(([a, b]) => <div key={a} className="flex gap-4 border-b border-linha py-2"><dt className="w-36 shrink-0 font-semibold">{a}</dt><dd className="text-suave">{b}</dd></div>)}</dl>;
   return (
     <Janela titulo="Gestos e atalhos" fechar={fechar}>
+      {TOQUE && <><h3 className="mb-1 font-titulo font-bold">Ajustes do toque</h3>
+      <div className="mb-6">{([["aproximar", "Aproximar ao tocar em texto pequeno"], ["vibrar", "Vibrar ao tocar (Android)"]] as const).map(([k, t]) => <label key={k} className="flex min-h-12 items-center gap-3 border-b border-linha"><span className="flex-1">{t}</span><input type="checkbox" className="size-6 accent-[#2563EB]" checked={prefs[k]} onChange={e => { mudarPrefs({ [k]: e.target.checked }); vibrar(); }} /></label>)}</div></>}
       <h3 className="mb-1 font-titulo font-bold">No toque e no mouse</h3>
-      <Tab l={[["Um toque", "Seleciona e mostra as ações"], ["Dois toques", "Edita o texto do tópico"], ["Dois toques no fundo", "Cria um nó flutuante"], ["Arrastar", "Move o ramo. Solte sobre outro tópico para fazer parte dele"], ["Dois dedos", "Aproxima e afasta"], ["Número no tópico", "Quantos estão recolhidos. Abra pela barra de ações ou clicando no número com o mouse"]]} />
+      <Tab l={[["Um toque", "Seleciona e mostra as ações"], ["Segurar o dedo", "Abre todas as ações do tópico. No mouse, use o botão direito"], ["Dois toques", "Edita o texto do tópico"], ["Dois toques no fundo", "Cria um nó flutuante"], ["Arrastar", "Move o ramo. No celular, selecione antes. Solte sobre outro tópico para fazer parte dele"], ["Botões + e −", "Ao lado do tópico selecionado: criam, abrem e fecham subtópicos"], ["Puxar para baixo", "Fecha as janelas pelo cabeçalho"], ["Dois dedos", "Aproxima e afasta"], ["Número no tópico", "Quantos estão recolhidos. Toque no número para abrir"]]} />
       <h3 className="mb-1 font-titulo font-bold">No teclado</h3>
       <Tab l={[["Tab", "Novo subtópico"], ["Enter", "Novo tópico ao lado"], ["F2 ou digitar", "Edita o texto"], ["Setas", "Vai ao tópico vizinho"], ["Espaço", "Recolhe ou expande"], ["Delete", "Exclui o ramo"], ["Ctrl+D", "Duplica"], ["Ctrl+Z / Ctrl+Y", "Desfaz e refaz"], ["Ctrl+F", "Pesquisa no mapa"]]} />
     </Janela>

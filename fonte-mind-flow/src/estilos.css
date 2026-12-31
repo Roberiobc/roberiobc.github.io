@@ -5,8 +5,8 @@
   --color-fundo: var(--fundo); --color-painel: var(--painel); --color-tinta: var(--tinta); --color-suave: var(--suave);
   --color-linha: var(--linha); --color-campo: var(--campo); --color-azul: var(--azul); --color-verde: #10B981; --color-roxo: #7C3AED; --color-ouro: #F5B417; --color-perigo: var(--perigo);
 }
-:root { --fundo: #F8FAFC; --painel: #FFFFFF; --tinta: #0F172A; --suave: #526077; --linha: #DDE4EF; --campo: #F1F5FB; --azul: #2563EB; --perigo: #B91C1C; --vidro: rgb(255 255 255 / .86); color-scheme: light; }
-[data-tema=escuro] { --fundo: #0B1120; --painel: #141D33; --tinta: #E8EDF7; --suave: #9FB0CC; --linha: #26324D; --campo: #0F1830; --azul: #7DA6FF; --perigo: #FCA5A5; --vidro: rgb(20 29 51 / .86); color-scheme: dark; }
+:root { --fundo: #F8FAFC; --painel: #FFFFFF; --tinta: #0F172A; --suave: #526077; --linha: #DDE4EF; --campo: #F1F5FB; --azul: #2563EB; --perigo: #B91C1C; --vidro: rgb(255 255 255 / .95); color-scheme: light; }
+[data-tema=escuro] { --fundo: #0B1120; --painel: #141D33; --tinta: #E8EDF7; --suave: #9FB0CC; --linha: #26324D; --campo: #0F1830; --azul: #7DA6FF; --perigo: #FCA5A5; --vidro: rgb(20 29 51 / .95); color-scheme: dark; }
 html, body, #root { height: 100%; }
 body { margin: 0; background: var(--fundo); color: var(--tinta); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 button { cursor: pointer; touch-action: manipulation; }
@@ -38,6 +38,25 @@ dialog.janela::backdrop { background: rgb(2 6 23 / .55); }
 .dobra::after { content: ""; position: absolute; inset: 2px -10px -14px; }
 .dobra.aberta { display: none; }
 @media (hover: hover) { .topico:hover .dobra.aberta, .topico.sel .dobra.aberta { display: grid; } }
-@media (hover: none) { .dobra { pointer-events: none; } } /* no toque, o ramo abre e fecha pela barra de ações */
+@media (hover: none) { .dobra.aberta { pointer-events: none; } }
 .rapido .topico { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ---------- toque ---------- */
+.react-flow__edge.galho, .react-flow__edge.galho * { pointer-events: none; } /* as linhas não seguram mais o dedo nem a pinça */
+.topico, .react-flow, .folha-topo { -webkit-touch-callout: none; }
+.topico { transition: opacity .25s; }
+.fora { opacity: .13; }
+.react-flow__edge { transition: opacity .25s; }
+.no-botao { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 22px; font-weight: 800; font-size: 14px; box-shadow: 0 4px 14px rgb(15 23 42 / .28); transition: transform .1s; }
+.no-botao:active { transform: scale(.88); }
+@media (pointer: coarse) {
+  .topico { transition: opacity .25s, transform .09s; }
+  .topico:active { transform: scale(.96); }
+  .rapido .topico { transition: none; }
+  .folha-topo { touch-action: none; position: relative; padding-top: 16px; }
+  .folha-topo::before { content: ""; position: absolute; top: 7px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: var(--linha); filter: brightness(.85); }
+  .dobra { min-width: 28px; height: 28px; border-radius: 14px; font-size: 12px; bottom: -15px; }
+  .dobra:not(.aberta) { pointer-events: auto; } /* o número do ramo recolhido abre com um toque */
+}
+.pressao { transition: transform .1s, background-color .15s; } .pressao:active { transform: scale(.94); }

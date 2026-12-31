@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState } from "react";
-import { ChevronRight, CalendarPlus, GripVertical, Plus, SlidersHorizontal } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, IndentDecrease, IndentIncrease, ChevronRight, CalendarPlus, GripVertical, Plus, SlidersHorizontal } from "lucide-react";
 import type { Mapa, No, Situacao } from "./tipos";
 import { alterarNo, emOrdem, indice, mover, trocarOrdem } from "./modelo";
 import { aplicar, criar, criarFilho, criarIrmao, editar, estrutura, excluir, recolher, selecionar, useLoja } from "./loja";
 import { SITUACOES } from "./Detalhes";
 import { dataCurta } from "./medida";
 import { Icone } from "./ui";
+import { TOQUE, useTeclado, vibrar } from "./toque";
 
 const abrirDetalhes = (id: string) => { selecionar([id]); useLoja.setState({ detalhes: true }); };
 const Selos = ({ n }: { n: No }) => (
@@ -20,20 +21,21 @@ const Selos = ({ n }: { n: No }) => (
 // ---------- lista hierárquica ----------
 export function Lista({ mapa }: { mapa: Mapa }) {
   const { editando, selecao } = useLoja(), { nivel, cor, filhos, porId } = indice(mapa.nos), nos = useMemo(() => emOrdem(mapa.nos), [mapa.nos]);
+  const teclado = useTeclado(), atual = TOQUE && selecao.length === 1 ? porId.get(selecao[0]) : undefined, irm = atual?.pai ? filhos.get(atual.pai)! : [], ia = atual ? irm.indexOf(atual) : -1;
   const recuar = (n: No, dentro: boolean) => {
     if (!n.pai) return;
     if (dentro) { const irm = filhos.get(n.pai)!, i = irm.indexOf(n); if (i > 0) estrutura(m => mover(m, n.id, irm[i - 1].id)); }
     else { const avo = porId.get(n.pai)!.pai; if (avo) estrutura(m => mover(m, n.id, avo, n.pai!)); }
   };
-  return (
-    <div className="h-full overflow-y-auto pb-40 pt-[84px]"><div className="mx-auto max-w-3xl px-3">
-      <p className="mb-3 text-sm text-suave">Enter cria o próximo. Tab e Shift+Tab mudam o nível. Alt+↑ e Alt+↓ mudam a ordem.</p>
+  return (<>
+    <div className="h-full overflow-y-auto pb-[50dvh] pt-[84px]"><div className="mx-auto max-w-3xl px-3">
+      <p className="mb-3 text-sm text-suave">{TOQUE ? "Toque em um tópico para escrever. A barra de baixo muda o nível e a ordem." : "Enter cria o próximo. Tab e Shift+Tab mudam o nível. Alt+↑ e Alt+↓ mudam a ordem."}</p>
       {nos.map(n => {
         const nv = nivel.get(n.id)!, k = filhos.has(n.id);
         return (
           <div key={n.id} className={`flex min-h-11 items-center gap-1 rounded-xl ${selecao.includes(n.id) ? "bg-[#2563EB]/12" : ""}`} style={{ paddingLeft: Math.min(nv, 8) * 20, contentVisibility: "auto", containIntrinsicSize: "auto 44px" }}>
-            {k ? <button aria-label={n.recolhido ? "Expandir" : "Recolher"} aria-expanded={!n.recolhido} className="grid size-9 shrink-0 place-items-center" onClick={() => recolher(n.id)}><ChevronRight size={18} className={`transition ${n.recolhido ? "" : "rotate-90"}`} /></button> : <span className="grid size-9 shrink-0 place-items-center"><i className="size-2 rounded-full" style={{ background: cor.get(n.id) }} /></span>}
-            {n.situacao && <input type="checkbox" aria-label={"Feito: " + n.titulo} className="size-5 shrink-0 accent-[#2563EB]" checked={n.situacao === "feito"} onChange={() => aplicar(m => alterarNo(m, n.id, { situacao: n.situacao === "feito" ? "fazer" : "feito" }))} />}
+            {k ? <button aria-label={n.recolhido ? "Expandir" : "Recolher"} aria-expanded={!n.recolhido} className="grid h-11 w-9 shrink-0 place-items-center" onClick={() => { vibrar(); recolher(n.id); }}><ChevronRight size={18} className={`transition ${n.recolhido ? "" : "rotate-90"}`} /></button> : <span className="grid size-9 shrink-0 place-items-center"><i className="size-2 rounded-full" style={{ background: cor.get(n.id) }} /></span>}
+            {n.situacao && <input type="checkbox" aria-label={"Feito: " + n.titulo} className="size-6 shrink-0 accent-[#2563EB]" checked={n.situacao === "feito"} onChange={() => aplicar(m => alterarNo(m, n.id, { situacao: n.situacao === "feito" ? "fazer" : "feito" }))} />}
             {n.icone && <span>{n.icone}</span>}
             <input aria-label="Tópico" ref={el => { if (el && editando === n.id && document.activeElement !== el) el.focus(); }} value={n.titulo} placeholder="Escreva a ideia" maxLength={1000}
               className={`min-w-0 flex-1 bg-transparent py-2 outline-none ${nv === 0 ? "font-titulo text-xl! font-bold" : nv === 1 ? "font-semibold" : ""} ${n.situacao === "feito" ? "text-suave line-through" : ""}`}
@@ -48,12 +50,21 @@ export function Lista({ mapa }: { mapa: Mapa }) {
                 else if (/^Arrow(Up|Down)$/.test(e.key)) { const a = nos[nos.indexOf(n) + (e.key === "ArrowUp" ? -1 : 1)]; if (a) { e.preventDefault(); editar(a.id); } }
               }} />
             <span className="max-sm:hidden"><Selos n={n} /></span>
-            {selecao.includes(n.id) && <><Icone nome="Novo subtópico" icone={Plus} onClick={() => criarFilho(n.id)} /><Icone nome="Detalhes" icone={SlidersHorizontal} onClick={() => abrirDetalhes(n.id)} /></>}
+            {!TOQUE && selecao.includes(n.id) && <><Icone nome="Novo subtópico" icone={Plus} onClick={() => criarFilho(n.id)} /><Icone nome="Detalhes" icone={SlidersHorizontal} onClick={() => abrirDetalhes(n.id)} /></>}
           </div>
         );
       })}
     </div></div>
-  );
+    {atual && <div role="toolbar" aria-label="Ações da lista" className="vidro absolute inset-x-2 z-10 mx-auto flex max-w-lg justify-between rounded-2xl bg-painel! p-1" style={{ bottom: teclado ? teclado + 6 : "max(10px, env(safe-area-inset-bottom))" }} onMouseDown={e => e.preventDefault()}>
+      <Icone nome="Subir um nível" icone={IndentDecrease} disabled={!atual.pai || !porId.get(atual.pai)!.pai} onClick={() => { vibrar(); recuar(atual, false); }} />
+      <Icone nome="Descer um nível" icone={IndentIncrease} disabled={ia < 1} onClick={() => { vibrar(); recuar(atual, true); }} />
+      <Icone nome="Mover para cima" icone={ArrowUp} disabled={ia < 1} onClick={() => { vibrar(); estrutura(m => trocarOrdem(m, atual.id, -1)); }} />
+      <Icone nome="Mover para baixo" icone={ArrowDown} disabled={ia < 0 || ia === irm.length - 1} onClick={() => { vibrar(); estrutura(m => trocarOrdem(m, atual.id, 1)); }} />
+      <Icone nome="Novo subtópico" icone={Plus} onClick={() => { vibrar(); criarFilho(atual.id); }} />
+      <Icone nome="Detalhes" icone={SlidersHorizontal} onClick={() => { (document.activeElement as HTMLElement | null)?.blur(); abrirDetalhes(atual.id); }} />
+      <Icone nome="Concluir" icone={Check} onClick={() => { (document.activeElement as HTMLElement | null)?.blur(); selecionar([]); }} />
+    </div>}
+  </>);
 }
 
 // ---------- quadro Kanban ----------
@@ -73,14 +84,14 @@ export function Kanban({ mapa }: { mapa: Mapa }) {
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-3">
               {lista.map(n => (
                 <article key={n.id} className={`flex gap-1 rounded-xl border-l-4 bg-painel p-2 shadow-sm ${arr?.id === n.id ? "opacity-40" : ""}`} style={{ borderColor: cor.get(n.id), contentVisibility: "auto", containIntrinsicSize: "auto 96px" }}>
-                  <button aria-label={"Arrastar " + n.titulo} className="grid w-7 shrink-0 cursor-grab touch-none place-items-center text-suave"
-                    onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); setArr({ id: n.id, x: e.clientX, y: e.clientY, sobre: s }); }}
+                  <button aria-label={"Arrastar " + n.titulo} className="-ml-1 grid w-11 shrink-0 cursor-grab touch-none place-items-center text-suave"
+                    onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); vibrar(); setArr({ id: n.id, x: e.clientX, y: e.clientY, sobre: s }); }}
                     onPointerMove={e => { if (!arr) return; const q = quadro.current!.getBoundingClientRect(); if (e.clientX > q.right - 40) quadro.current!.scrollLeft += 14; else if (e.clientX < q.left + 40) quadro.current!.scrollLeft -= 14; setArr({ ...arr, x: e.clientX, y: e.clientY, sobre: sob(e.clientX, e.clientY)?.dataset.coluna ?? arr.sobre }); }}
-                    onPointerUp={() => { if (arr && arr.sobre !== s) mudar(n.id, arr.sobre); setArr(null); }} onPointerCancel={() => setArr(null)}><GripVertical size={18} /></button>
+                    onPointerUp={() => { if (arr && arr.sobre !== s) { vibrar(18); mudar(n.id, arr.sobre); } setArr(null); }} onPointerCancel={() => setArr(null)}><GripVertical size={18} /></button>
                   <div className="min-w-0 flex-1">
                     <button className="w-full text-left" onClick={() => abrirDetalhes(n.id)}><span className="block text-xs text-suave">{porId.get(n.pai!)!.titulo}</span><span className={`block font-semibold ${s === "feito" ? "line-through" : ""}`}>{n.icone} {n.titulo || "Sem título"}</span></button>
                     <Selos n={n} />
-                    <select aria-label={"Situação de " + n.titulo} value={s} onChange={e => mudar(n.id, e.target.value)} className="mt-1 h-9 w-full rounded-lg bg-campo px-2 text-sm!">{colunas.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
+                    <select aria-label={"Situação de " + n.titulo} value={s} onChange={e => mudar(n.id, e.target.value)} className="mt-1 h-11 w-full rounded-lg bg-campo px-2 text-sm!">{colunas.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
                   </div>
                 </article>
               ))}

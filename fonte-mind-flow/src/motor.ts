@@ -52,7 +52,7 @@ export function lerLinha(bruto: string, hoje = new Date()): Omit<No, "id" | "pai
 }
 
 /** Texto estruturado → tópicos. Entende títulos (#), numeração, listas, recuos, caixas de tarefa e "Assunto:". */
-export function lerTexto(texto: string, titulo?: string): No[] {
+function lerBruto(texto: string): { nos: No[]; topo: string[] } {
   const linhas = texto.replace(/\r/g, "").replace(/\u00A0/g, " ").split("\n");
   const nos: No[] = [], pilha: { peso: number; id: string }[] = [], topo: string[] = [];
   let branco = false;
@@ -90,6 +90,10 @@ export function lerTexto(texto: string, titulo?: string): No[] {
     por(peso, { ...lerLinha(t), ...(situacao ? { situacao } : {}) });
     branco = false;
   }
+  return { nos, topo };
+}
+export function lerTexto(texto: string, titulo?: string): No[] {
+  const { nos, topo } = lerBruto(texto);
   if (!nos.length) return [];
   if (topo.length === 1 && (nos.length > 1 || !titulo)) {
     if (titulo?.trim()) nos[0].titulo = titulo.trim();
@@ -98,6 +102,9 @@ export function lerTexto(texto: string, titulo?: string): No[] {
   const raiz: No = { id: novoId(), pai: null, titulo: titulo?.trim() || "Mapa inteligente" };
   return [raiz, ...nos.map(n => n.pai ? n : { ...n, pai: raiz.id })];
 }
+
+/** Transforma uma lista em ramos de um tópico que já existe. */
+export const ramosDoTexto = (texto: string, pai: string): No[] => lerBruto(texto).nos.map(n => n.pai ? n : { ...n, pai });
 
 // ---------- comparação de textos ----------
 export const normalizar = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();

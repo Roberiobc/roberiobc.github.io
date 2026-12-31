@@ -15,8 +15,8 @@ const EXEMPLO = `# Semana da loja
 - [ ] Fechar a escala 05/01
 - [x] Alinhar o foco`;
 
-export function CriarInteligente({ fechar, criar }: { fechar: () => void; criar: (m: Mapa) => void }) {
-  const [aba, setAba] = useState<"texto" | "quadro">("texto"), [texto, setTexto] = useState(""), [titulo, setTitulo] = useState("");
+export function CriarInteligente({ fechar, criar, inicial = "" }: { inicial?: string; fechar: () => void; criar: (m: Mapa) => void }) {
+  const [aba, setAba] = useState<"texto" | "quadro">("texto"), [texto, setTexto] = useState(inicial), [titulo, setTitulo] = useState("");
   const [juntar, setJuntar] = useState(true), [agrupar, setAgrupar] = useState(false), [quadro, setQuadro] = useState(QUADROS[0].id), [tema, setTema] = useState("");
   const pronto = useMemo(() => {
     const montar = (nos: No[]) => {
@@ -42,7 +42,7 @@ export function CriarInteligente({ fechar, criar }: { fechar: () => void; criar:
   };
   return (
     <Janela titulo="🧠 Criar mapa inteligente" fechar={fechar} largura={860} rodape={<><Botao onClick={fechar}>Cancelar</Botao><Botao tipo="principal" icone={BrainCircuit} disabled={!pronto} onClick={concluir}>Criar mapa{pronto ? ` com ${pronto.m.nos.length} tópicos` : ""}</Botao></>}>
-      <div role="tablist" className="mb-4 inline-flex rounded-xl bg-campo p-1">{([["texto", "A partir de um texto"], ["quadro", "A partir de um tema"]] as const).map(([v, t]) => <button key={v} role="tab" aria-selected={aba === v} onClick={() => setAba(v)} className={`min-h-10 rounded-lg px-4 text-sm font-semibold ${aba === v ? "bg-painel shadow" : "text-suave"}`}>{t}</button>)}</div>
+      <div role="tablist" className="mb-4 inline-flex rounded-xl bg-campo p-1">{([["texto", "A partir de um texto"], ["quadro", "A partir de um tema"]] as const).map(([v, t]) => <button key={v} role="tab" aria-selected={aba === v} onClick={() => setAba(v)} className={`min-h-11 rounded-lg px-4 text-sm font-semibold ${aba === v ? "bg-painel shadow" : "text-suave"}`}>{t}</button>)}</div>
       <div className="grid gap-5 md:grid-cols-2">
         <div>
           {aba === "texto" ? <>

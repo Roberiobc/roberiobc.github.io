@@ -33,7 +33,7 @@ export default function App() {
     <LazyMotion features={domAnimation}><MotionConfig reducedMotion="user">
       {rota ? mapa?.id === rota ? <Suspense fallback={null}><Editor key={rota} sair={() => { location.hash = "#/"; }} /></Suspense> : <p className="grid h-dvh place-items-center text-suave">Abrindo o mapa…</p> : <Painel abrir={id => { location.hash = "#/m/" + id; }} />}
       {!on && <p className="pointer-events-none fixed left-1/2 top-[68px] z-10 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#0F172A] px-3 py-1 text-sm text-white shadow-lg" role="status"><WifiOff size={14} />Sem internet. Tudo continua salvando.</p>}
-      <Avisos /><JanelaInstalar />
+      <Avisos painel={!rota} /><JanelaInstalar />
     </MotionConfig></LazyMotion>
   );
 }

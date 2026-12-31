@@ -111,6 +111,27 @@ export function gerarMarkdown(m: Mapa): string {
   return s.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
+/** Texto pronto para colar no WhatsApp: negrito com asterisco e um marcador por nível. */
+export function gerarTextoZap(m: Mapa): string {
+  const { nivel } = indice(m.nos), s: string[] = [];
+  for (const n of emOrdem(m.nos, true)) {
+    const nv = nivel.get(n.id)!, t = (n.titulo.replace(/\s+/g, " ").replace(/\*/g, "").trim()) || "Sem título", ic = n.icone ? n.icone + " " : "";
+    const extra = (n.data ? ` (${n.data.split("-").reverse().join("/")})` : "") + (n.prioridade === 1 ? " ❗" : ""), sit = n.situacao === "feito" ? "✅ " : n.situacao ? "⬜ " : "";
+    if (nv < 2) s.push("", `${ic || (nv ? "🔹 " : "🧠 ")}*${t}*${extra}${n.situacao === "feito" ? " ✅" : ""}`); else s.push(`${"   ".repeat(nv - 2)}${sit || (nv > 2 ? "◦ " : "• ")}${ic}${t}${extra}`);
+    n.checklist?.forEach(c => s.push(`${"   ".repeat(Math.max(0, nv - 1))}${c.feito ? "✅" : "⬜"} ${c.texto}`));
+  }
+  return s.join("\n").trim();
+}
+export const podeCompartilharImagem = () => { try { return !!navigator.canShare?.({ files: [new File(["x"], "x.png", { type: "image/png" })] }); } catch { return false; } };
+/** Abre a folha de compartilhar do aparelho com a imagem do mapa. */
+export async function compartilharImagem(m: Mapa, tema: Tema) {
+  const { c } = await emCanvas(m, tema), f = new File([await blobDe(c, "image/png")], nomeArquivo(m.nome) + ".png", { type: "image/png" });
+  try { await navigator.share({ files: [f], title: m.nome }); } catch (e) {
+    if ((e as Error).name === "AbortError") return;
+    await entregar(f, f.name); // o aparelho recusou: ao menos salva a imagem
+  }
+}
+
 export const nomeArquivo = (n: string) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-").slice(0, 60) || "mapa";
 
 export async function entregar(blob: Blob, nome: string) {
