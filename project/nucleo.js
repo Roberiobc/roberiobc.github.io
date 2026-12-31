@@ -204,6 +204,12 @@ function ajustarForma(p) {                 // p = [x,y,x,y...] -> {f,p} ou null
   return null;
 }
 
+/* ---------- 7b. Cores: letra que combina com o fundo ---------- */
+const hexDe = c => { c = String(c).trim(); if (/^#[0-9a-f]{6}$/i.test(c)) return c.toLowerCase(); if (/^#[0-9a-f]{3}$/i.test(c)) return "#" + [...c.slice(1)].map(x => x + x).join("").toLowerCase(); const m = c.match(/^rgba?\((\d+)[, ]+(\d+)[, ]+(\d+)/i); return m ? "#" + m.slice(1, 4).map(v => (+v).toString(16).padStart(2, "0")).join("") : ""; };
+const luz = h => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const contraste = (a, b) => { const x = luz(a), y = luz(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const letraPara = fundo => contraste(fundo, "#ffffff") >= contraste(fundo, "#14203f") ? "#ffffff" : "#14203f";
+
 /* ---------- 8. Validação do que vem de fora ---------- */
 const tx = (v, m = 500) => typeof v === "string" ? v.slice(0, m) : "";
 const nu = (v, a, b, p) => { const n = Number(v); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : p; };
@@ -230,4 +236,4 @@ function validarDesenho(o) {
 }
 const csv = p => "\ufeff" + [["O quê", "Por quê", "Onde", "Início", "Fim", "Quem", "Como", "Quanto (R$)", "Situação", "GUT"], ...p.tarefas.map(t => [t.t, t.porque, t.onde, t.ini.split("-").reverse().join("/"), ds(fimDe(t)).split("-").reverse().join("/"), t.quem, t.como, String(t.custo || 0).replace(".", ","), { fazer: "A fazer", fazendo: "Fazendo", feito: "Feito" }[t.col], t.g * t.u * t.te])]
   .map(l => l.map(c => `"${String(c).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`).join(";")).join("\r\n");
-if (typeof module !== "undefined") module.exports = { dn, ds, hojeStr, interpretar, textoEmProjeto, novaTarefa, novoProjeto, ordem, criaCirculo, cascata, critico, resumo, prever, alertas, cruzarSwot, parecidas, ajustarForma, validarProjeto, validarDesenho, csv, fimDe, deveMaiuscula, frases };
+if (typeof module !== "undefined") module.exports = { dn, ds, hojeStr, interpretar, textoEmProjeto, novaTarefa, novoProjeto, ordem, criaCirculo, cascata, critico, resumo, prever, alertas, cruzarSwot, parecidas, ajustarForma, validarProjeto, validarDesenho, csv, fimDe, deveMaiuscula, frases, hexDe, contraste, letraPara };
