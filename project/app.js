@@ -138,7 +138,7 @@ function telaNota(id) { const n = acha("notas", id); if (!n) return ir("#/notas"
   $("main").classList.add("larga"); let ed = null; const fo = $("#fo"), corpo = $("#corpo"), pop = $("#pop"), cmd = (c, v) => document.execCommand(c, false, v), css = f => { cmd("styleWithCSS", true); f(); cmd("styleWithCSS", false); }; let alt = false, tm = 0, faixa = null;
   cmd("defaultParagraphSeparator", "div"); cmd("styleWithCSS", false);
   const cheio = e => !!e.textContent.trim() || !!e.querySelector("img,table,hr,li"), escuro = b => { const f = fundoDe(b?.cor || n.fundo); return f ? f.txt === "#ffffff" : temaEscuro(); };
-  const conta = () => { const w = (corpo.innerText.match(/[\p{L}\d]+/gu) || []).length; $("#cont").textContent = w ? pl(w, "palavra", "palavras") : ""; const v = !$$(".edt", corpo).some(cheio); $("#mods").hidden = !v; const d = $("#dica"); if (d) d.hidden = !!$(".bl", corpo); };
+  const conta = () => { const w = ($$(".edt", corpo).map(e => e.innerText).join(" ").match(/[\p{L}\d]+/gu) || []).length; $("#cont").textContent = w ? pl(w, "palavra", "palavras") : ""; const v = !$$(".edt", corpo).some(cheio); $("#mods").hidden = !v; const d = $("#dica"); if (d) d.hidden = !!$(".bl", corpo); };
   const mud = () => { n.mod = Date.now(); salvar(); };
   const junta = () => [...n.blocos].sort((a, b) => a.y - b.y || a.x - b.x).filter(b => b.html).map(b => `<div>${b.html}</div>`).join("");
   despejar = () => { if (!alt) return; alt = false; clearTimeout(tm); if (livre()) { $$(".bl", corpo).forEach(e => { const b = n.blocos.find(x => x.id === e.dataset.b); if (b) b.html = limpar($(".edt", e).innerHTML); }); n.html = junta(); } else if ($("#ed")) n.html = limpar($("#ed").innerHTML); n.mod = Date.now(); sujo = true; };
