@@ -15,7 +15,13 @@ async function semCobrir(page: Page) {
   const r = await page.locator(".topico").evaluateAll(l => l.map(e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }));
   for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) expect(r[i][0] < r[j][2] - 1 && r[j][0] < r[i][2] - 1 && r[i][1] < r[j][3] - 1 && r[j][1] < r[i][3] - 1, `${i} x ${j}`).toBe(false);
 }
-test.beforeEach(({ page }) => { page.on("pageerror", e => { throw e; }); });
+/** No computador a ação está na barra; no celular, na folha "Mais ações". */
+async function acao(page: Page, pc: string, cel: string) {
+  if (!test.info().project.use.hasTouch) return page.getByRole("button", { name: pc, exact: true }).click();
+  await page.getByRole("button", { name: "Mais ações" }).click();
+  await page.locator("dialog").getByRole("button", { name: cel, exact: true }).click();
+}
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("mfp-toque", '{"dica":false}')); page.on("pageerror", e => { throw e; }); });
 
 test("cria do texto, edita, desfaz e continua salvo depois de recarregar", async ({ page }) => {
   await criarDoTexto(page);
@@ -24,6 +30,7 @@ test("cria do texto, edita, desfaz e continua salvo depois de recarregar", async
   await page.getByRole("button", { name: /Novo subtópico/ }).click();
   await page.keyboard.type("Treinamento");
   await page.keyboard.press("Enter");
+  if (test.info().project.use.hasTouch) await page.getByRole("button", { name: "Concluir" }).click(); // no celular, Enter já abre o próximo
   await expect(no(page, "Treinamento")).toBeVisible();
   await page.waitForTimeout(700);
   await semCobrir(page);
@@ -59,19 +66,19 @@ test("todos os layouts e todas as visualizações preservam os dados", async ({ 
 test("recolher, conectar, agrupar e detalhes", async ({ page }) => {
   await criarDoTexto(page);
   await no(page, "Vendas").first().click();
-  await page.getByRole("button", { name: "Recolher ramo" }).click();
+  await acao(page, "Recolher ramo", "Fechar ramo");
   await expect(page.locator(".topico")).toHaveCount(5);
-  await page.getByRole("button", { name: "Expandir ramo" }).click();
+  await acao(page, "Expandir ramo", "Abrir ramo");
   await expect(page.locator(".topico")).toHaveCount(7);
   await page.waitForTimeout(700);
   await no(page, "Meta do dia").click();
-  await page.getByRole("button", { name: "Conectar a outro tópico" }).click();
+  await acao(page, "Conectar a outro tópico", "Conectar");
   await no(page, "Fechar a escala").click();
   await expect(page.locator(".react-flow__edge")).toHaveCount(7);
   await no(page, "Vendas").first().click();
-  await page.getByRole("button", { name: "Destacar ramo como grupo" }).click();
+  await acao(page, "Destacar ramo como grupo", "Destacar como grupo");
   await expect(page.locator(".grupo-titulo")).toHaveText("Vendas");
-  await page.getByRole("button", { name: "Detalhes", exact: true }).click();
+  await acao(page, "Detalhes", "Detalhes");
   await page.getByLabel("Anotação").fill("Uma nota");
   await page.getByLabel("Nova tarefa").fill("Conferir");
   await page.keyboard.press("Enter");
@@ -85,7 +92,7 @@ test("exporta nos cinco formatos e importa o JSON de volta", async ({ page }) =>
   await criarDoTexto(page);
   const baixar = async (n: string) => {
     if (await page.getByRole("button", { name: "Exportar", exact: true }).isVisible()) await page.getByRole("button", { name: "Exportar", exact: true }).click();
-    else { await page.getByRole("button", { name: "Mais opções" }).click(); await page.getByRole("menuitem", { name: "Exportar" }).click(); }
+    else { await page.getByRole("button", { name: "Mais opções" }).click(); await page.getByRole("menuitem", { name: "Compartilhar e exportar" }).click(); }
     const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: new RegExp("^" + n) }).click()]);
     const p = test.info().outputPath(d.suggestedFilename());
     await d.saveAs(p);

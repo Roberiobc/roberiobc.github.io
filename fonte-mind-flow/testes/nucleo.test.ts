@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import ELK from "elkjs/lib/elk.bundled.js";
 import { calcular, type Caixa } from "../src/layout";
 import { duplicar, emOrdem, indice, mover, novoMapa, remover, unir, validarMapa } from "../src/modelo";
-import { agruparPorCategoria, lerLinha, lerTexto, repetidos } from "../src/motor";
+import { agruparPorCategoria, lerLinha, lerTexto, ramosDoTexto, repetidos } from "../src/motor";
 import { MODELOS, nosDoModelo } from "../src/modelos";
+import { gerarTextoZap } from "../src/exportar";
 import { medir } from "../src/medida";
 import type { Layout, No } from "../src/tipos";
 
@@ -73,5 +74,19 @@ describe("importação", () => {
     expect(emOrdem(m.nos, true)).toHaveLength(3);
     expect(m.nos[2].links).toEqual([{ url: "https://exemplo.com/", titulo: "" }]);
     expect(m.ligacoes).toHaveLength(0);
+  });
+});
+
+describe("vários de uma vez e WhatsApp", () => {
+  it("pendura a lista no tópico escolhido e respeita os níveis", () => {
+    const r = ramosDoTexto("Compras\n- Leite\n- Pão", "p");
+    expect(r.map(n => n.titulo)).toEqual(["Compras", "Leite", "Pão"]);
+    expect(r[0].pai).toBe("p"); expect(r[1].pai).toBe(r[0].id);
+    expect(ramosDoTexto("primeira ideia\nsegunda ideia", "p").every(n => n.pai === "p")).toBe(true);
+    expect(ramosDoTexto("  \n", "p")).toEqual([]);
+  });
+  it("texto do WhatsApp tem negrito, marcadores e situação", () => {
+    const t = gerarTextoZap(novoMapa("T", lerTexto("# Semana\n## Vendas\n- [x] Meta\n- [ ] Ligar\n- Solto\n## Equipe", "")));
+    expect(t).toBe("🧠 *Semana*\n\n🔹 *Vendas*\n✅ Meta\n⬜ Ligar\n• Solto\n\n🔹 *Equipe*");
   });
 });
