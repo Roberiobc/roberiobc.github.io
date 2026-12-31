@@ -1,5 +1,5 @@
 // Página e instalar.js: sempre a versão mais nova quando há internet (cópia salva só offline). Bibliotecas e ícones: cópia salva.
-const CACHE = "rbc-project-v1";
+const CACHE = "rbc-project-v2";
 const ARQUIVOS = ["./","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","instalar.js","nucleo.js","app.js","app.css","archivo.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, {cache:"reload"}))))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

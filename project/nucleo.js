@@ -22,7 +22,7 @@ function interpretar(texto, hoje = hojeStr()) {
   const h = dn(hoje);
   const tira = (re, fn) => { let ok = false; s = s.replace(re, (...a) => { if (ok && !re.global) return a[0]; const v = fn(...a); if (v === false) return a[0]; ok = true; return " "; }); return ok; };
   tira(/(?<=\s)#([\p{L}\d_-]+)/gu, (_, t) => { r.tags.push(t.toLowerCase()); });
-  tira(/(?<=\s)@([\p{L}][\p{L}\d_.-]*)/u, (_, q) => { r.quem = q.replace(/[_.]+$/, "").replace(/_/g, " "); });
+  tira(/(?<=\s)@([\p{L}][\p{L}\d_.-]*)/u, (_, q) => { r.quem = q.replace(/[_.]+$/, "").replace(/_/g, " "); r.quem = r.quem[0].toUpperCase() + r.quem.slice(1); });
   tira(/R\$\s*((?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?)(?:\s*(mil))?/iu, (_, v, m) => { r.custo = parseFloat(v.replace(/\./g, "").replace(",", ".")) * (m ? 1000 : 1); });
   tira(/(?<=\s)(!alta|!!+|!urgente)(?=\s)/iu, () => { r.urgente = true; });
   if (new RegExp(INI + "urgente" + FIM, "iu").test(s)) r.urgente = true;
@@ -53,6 +53,16 @@ function interpretar(texto, hoje = hojeStr()) {
   return r;
 }
 
+/* ---------- 1b. Maiúsculas automáticas ---------- */
+const ABREV = /(^|[\s(])(sr|sra|srs|dr|dra|prof|profa|av|ex|obs|etc|pág|pag|vol|art|tel|cel|no|nº|un|cx|min|máx|máx|aprox|ltda|cia|jr|v|vs|p)\.\s+$/iu;
+function deveMaiuscula(antes) {            // o texto da linha até o cursor pede letra maiúscula?
+  if (/^[\s\-*•–"“'(\[\]]*$/.test(antes) || /^\s*\d{1,2}[.)]\s+$/.test(antes)) return true;
+  return /[.!?…]["”')\]]*\s+$/.test(antes) && !ABREV.test(antes);
+}
+function frases(s) {                       // arruma as maiúsculas de um texto pronto
+  return String(s).split("\n").map(l => { let o = ""; for (const c of l) o += /\p{Ll}/u.test(c) && deveMaiuscula(o) ? c.toUpperCase() : c; return o; }).join("\n");
+}
+
 /* ---------- 2. Texto vira projeto ---------- */
 const NAO_VERBO = new Set("lugar celular par mar ar bar lar familiar hospitalar escolar similar particular regular popular militar auxiliar mulher qualquer poder prazer dever caráter carater líder lider ser ter ir vir elixir".split(" "));
 function pareceAcao(l) {
@@ -73,7 +83,7 @@ function textoEmProjeto(titulo, texto, hoje = hojeStr()) {
     if (/:$/.test(l) && l.length < 60) { fase = l.replace(/^([-*•–]|\d{1,2}[.)])\s*/, "").replace(/:$/, ""); continue; }
     const lst = listado(l), p = interpretar(l.replace(/^([-*•–☐☑✓]|\d{1,2}[.)]|\[.?\])\s*/, ""), hoje);
     if (!p.texto) continue;
-    const t = novaTarefa(p.texto.replace(/[.;]$/, ""), p.ini || ds(cursor));
+    const t = novaTarefa(frases(p.texto.replace(/[.;]$/, "")), p.ini || ds(cursor));
     t.dur = p.dur || 2; t.quem = p.quem; t.custo = p.custo; t.fase = fase; t.usar = lst || pareceAcao(p.texto) || !!p.ini || !!p.quem;
     if (p.urgente) t.g = t.u = 5;
     if (!p.ini && ant && t.usar) t.dep = [ant.id];
@@ -220,4 +230,4 @@ function validarDesenho(o) {
 }
 const csv = p => "\ufeff" + [["O quê", "Por quê", "Onde", "Início", "Fim", "Quem", "Como", "Quanto (R$)", "Situação", "GUT"], ...p.tarefas.map(t => [t.t, t.porque, t.onde, t.ini.split("-").reverse().join("/"), ds(fimDe(t)).split("-").reverse().join("/"), t.quem, t.como, String(t.custo || 0).replace(".", ","), { fazer: "A fazer", fazendo: "Fazendo", feito: "Feito" }[t.col], t.g * t.u * t.te])]
   .map(l => l.map(c => `"${String(c).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`).join(";")).join("\r\n");
-if (typeof module !== "undefined") module.exports = { dn, ds, hojeStr, interpretar, textoEmProjeto, novaTarefa, novoProjeto, ordem, criaCirculo, cascata, critico, resumo, prever, alertas, cruzarSwot, parecidas, ajustarForma, validarProjeto, validarDesenho, csv, fimDe };
+if (typeof module !== "undefined") module.exports = { dn, ds, hojeStr, interpretar, textoEmProjeto, novaTarefa, novoProjeto, ordem, criaCirculo, cascata, critico, resumo, prever, alertas, cruzarSwot, parecidas, ajustarForma, validarProjeto, validarDesenho, csv, fimDe, deveMaiuscula, frases };
