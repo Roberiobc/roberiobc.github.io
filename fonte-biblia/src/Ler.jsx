@@ -12,7 +12,7 @@ import { doOnline, ONLINE } from "./catalogo";
 import { getCap, motivo } from "./online";
 import { Credito } from "./Credito";
 import { abrirCartao } from "./CartaoVerso.jsx";
-import { Chamada, mostrarRodape, Rodape, versosComNota } from "./Mestres";
+import { Chamada, mostrarRodape, Rodape, SobreCapitulo, versosComNota } from "./Mestres";
 
 export const abrirEstudo = (b, c, v, ver, foco) => abrirPainel("Estudo · " + refTxt(b, c, v), <Estudo {...{ b, c, v, ver, foco }} />);
 export async function trocarVersao(id) {
@@ -121,7 +121,7 @@ function Capitulo({ b, c, bib, versao, E, v0 = 0, seq, continuo, aoVer }) {
         </div>}
       </div>;
     })}
-  </article><Rodape M={E && E.M} b={b} c={c} />{continuo && <div className="acoes fim-cap"><button className={"btn ghost peq" + (feito ? " lido-ok" : "")} onClick={() => avisarMedalhas(marcarCapitulo(b, c, !feito))}>{feito ? "✓ " + refTxt(b, c) + " lido" : "Marcar " + refTxt(b, c) + " como lido"}</button></div>}</>;
+  </article><SobreCapitulo C={E && E.C} b={b} c={c} /><Rodape M={E && E.M} b={b} c={c} />{continuo && <div className="acoes fim-cap"><button className={"btn ghost peq" + (feito ? " lido-ok" : "")} onClick={() => avisarMedalhas(marcarCapitulo(b, c, !feito))}>{feito ? "✓ " + refTxt(b, c) + " lido" : "Marcar " + refTxt(b, c) + " como lido"}</button></div>}</>;
 }
 
 export default function Ler({ op, seq }) {
@@ -161,7 +161,7 @@ export default function Ler({ op, seq }) {
       <button className="chip" onClick={() => setFoco(true)}><Ic n="foco" />Concentração</button>
       <button className="chip" onClick={() => ir("apresentar", { tipo: "b", b, c, v: 1, ver: versao })}><Ic n="tela" />Apresentar</button>
       <button className="chip" aria-pressed={!!continua} onClick={() => { prefs.continua = !continua; salvarPrefs(); aviso(prefs.continua ? "Leitura contínua: o próximo capítulo aparece ao rolar" : "Leitura por capítulo"); }}><Ic n="seguir" />Contínua</button>
-      <button className="chip" aria-pressed={mostrarRodape()} onClick={() => { prefs.rodape = !mostrarRodape(); salvarPrefs(); aviso(prefs.rodape ? "Notas de rodapé no fim dos capítulos que têm nota" : "Notas de rodapé escondidas"); }}><Ic n="estudo" />Notas</button></div>
+      <button className="chip" aria-pressed={mostrarRodape()} onClick={() => { prefs.rodape = !mostrarRodape(); salvarPrefs(); aviso(prefs.rodape ? "Explicação e notas no fim do capítulo" : "Explicação e notas escondidas"); }}><Ic n="estudo" />Notas</button></div>
     {foco && <button className="sair-foco" onClick={() => setFoco(false)}>Sair da concentração</button>}
     <div onTouchStart={e => { toque.current = [e.touches[0].clientX, e.touches[0].clientY]; }}
       onTouchEnd={e => { const dx = e.changedTouches[0].clientX - toque.current[0], dy = e.changedTouches[0].clientY - toque.current[1]; if (Math.abs(dx) > 90 && Math.abs(dy) < 50) passo(dx < 0 ? 1 : -1); }}>

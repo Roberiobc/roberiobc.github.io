@@ -23,8 +23,8 @@ export async function removerVersao(id) {
 }
 export async function getEstudo() {
   if (ESTUDO) return ESTUDO;
-  const [S, N, T, M] = await Promise.all([getJSON("data/study/strong.json"), getJSON("data/study/notes.json"), getJSON("data/study/tradicao.json").catch(() => ({ v: {} })), getJSON("data/study/mestres.json").catch(() => ({ autores: {}, v: {} }))]);
-  return (ESTUDO = { S, D: N.dispensacoes, N: N.versiculos, T: T.v, M });
+  const [S, N, T, M, C] = await Promise.all([getJSON("data/study/strong.json"), getJSON("data/study/notes.json"), getJSON("data/study/tradicao.json").catch(() => ({ v: {} })), getJSON("data/study/mestres.json").catch(() => ({ autores: {}, v: {} })), getJSON("data/study/capitulos.json").catch(() => ({}))]);
+  return (ESTUDO = { S, D: N.dispensacoes, N: N.versiculos, T: T.v, M, C });
 }
 export const nomeLivro = b => META[b][0];
 export const abrevLivro = b => META[b][1];

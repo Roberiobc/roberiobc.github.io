@@ -10,7 +10,7 @@ import { doOnline } from "./catalogo";
 import { Credito } from "./Credito";
 import Nota from "./Nota.jsx";
 import { busca } from "./Buscar.jsx";
-import { AplicacaoPratica, ContextoHistorico, Referencias } from "./EstudoExtras";
+import { AplicacaoPratica, ComentarioCapitulo, ContextoHistorico, Referencias } from "./EstudoExtras";
 import { CompararVerso } from "./Comparar.jsx";
 import { SecaoMestres } from "./Mestres";
 const IDIOMA = { "hebraico": ["he", "rtl"], "aramaico": ["arc", "rtl"], "grego koiné": ["grc", "ltr"] };
@@ -38,6 +38,7 @@ export default function Estudo({ b, c, v, ver, foco }) {
     <section className="sec s-texto"><span className="etiqueta">Texto bíblico explícito</span><blockquote>{texto}</blockquote>
       <p className="fonte">{ref} · {versaoInfo(vid).nome} ({doOnline(vid) ? "online" : versaoInfo(vid).licenca.toLowerCase()})</p><Credito ids={[vid]} texto={bib.cred} />
       <div className="acoes"><button className="btn ghost peq" onClick={() => copiar(`${ref} (${sigla(vid)}) — ${texto}`, "Versículo copiado")}>Copiar versículo</button><button className="btn ghost peq" onClick={() => abrirPainel("Versões · " + ref, <CompararVerso {...{ b, c, v }} />)}>Comparar versões</button><button className="btn ghost peq" onClick={() => lerEm(b, c, v)}>Abrir capítulo</button></div></section>
+    <ComentarioCapitulo C={E.C} b={b} c={c} />
     <section className="sec s-lex"><span className="etiqueta">Exegese lexical · línguas originais</span>
       <p className="suave" style={{ fontSize: ".84rem" }}>Formato do léxico de Strong (domínio público): termo original, transliteração, fonética em português, código, classe gramatical e significado literal. <b>RR</b> = som gutural (ח/χ); letras maiúsculas = sílaba tônica.</p>
       {foco && E.S[foco] && !diretos.includes(foco) && <><h3 className="sub">Palavra tocada</h3><CartaoLex code={foco} S={E.S} foco /></>}
@@ -46,12 +47,12 @@ export default function Estudo({ b, c, v, ver, foco }) {
       {sug.length > 0 && <details className="suger"><summary>Termos-chave relacionados ({sug.length}) — correspondência indicativa</summary><p className="suave" style={{ fontSize: ".8rem" }}>Sugestões por palavra em português; confirme no texto original antes de concluir.</p>{sug.map(x => <CartaoLex key={x} code={x} S={E.S} />)}</details>}
       <div className="acoes"><button className="btn ghost peq" onClick={abrirLexico}>Abrir léxico completo</button></div></section>
     <Referencias {...{ b, c, v }} ver={doOnline(vid) ? prefs.versao : vid} />
-    <ContextoHistorico {...{ b, c, v }} />
+    <ContextoHistorico {...{ b, c, v, texto }} />
     <section className="sec s-teo"><span className="etiqueta">Nota teológica</span>
       <p className="aviso-teo">Isto é <b>interpretação</b>, não texto bíblico. Fontes de domínio público (Scofield, Darby, Bullinger). Outras tradições leem de modo diferente: confira sempre o texto.</p>
       <div className="disp"><h4>Dispensação neste trecho: {disp.nome}</h4><dl><dt>Responsabilidade</dt><dd>{disp.resp}</dd><dt>Falha</dt><dd>{disp.falha}</dd><dt>Juízo</dt><dd>{disp.juizo}</dd></dl>
         <p className="suave" style={{ fontSize: ".76rem", marginTop: 6 }}>Esquema clássico de sete dispensações (síntese). Os limites são aproximados.</p></div>
-      {nota ? <div className="nota-teo"><div className="fonte">{nota.f}</div><p>{nota.n}</p></div> : <p className="suave" style={{ marginTop: 8 }}>Nota específica: <b>estudo ainda não disponível</b> para este versículo.</p>}</section>
+      {nota ? <div className="nota-teo"><div className="fonte">{nota.f}</div><p>{nota.n}</p></div> : <p className="suave" style={{ marginTop: 8 }}>Este versículo não tem nota própria nesta seção. {E.M && E.M.v[chave] ? "Veja abaixo a dos mestres da Palavra." : "Veja o comentário do capítulo, no começo do estudo."}</p>}</section>
     <SecaoMestres M={E.M} k={chave} />
     {trad.length > 0 && <section className="sec s-trad"><span className="etiqueta">Vozes da tradição · pais e mestres da Igreja</span>
       <p className="aviso-teo">Trechos de comentaristas antigos (séc. II–XI) de domínio público, com autor, obra e link da fonte. A tradução para o português é <b>livre e resumida</b> a partir do inglês; confira sempre a fonte. São leituras históricas, não texto bíblico.</p>

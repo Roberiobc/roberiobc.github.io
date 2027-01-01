@@ -24,7 +24,12 @@ export function Rodape({ M, b, c }: { M?: Mestres; b: number; c: number }) {
 export function SecaoMestres({ M, k }: { M?: Mestres; k: string }) {
   const l = M && M.v[k]; if (!M || !l) return null; const quem = [...new Set(l.map(n => n.a))];
   return <section className="sec s-mestres"><span className="etiqueta">Mestres da Palavra · exegese e hermenêutica</span>
-    <p className="aviso-teo">Isto é <b>interpretação</b>, não texto bíblico. Obras em domínio público, em tradução <b>livre e resumida</b> do inglês. Confira sempre o texto e a fonte.</p>
+    <p className="aviso-teo">Isto é <b>interpretação</b>, não texto bíblico. Obras em domínio público ou de licença aberta, em tradução <b>livre e resumida</b> do inglês. Confira sempre o texto e a fonte.</p>
     {porTipo(l).map((n, i) => <Item key={i} n={n} vida={M.autores[n.a].vida} />)}
     <details className="suger"><summary>Quem {quem.length > 1 ? "são os autores" : "é o autor"}</summary>{quem.map(a => <p key={a} className="suave"><b>{a}</b> ({M.autores[a].vida}). {M.autores[a].bio}</p>)}</details></section>;
+}
+// Explicação do capítulo, no fim da leitura. Existe para os 1.189 capítulos.
+export function SobreCapitulo({ C, b, c }: { C?: Record<string, string>; b: number; c: number }) {
+  const t = C && C[`${b}.${c}`]; if (!t || !mostrarRodape()) return null;
+  return <aside className="sobre-cap" aria-label={"Entenda " + refTxt(b, c)}><h3>Entenda o capítulo</h3><p>{t}</p><small>Síntese editorial do app</small></aside>;
 }

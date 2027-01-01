@@ -22,7 +22,10 @@ export default function Inicio() {
     <div className="atalhos">
       <button className="atalho cont" onClick={() => lerEm(prefs.b, prefs.c)}><Ic n="livro" /><small>Continuar leitura</small><b>{refTxt(prefs.b, prefs.c)}</b></button>
       <button className="atalho harp" onClick={() => ir("harpa")}><Ic n="harpa" /><small>Harpa Cristã</small><b>640 hinos</b></button>
-      <button className="atalho estu" onClick={() => ir("estudos")}><Ic n="estudo" /><small>Estudos bíblicos</small><b>Assuntos, mapas e dicionário</b></button>
+      <button className="atalho" onClick={() => ir("estudos", { aba: "dicionario" })}><Ic n="dic" /><small>De A a Z</small><b>Dicionário da Bíblia</b></button>
+      <button className="atalho" onClick={() => ir("estudos", { aba: "lugares" })}><Ic n="mapa" /><small>Lugares e viagens</small><b>Mapas bíblicos</b></button>
+      <button className="atalho" onClick={() => ir("estudos", { aba: "arqueologia" })}><Ic n="vaso" /><small>Descobertas e fotos</small><b>Arqueologia</b></button>
+      <button className="atalho" onClick={() => ir("estudos")}><Ic n="estudo" /><small>Estudos bíblicos</small><b>Assuntos e mais</b></button>
     </div>
     <button className="plano-inicio" onClick={() => ir("plano")}>
       <span className="anel mini" style={{ "--p": R.pct }}><span>{R.pct}%</span></span>

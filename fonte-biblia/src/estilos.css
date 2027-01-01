@@ -550,3 +550,15 @@ body.foco .rodape-notas,body.foco .chamada{display:none}
 .rede-whatsapp{background:#0b7a3e}.rede-instagram{background:#b3246e}.rede-facebook{background:#1559c0}.rede-tiktok{background:#111;border:1px solid #777}
 .cv-dica{font-size:.86rem;margin:8px 0}
 @media(min-width:760px){.cartao-v{grid-template-columns:auto 1fr;align-items:start;gap:24px}.cartao-v canvas{max-height:66dvh;max-width:44vw}}
+/* 3.5: dicionário, mapas com viagens, arqueologia e explicação do capítulo */
+.atalhos .atalho b{overflow-wrap:anywhere}
+.letras{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.letras button{min-width:42px;min-height:42px;padding:0 10px;border-radius:10px;border:1px solid var(--linha);background:var(--card);color:inherit;font:inherit;font-weight:700}.letras button[aria-pressed="true"]{background:var(--ouro);color:#04163f;border-color:var(--ouro)}
+.foto{margin:8px 0}.foto img{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:12px;background:var(--linha);min-height:120px}.foto figcaption{font-size:.74rem;color:var(--suave);margin-top:4px;overflow-wrap:anywhere}
+@media(min-width:760px){.foto{float:right;width:300px;margin:4px 0 8px 16px}.verb{overflow:hidden}}
+.debate{font-weight:700;font-size:.86rem;color:#8a4b00;background:#fff3d6;border-radius:8px;padding:6px 10px}
+.caixa-mapa{position:relative;margin:8px auto 0}.mapa.solto{touch-action:none;cursor:grab}.mapa .rio{fill:none;stroke:#7fb2d9;stroke-linejoin:round}.mapa .rota{fill:none;stroke:#c0392b;stroke-linejoin:round;stroke-linecap:round}
+.zoom{display:flex;align-items:center;gap:8px;margin:8px 0}.zoom span{flex:1}.rotas{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.rotas .chip{flex:none}.s-cap{border-left:5px solid #8a5a00}.s-cap .etiqueta{background:#8a5a00;color:#fff}.zoom button{width:44px;height:44px;border-radius:12px;border:1px solid #b39b6a;background:#fff;color:#04163f;font-size:1.5rem;font-weight:700;line-height:1}.zoom button:disabled{opacity:.45}
+.rota-txt ol{margin:8px 0 10px;padding-left:22px;columns:2;column-gap:20px}.rota-txt li{break-inside:avoid;padding:3px 0}.obras{margin:6px 0;padding-left:20px}
+.sobre-cap{border:1px solid var(--linha);border-left:5px solid var(--ouro);border-radius:14px;background:var(--card);padding:12px 14px;margin:16px 0}.sobre-cap h3{font-size:1.02rem;margin:0 0 4px}.sobre-cap p{margin:0 0 4px}.sobre-cap small{color:var(--suave)}
+.dic-v p{margin:4px 0 6px}
+[data-theme="contraste"] .debate{background:#000;color:#ffff66;border:1px solid #ffff66}
