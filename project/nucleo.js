@@ -94,10 +94,13 @@ function textoEmProjeto(titulo, texto, hoje = hojeStr()) {
   return { nome: nome.slice(0, 80), tarefas };
 }
 function novaTarefa(t = "", ini = hojeStr()) {
-  return { id: uid(), t, col: "fazer", ini, dur: 1, dep: [], quem: "", onde: "", porque: "", como: "", custo: 0, g: 3, u: 3, te: 3, fase: "" };
+  return { id: uid(), t, col: "fazer", ini, dur: 1, dep: [], quem: "", onde: "", porque: "", como: "", custo: 0, g: 3, u: 3, te: 3, fase: "", li: "", cor: "", emo: "", desc: "", etq: [], ck: [] };
 }
+const COLUNAS = () => [{ id: "fazer", n: "A fazer", cor: "#0b4fb3", tipo: "fazer", lim: 0 }, { id: "fazendo", n: "Fazendo", cor: "#f58a2c", tipo: "fazendo", lim: 0 }, { id: "feito", n: "Feito", cor: "#166b38", tipo: "feito", lim: 0 }];
+const ETIQUETAS = () => [["urgente", "Urgente", "#b3261e"], ["importante", "Importante", "#f58a2c"], ["aguardando", "Aguardando", "#5b2bb5"], ["cliente", "Cliente", "#0b4fb3"], ["equipe", "Equipe", "#166b38"], ["ideia", "Ideia", "#ffdc52"]].map(([id, n, cor]) => ({ id, n, cor }));
+function arrumaProjeto(p) { if (!Array.isArray(p.cols) || !p.cols.length) p.cols = COLUNAS(); for (const c of COLUNAS()) if (!p.cols.some(x => x.tipo === c.tipo)) p.cols.push({ ...c, id: p.cols.some(x => x.id === c.id) ? uid() : c.id }); p.etq ||= ETIQUETAS(); p.fundo ||= ""; return p; }
 function novoProjeto(nome, tarefas = []) {
-  return { id: uid(), nome, objetivo: "", cor: "#0b4fb3", criado: Date.now(), mod: Date.now(), tarefas,
+  return { id: uid(), nome, objetivo: "", cor: "#0b4fb3", fundo: "", cols: COLUNAS(), etq: ETIQUETAS(), criado: Date.now(), mod: Date.now(), tarefas,
     espinha: { efeito: "", c: { "Método": [], "Máquina": [], "Mão de obra": [], "Material": [], "Medida": [], "Meio ambiente": [] } },
     porques: { problema: "", p: ["", "", "", "", ""] }, swot: { f: [], q: [], o: [], a: [] }, pdca: { p: [], d: [], c: [], a: [] } };
 }
@@ -223,7 +226,10 @@ function validarProjeto(o, novoId = false) {
   if (!novoId) p.id = idOk(o.id); p.objetivo = tx(o.objetivo, 500); p.cor = corOk(o.cor, p.cor); p.criado = nu(o.criado, 0, 9e15, Date.now()); p.mod = nu(o.mod, 0, 9e15, Date.now());
   p.tarefas = arr(o.tarefas, 1000).filter(t => t && typeof t === "object").map(t => { const n = novaTarefa(tx(t.t, 200) || "Tarefa", ehData(t.ini) ? t.ini : hojeStr()); n.id = idOk(t.id);
     n.col = ["fazer", "fazendo", "feito"].includes(t.col) ? t.col : "fazer"; n.dur = Math.round(nu(t.dur, 1, 999, 1)); n.dep = arr(t.dep, 50).filter(d => typeof d === "string"); n.custo = nu(t.custo, 0, 1e12, 0);
-    for (const k of ["quem", "onde", "porque", "como", "fase"]) n[k] = tx(t[k], 300); for (const k of ["g", "u", "te"]) n[k] = Math.round(nu(t[k], 1, 5, 3)); return n; });
+    for (const k of ["quem", "onde", "porque", "como", "fase"]) n[k] = tx(t[k], 300); for (const k of ["g", "u", "te"]) n[k] = Math.round(nu(t[k], 1, 5, 3));
+    n.li = typeof t.li === "string" ? t.li.slice(0, 40) : ""; n.cor = corOk(t.cor, ""); n.emo = /^[\p{Extended_Pictographic}\u200d\ufe0f\u{1f3fb}-\u{1f3ff}]{1,12}$/u.test(t.emo) ? t.emo : ""; n.desc = tx(t.desc, 5e6); n.etq = arr(t.etq, 30).filter(x => typeof x === "string"); n.ck = arr(t.ck, 200).filter(x => x && tx(x.t)).map(x => ({ id: idOk(x.id), t: tx(x.t, 200), ok: !!x.ok })); return n; });
+  p.fundo = corOk(o.fundo, "") || (/^g:[a-z]{2,12}$/.test(o.fundo) ? o.fundo : ""); p.cols = arr(o.cols, 12).filter(c => c && typeof c === "object").map(c => ({ id: idOk(c.id), n: tx(c.n, 40) || "Lista", cor: corOk(c.cor, "#0b4fb3"), tipo: ["fazer", "fazendo", "feito"].includes(c.tipo) ? c.tipo : "fazer", lim: Math.round(nu(c.lim, 0, 99, 0)) }));
+  p.etq = Array.isArray(o.etq) ? arr(o.etq, 40).filter(e => e && tx(e.n)).map(e => ({ id: idOk(e.id), n: tx(e.n, 24), cor: corOk(e.cor, "#5f6980") })) : ETIQUETAS(); arrumaProjeto(p);
   const ids = new Set(p.tarefas.map(t => t.id)); p.tarefas.forEach(t => t.dep = t.dep.filter(d => ids.has(d) && d !== t.id)); if (!ordem(p.tarefas)) p.tarefas.forEach(t => t.dep = []);
   const e = o.espinha || {}; p.espinha.efeito = tx(e.efeito, 200); for (const k in p.espinha.c) p.espinha.c[k] = itens(e.c && e.c[k]);
   const q = o.porques || {}; p.porques.problema = tx(q.problema, 300); p.porques.p = p.porques.p.map((_, i) => tx(arr(q.p, 5)[i], 300));
@@ -237,4 +243,4 @@ function validarDesenho(o) {
 }
 const csv = p => "\ufeff" + [["O quê", "Por quê", "Onde", "Início", "Fim", "Quem", "Como", "Quanto (R$)", "Situação", "GUT"], ...p.tarefas.map(t => [t.t, t.porque, t.onde, t.ini.split("-").reverse().join("/"), ds(fimDe(t)).split("-").reverse().join("/"), t.quem, t.como, String(t.custo || 0).replace(".", ","), { fazer: "A fazer", fazendo: "Fazendo", feito: "Feito" }[t.col], t.g * t.u * t.te])]
   .map(l => l.map(c => `"${String(c).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`).join(";")).join("\r\n");
-if (typeof module !== "undefined") module.exports = { dn, ds, hojeStr, interpretar, textoEmProjeto, novaTarefa, novoProjeto, ordem, criaCirculo, cascata, critico, resumo, prever, alertas, cruzarSwot, parecidas, ajustarForma, validarProjeto, validarDesenho, csv, fimDe, deveMaiuscula, frases, hexDe, contraste, letraPara };
+if (typeof module !== "undefined") module.exports = { dn, ds, hojeStr, interpretar, textoEmProjeto, novaTarefa, novoProjeto, ordem, criaCirculo, cascata, critico, resumo, prever, alertas, cruzarSwot, parecidas, ajustarForma, validarProjeto, validarDesenho, csv, fimDe, deveMaiuscula, frases, hexDe, contraste, letraPara, arrumaProjeto };
