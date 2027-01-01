@@ -1,7 +1,7 @@
 {
  "name": "RBC_Meus Gastos",
  "short_name": "Meus Gastos",
- "description": "Gestão financeira pessoal com gráficos 3D, lançamentos fixos e plano de quitação de dívidas.",
+ "description": "Organize entradas, saídas e contas fixas e monte um plano para quitar dívidas. Grátis, sem cadastro, e seus dados ficam só no seu aparelho.",
  "lang": "pt-BR",
  "start_url": "./",
  "scope": "./",
