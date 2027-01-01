@@ -21,9 +21,11 @@ jobs:
       - name: Gravar as páginas geradas
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A index.html 404.html solucoes sitemap.xml robots.txt
           git diff --cached --quiet && exit 0
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Site: páginas atualizadas"
+          git commit -m "Site: páginas atualizadas"
           git pull --rebase origin main
           git push
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
