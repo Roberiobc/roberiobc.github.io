@@ -1,0 +1,29 @@
+name: Publicar site
+on:
+  push:
+    branches: [main]
+    paths: ["fonte-site/**", "site/**", ".github/workflows/publicar-site.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: publicar-site
+  cancel-in-progress: true
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node fonte-site/gerar.mjs
+      - name: Gravar as páginas geradas
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git add -A index.html 404.html solucoes sitemap.xml robots.txt
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Site: páginas atualizadas"
+          git pull --rebase origin main
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
