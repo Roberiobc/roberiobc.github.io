@@ -1,7 +1,7 @@
 {
   "name": "RBC_Calc. Margem%",
   "short_name": "RBC_Calc",
-  "description": "Calculadora de preço, margem e desconto.",
+  "description": "Calcule preço de venda, margem e desconto máximo na hora. Grátis, sem cadastro e funciona sem internet. Feito para drogarias e varejo.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
