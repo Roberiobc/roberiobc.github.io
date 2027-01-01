@@ -14,7 +14,7 @@ function useLargo(q: string) { const [v, set] = useState(() => matchMedia(q).mat
 
 export default function App() {
   const { tela, ir, tema, menu, porMenu, aviso, carregar } = useLoja();
-  const largo = useLargo("(min-width: 1280px)");
+  const largo = useLargo("(min-width: 1400px)");
   const [inst, setInst] = useState(() => !!window.RBCInstalar && !window.RBCInstalar.instalado());
   const { needRefresh: [nova, setNova], updateServiceWorker } = useRegisterSW();
   useEffect(() => { carregar(); const f = () => setInst(false); addEventListener("appinstalled", f); return () => removeEventListener("appinstalled", f); }, []);
