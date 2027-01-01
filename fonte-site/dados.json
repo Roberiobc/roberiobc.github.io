@@ -1,0 +1,282 @@
+{
+  "site": "https://roberiobc.github.io/",
+  "contato": {
+    "whatsapp": "5511959445883",
+    "whatsappVisivel": "(11) 95944-5883",
+    "email": "roberiobc@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/roberiocavalcante-1365301b8",
+    "foto": ""
+  },
+  "categorias": [
+    {
+      "id": "comercial",
+      "nome": "Gestão comercial",
+      "texto": "Preço, margem e desconto decididos com conta feita, não no palpite."
+    },
+    {
+      "id": "operacional",
+      "nome": "Gestão operacional",
+      "texto": "Padrão de loja, rotina de visita e apoio ao atendimento no balcão."
+    },
+    {
+      "id": "indicadores",
+      "nome": "Inteligência de indicadores",
+      "texto": "Metas e resultados lidos por loja, por equipe e por período."
+    },
+    {
+      "id": "produtividade",
+      "nome": "Controle e produtividade",
+      "texto": "Planos que saem do papel e contas que ficam em ordem."
+    },
+    {
+      "id": "personalizados",
+      "nome": "Aplicativos personalizados",
+      "texto": "Quando a ferramenta pronta não cabe na sua rotina."
+    }
+  ],
+  "solucoes": [
+    {
+      "pasta": "calc-margem",
+      "categoria": "comercial",
+      "nome": "RBC_Calc. Margem%",
+      "chamada": "Saiba até onde dar desconto sem perder dinheiro.",
+      "descricao": "Digite o custo e veja na hora o preço certo, o lucro por unidade e o desconto máximo que a sua margem aguenta.",
+      "problema": "Desconto dado no impulso consome a margem, e quase sempre isso só aparece no fechamento do mês.",
+      "funcoes": [
+        [
+          "Preço certo desde o custo",
+          "Informe o custo e a margem que você quer. O app devolve o preço de venda, o lucro por unidade e o markup."
+        ],
+        [
+          "Desconto com limite",
+          "Defina a margem mínima que aceita e veja o desconto máximo antes de fechar a negociação."
+        ],
+        [
+          "Margem real do que já está à venda",
+          "Digite custo e preço e descubra quanto sobra de verdade em cada item."
+        ],
+        [
+          "Pronto para compartilhar",
+          "Envie o cálculo para o comprador ou para a equipe direto do app."
+        ]
+      ],
+      "publico": "Gestores, compradores e equipes comerciais do varejo",
+      "telas": [
+        [
+          "calc-margem-1",
+          "Tela do RBC_Calc. Margem% com custo de R$ 18,90, margem de 35% e preço de venda de R$ 29,08"
+        ],
+        [
+          "calc-margem-2",
+          "Simulação de desconto com nova margem, lucro por unidade e desconto máximo"
+        ]
+      ],
+      "seo": "Calcule preço de venda, margem e desconto máximo na hora. Grátis, sem cadastro e funciona sem internet. Feito para drogarias e varejo.",
+      "cena": "O cliente pede desconto. Em vez de chutar, você abre o celular e responde com o número na mão.",
+      "dados": "Em lugar nenhum. Nada do que você digita é salvo ou enviado."
+    },
+    {
+      "pasta": "check-loja",
+      "categoria": "operacional",
+      "nome": "RBC_Check Loja",
+      "chamada": "Saia de cada visita com nota, prioridade e compromisso assinado.",
+      "descricao": "Um checklist de 46 itens vira duas notas, organização e vendas, e mostra em um mapa quais lojas precisam de você primeiro.",
+      "problema": "Visita sem registro vira conversa de corredor: nada fica combinado e a próxima visita recomeça do zero.",
+      "funcoes": [
+        [
+          "O mesmo critério para todas as lojas",
+          "São 28 itens de organização e 18 de vendas, cada um com o peso que tem na operação."
+        ],
+        [
+          "Mapa que mostra onde ir primeiro",
+          "As lojas aparecem em quatro quadros, de \"Em desenvolvimento\" a \"Excelência\"."
+        ],
+        [
+          "Combinado que não se perde",
+          "Plano de ação e assinatura do gestor ficam registrados na própria visita."
+        ],
+        [
+          "Evolução em Excel",
+          "Baixe o histórico e acompanhe se a loja melhorou de uma visita para outra."
+        ]
+      ],
+      "publico": "Supervisores, gerentes regionais e distritais",
+      "telas": [
+        [
+          "check-loja-1",
+          "Mapa com seis lojas de exemplo distribuídas em quatro quadros de desempenho"
+        ],
+        [
+          "check-loja-2",
+          "Checklist da visita com respostas Boa, Regular e Ruim"
+        ]
+      ],
+      "seo": "Checklist de visita à loja com nota de organização e vendas, mapa das lojas, plano de ação e assinatura. Grátis, sem cadastro e funciona sem internet.",
+      "cena": "Você chega, faz o check-in e percorre a loja com o celular na mão. Na saída, o gestor assina na tela e sabe o que corrigir até a próxima visita.",
+      "dados": "As visitas ficam salvas somente no seu aparelho. Baixe o histórico em Excel para guardar uma cópia."
+    },
+    {
+      "pasta": "calc-farma",
+      "categoria": "operacional",
+      "nome": "RBC_Calc Farma",
+      "chamada": "Quantas caixas levar? A resposta certa, ainda no balcão.",
+      "descricao": "Informe a dose, a frequência e os dias. O app diz quantas caixas ou frascos levar, quanto sobra e em que dia o tratamento termina.",
+      "problema": "Conta feita de cabeça no balcão gera sobra, falta de medicamento no meio do tratamento e cliente que volta insatisfeito.",
+      "funcoes": [
+        [
+          "Vai além do comprimido",
+          "Calcula também gotas, líquidos, supositórios, injetáveis e jatos, cada um do seu jeito."
+        ],
+        [
+          "Conta aberta, cliente seguro",
+          "Mostra como chegou ao resultado, a sobra e o último dia do tratamento."
+        ],
+        [
+          "Data para repor o uso contínuo",
+          "Indica quando o medicamento acaba, para o cliente voltar antes de ficar sem."
+        ],
+        [
+          "Resumo no celular do cliente",
+          "Envie o cálculo na hora e guarde no histórico."
+        ]
+      ],
+      "publico": "Farmacêuticos, balconistas e gestores de drogarias",
+      "telas": [
+        [
+          "calc-farma-2",
+          "Resultado indicando duas caixas de 20 comprimidos, com sobra e último dia do tratamento"
+        ],
+        [
+          "calc-farma-1",
+          "Escolha da forma de uso, da dose e da frequência"
+        ]
+      ],
+      "seo": "Calcule quantas caixas ou frascos o tratamento precisa: comprimidos, gotas, líquidos, injetáveis e mais. Grátis, sem cadastro e sem internet.",
+      "cena": "Um comprimido de 8 em 8 horas, por 10 dias, em caixa com 20. Quantas caixas? Duas, e sobram 10 comprimidos. O app mostra a conta para o cliente ver.",
+      "dados": "O histórico fica no seu aparelho. O app orienta a não registrar o nome do cliente.",
+      "aviso": "Confira sempre com a receita. A conferência final é do farmacêutico."
+    },
+    {
+      "pasta": "project",
+      "categoria": "produtividade",
+      "nome": "RBC_Project",
+      "chamada": "Tire o plano do caderno e dê a ele dono, prazo e andamento.",
+      "descricao": "Escreva a lista do jeito que vier à cabeça. O app monta as tarefas, a ordem e as datas para você só conferir.",
+      "problema": "O plano nasce na reunião e morre no caderno, sem responsável, sem data e sem ninguém acompanhando.",
+      "funcoes": [
+        [
+          "De lista a projeto",
+          "O app lê o que você escreveu e sugere tarefas, sequência e prazos."
+        ],
+        [
+          "O atraso aparece antes de virar problema",
+          "No cronograma (Gantt), você vê qual tarefa empurra o projeto inteiro."
+        ],
+        [
+          "5W2H, SWOT e espinha de peixe prontos",
+          "As ferramentas de gestão ficam no mesmo lugar em que as tarefas andam."
+        ],
+        [
+          "Notas e desenhos juntos",
+          "Rabisque um layout ou um fluxo ao lado da ideia que o originou."
+        ]
+      ],
+      "publico": "Gestores, equipes e profissionais com projetos em andamento",
+      "pago": true,
+      "largo": true,
+      "telas": [
+        [
+          "project-2",
+          "Cronograma em barras de um projeto de treinamento de equipe"
+        ],
+        [
+          "project-1",
+          "Quadro do projeto com as colunas A fazer, Fazendo e Feito"
+        ]
+      ],
+      "seo": "Transforme anotações em projetos com quadro, cronograma Gantt, 5W2H, SWOT e espinha de peixe. Grátis para começar, sem cadastro e sem internet.",
+      "cena": "A reunião terminou com cinco combinados. Antes de sair da sala, eles já são um projeto com cronograma.",
+      "dados": "No seu aparelho. Faça uma cópia de segurança de vez em quando."
+    },
+    {
+      "pasta": "mind-flow-pro",
+      "categoria": "produtividade",
+      "nome": "RBC_MIND FLOW PRO",
+      "chamada": "Enxergue o problema inteiro em uma tela.",
+      "descricao": "Cole um texto ou escolha um modelo pronto, e o mapa mental se monta sozinho. Depois, leve para a reunião em PNG ou PDF.",
+      "problema": "Ideias soltas em papéis e conversas são difíceis de enxergar juntas e mais difíceis ainda de explicar à equipe.",
+      "funcoes": [
+        [
+          "Seu texto vira mapa",
+          "Cole uma anotação e receba os tópicos já ligados e organizados."
+        ],
+        [
+          "Modelo pronto para farmácia",
+          "Vendas, atendimento, estoque, equipe e rotina do gestor já vêm no mapa. Há também vendas, metas e projetos."
+        ],
+        [
+          "Organização sem esforço",
+          "Acrescente ideias à vontade. O mapa se arruma com um toque."
+        ],
+        [
+          "Imagem ou PDF para apresentar",
+          "Exporte e mande no grupo da equipe ou leve para a reunião."
+        ]
+      ],
+      "publico": "Gestores, líderes de equipe e quem prepara treinamentos",
+      "telas": [
+        [
+          "mind-flow-pro-1",
+          "Mapa mental de gestão da farmácia com ramos de vendas, atendimento, estoque, equipe e loja"
+        ]
+      ],
+      "seo": "Transforme texto em mapa mental automaticamente, com modelos prontos para farmácias, vendas e metas. Grátis, sem anúncios, sem cadastro e sem internet.",
+      "cena": "Você tem dez assuntos para alinhar com a equipe. Em um mapa, todos entendem o que é vendas, o que é estoque e o que vem primeiro.",
+      "dados": "Só no seu navegador. Use o backup de vez em quando, porque limpar os dados do navegador apaga os mapas."
+    },
+    {
+      "pasta": "meus-gastos",
+      "categoria": "produtividade",
+      "nome": "RBC_Meus Gastos",
+      "chamada": "Descubra para onde vai o seu dinheiro antes que o mês acabe.",
+      "descricao": "Entradas, saídas e contas fixas em um só lugar, com um plano para sair das dívidas passo a passo.",
+      "problema": "Sem ver para onde o dinheiro vai, o mês termina antes do salário e a dívida vira rotina.",
+      "funcoes": [
+        [
+          "Saldo de verdade",
+          "Marque o que já pagou e recebeu. O app mostra o que ainda vai entrar e sair."
+        ],
+        [
+          "Saída das dívidas com plano",
+          "Cadastre o que deve e compare dois caminhos para quitar."
+        ],
+        [
+          "Limite claro para cada gasto",
+          "A regra 50-30-20 mostra quando os desejos passaram do ponto."
+        ],
+        [
+          "Extrato importado",
+          "Cole ou importe as movimentações e exporte tudo para Excel quando quiser."
+        ]
+      ],
+      "publico": "Profissionais e famílias que querem organizar as finanças",
+      "telas": [
+        [
+          "meus-gastos-1",
+          "Tela inicial com saldo, entradas, saídas e contas a confirmar, com dados de exemplo"
+        ],
+        [
+          "meus-gastos-2",
+          "Plano financeiro com a regra 50-30-20"
+        ]
+      ],
+      "seo": "Organize entradas, saídas e contas fixas e monte um plano para quitar dívidas. Grátis, sem cadastro, e seus dados ficam só no seu aparelho.",
+      "cena": "O salário caiu. Você abre o app, confirma as contas do mês e já sabe quanto pode gastar sem apertar o fim.",
+      "dados": "Só no seu aparelho. Você pode exportar um backup quando quiser."
+    }
+  ],
+  "outrasPaginas": [
+    "raizes-biblicas/",
+    "biblia/"
+  ]
+}
