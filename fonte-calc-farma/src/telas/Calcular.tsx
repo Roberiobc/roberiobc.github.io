@@ -22,7 +22,7 @@ export default function Calcular() {
   const t = r && manchete(r);
   const achados = c.produto.trim().length > 1 ? produtos.filter(p => p.nome.toLowerCase().includes(c.produto.trim().toLowerCase()) && !(p.nome === c.produto && p.forma === c.forma && p.emb === c.emb)).slice(0, 4) : [];
 
-  return <div className="grid items-start gap-4 @2xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] @2xl:gap-5">
+  return <div className="grid items-start gap-4 @xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] @2xl:gap-5">
     <div className="grid gap-4">
       <div className="flex items-center gap-2">
         <Segmento className="flex-1" rotulo="O que calcular" valor={c.modo} mudar={modo => por({ modo })} opcoes={[{ v: "levar", t: "Quanto levar" }, { v: "dura", t: "Quanto dura" }]} />
@@ -69,7 +69,7 @@ export default function Calcular() {
       </Card>
     </div>
 
-    <div ref={painel} id="resultado" className="grid scroll-mt-20 gap-4 @2xl:sticky @2xl:top-20">
+    <div ref={painel} id="resultado" className="grid scroll-mt-20 gap-4 @xl:sticky @xl:top-20">
       <section className="painel rounded-3xl bg-painel p-5 text-white @2xl:p-6" aria-label="Resultado">
         {r && t ? <Conteudo r={r} /> : <div className="grid min-h-44 content-center gap-3">
           <Icone forma={c.forma} size={36} className="text-ouro" />
