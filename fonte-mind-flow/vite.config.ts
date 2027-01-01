@@ -14,7 +14,7 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       manifest: {
-        name: "RBC_MIND FLOW PRO", short_name: "Mind Flow Pro", description: "Mapas mentais inteligentes, gratuitos e sem internet.",
+        name: "RBC_MIND FLOW PRO", short_name: "Mind Flow Pro", description: "Transforme texto em mapa mental automaticamente, com modelos prontos para farmácias, vendas e metas. Grátis, sem anúncios, sem cadastro e sem internet.",
         lang: "pt-BR", id: base, start_url: base, scope: base, display: "standalone", orientation: "any",
         background_color: "#0B1120", theme_color: "#0B1120", categories: ["productivity", "education"],
         share_target: { action: base, method: "GET", params: { title: "titulo", text: "texto", url: "link" } },
