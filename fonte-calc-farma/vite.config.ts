@@ -15,7 +15,7 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       manifest: {
-        name: "RBC_Calc Farma", short_name: "Calc Farma", description: "Calcula quantas caixas ou frascos o tratamento precisa.",
+        name: "RBC_Calc Farma", short_name: "Calc Farma", description: "Calcule quantas caixas ou frascos o tratamento precisa: comprimidos, gotas, líquidos, injetáveis e mais. Grátis, sem cadastro e sem internet.",
         lang: "pt-BR", id: base, start_url: base, scope: base, display: "standalone", orientation: "any",
         background_color: "#04163f", theme_color: "#04163f", categories: ["medical", "productivity", "utilities"],
         shortcuts: [
