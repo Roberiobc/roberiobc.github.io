@@ -1,7 +1,7 @@
 {
  "name": "RBC_Check Loja",
  "short_name": "RBC_Check",
- "description": "Checklist de visita à loja com nota de organização e vendas.",
+ "description": "Checklist de visita à loja com nota de organização e vendas, mapa das lojas, plano de ação e assinatura. Grátis, sem cadastro e funciona sem internet.",
  "lang": "pt-BR",
  "start_url": "./",
  "scope": "./",

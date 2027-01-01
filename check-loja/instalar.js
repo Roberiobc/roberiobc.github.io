@@ -90,5 +90,22 @@
     guia();
   }
 
+  // Quem chega pelo botão "Baixar grátis" da página (link com ?instalar=1) recebe o convite na abertura.
+  function chegada(){
+    const q = new URLSearchParams(location.search);
+    if (!q.has("instalar")) return;
+    q.delete("instalar"); history.replaceState(history.state, "", location.pathname + (q.size ? "?" + q : "") + location.hash);
+    if (instalado()) return;
+    if (ios || embutido) return guia();
+    const nome = document.title.split(/ [·|] /)[0], texto = document.querySelector('meta[name="description"]')?.content || "";
+    const d = document.createElement("dialog"); d.className = "inst"; d.setAttribute("aria-label", "Instalar " + nome);
+    const h = document.createElement("h3"), p = document.createElement("p"), sim = document.createElement("button"), nao = document.createElement("button");
+    h.textContent = "Instalar " + nome; p.textContent = texto; p.style.marginBottom = "14px";
+    sim.type = nao.type = "button"; sim.textContent = "Baixar grátis"; nao.textContent = "Usar no navegador"; nao.className = "outro";
+    sim.onclick = () => { d.close(); instalar(); }; nao.onclick = () => d.close(); d.onclose = () => d.remove();
+    d.append(h, p, sim, nao); document.body.appendChild(d); d.showModal();
+  }
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", () => setTimeout(chegada, 400)); else setTimeout(chegada, 400);
+
   window.RBCInstalar = { instalado, instalar, rotulo: ios ? "Adicionar à tela inicial" : "Baixar o app" };
 })();
