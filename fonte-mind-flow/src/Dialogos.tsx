@@ -5,7 +5,7 @@ import { aplicar, avisar, falhou, garantirVista, useLoja } from "./loja";
 import { banco, guardarVersao } from "./banco";
 import { compartilharImagem, exportar, gerarTextoZap, podeCompartilharImagem, type Formato } from "./exportar";
 import { TOQUE, mudarPrefs, usePrefs, vibrar } from "./toque";
-import { useInstalar } from "./instalar";
+import { instalar, useInstalar } from "./instalar";
 import { Botao, CAMPO, Janela, useVivo } from "./ui";
 import { Cores } from "./Detalhes";
 
@@ -89,7 +89,7 @@ export function JanelaInstalar() {
   const g = useInstalar(s => s.guia), fechar = () => useInstalar.setState({ guia: null });
   if (!g) return null;
   return (
-    <Janela titulo={g.titulo} fechar={fechar} largura={420} rodape={<>{g.copiar && <Botao icone={Copy} onClick={() => navigator.clipboard.writeText(location.href.split("#")[0].split("?")[0]).then(() => avisar("Link copiado."), falhou)}>Copiar o link</Botao>}<Botao tipo="principal" onClick={fechar}>Entendi</Botao></>}>
+    <Janela titulo={g.titulo} fechar={fechar} largura={420} rodape={<>{g.copiar && <Botao icone={Copy} onClick={() => navigator.clipboard.writeText(location.href.split("#")[0].split("?")[0]).then(() => avisar("Link copiado."), falhou)}>Copiar o link</Botao>}{g.acao ? <><Botao onClick={fechar}>Usar no navegador</Botao><Botao tipo="principal" onClick={() => { fechar(); instalar(); }}>Baixar grátis</Botao></> : <Botao tipo="principal" onClick={fechar}>Entendi</Botao>}</>}>
       {g.nota && <p className="mb-4 text-suave">{g.nota}</p>}
       <ol className="space-y-3">{g.passos.map((p, i) => <li key={i} className="flex gap-3">{g.passos.length > 1 && <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#2563EB] font-bold text-white">{i + 1}</span>}<span className="pt-1">{p}</span></li>)}</ol>
     </Janela>

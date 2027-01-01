@@ -4,10 +4,12 @@ const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
 const ios = /iPhone|iPad|iPod/.test(ua) || (typeof navigator !== "undefined" && navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const embutido = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/.test(ua) || (ios && !/Safari\//.test(ua));
 type Convite = Event & { prompt(): Promise<unknown>; userChoice: Promise<{ outcome: string }> };
-export interface Guia { titulo: string; nota?: string; passos: string[]; copiar?: boolean }
+export interface Guia { titulo: string; nota?: string; passos: string[]; copiar?: boolean; acao?: boolean }
 
 const jaInstalado = () => matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true;
 export const useInstalar = create<{ instalado: boolean; guia: Guia | null }>(() => ({ instalado: typeof matchMedia !== "undefined" && jaInstalado(), guia: null }));
+// Lido na carga do módulo: o Painel limpa o endereço logo depois.
+const pediu = typeof location !== "undefined" && new URLSearchParams(location.search).has("instalar");
 let convite: Convite | null = null, chegou: (() => void) | null = null;
 
 // Contador da página RBC: soma 1 por aparelho na instalação. Não envia nenhum dado do usuário nem dos mapas.
@@ -22,7 +24,8 @@ export function prepararInstalacao() {
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); convite = e as Convite; chegou?.(); });
   addEventListener("appinstalled", () => { convite = null; contar(); useInstalar.setState({ instalado: true, guia: { titulo: "App instalado", passos: ["Procure o ícone do Mind Flow Pro na tela inicial ou na lista de aplicativos."] } }); });
   if (jaInstalado()) contar();
-  if (new URLSearchParams(location.search).has("instalar") && !jaInstalado()) setTimeout(instalar, 600);
+  // Veio do "Baixar grátis" da página: o navegador só abre a instalação depois de um clique, então mostra o convite antes.
+  if (pediu && !jaInstalado()) setTimeout(() => useInstalar.setState({ guia: ios || embutido ? guia() : { titulo: "Instalar o Mind Flow Pro", nota: document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content, passos: [], acao: true } }), 600);
 }
 
 function guia(): Guia {
