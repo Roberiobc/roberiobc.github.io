@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /fonte-biblia/
+Disallow: /fonte-calc-farma/
+Disallow: /fonte-mind-flow/
+Disallow: /fonte-site/
+
+Sitemap: https://roberiobc.github.io/sitemap.xml
