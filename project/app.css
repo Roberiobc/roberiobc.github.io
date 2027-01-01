@@ -216,3 +216,5 @@ dialog.d.gr2{width:min(96vw,960px)}.ft{gap:12px!important}.fcab{display:flex;gap
 .tar.pint .ok{border-color:var(--texto)}.tar.pint .ok[aria-pressed=true]{background:var(--texto);border-color:var(--texto);color:#5b6680}.tar.pint .et{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--texto) 45%,transparent)}
 .col .novo:not(:focus-within){gap:0}.col .novo:not(:focus-within) .b{width:0;min-width:0;padding:0;border:0;overflow:hidden}.ft .barra:has(#ckb[style*="width: 0"]){display:none}
 @media(max-width:600px){.ft .pe{gap:6px}.ft .pe .b{padding:8px 10px;font-size:.9rem}}
+@media(min-width:900px){.lado{scrollbar-width:none}.lado::-webkit-scrollbar{display:none}}
+@media(min-width:900px) and (max-height:560px){.lado{padding:12px 14px;gap:0}.marca{padding-bottom:8px}.lado a,.lado button.nav{padding:8px 12px}}
