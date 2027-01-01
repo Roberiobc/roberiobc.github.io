@@ -187,3 +187,11 @@ select option{background:#fff;color:#14203f}
 @media(min-width:900px){.nopc .fl .b.q{width:35px;min-height:36px}.nopc #est{width:104px;min-height:36px;margin-right:2px}.nopc .fl{gap:1px}}
 @media(min-width:900px){.nopc .fl .b.q{width:33px}.nopc #est{width:98px}}
 @media(max-width:430px){.seg button{padding:0 10px}.nb .prop{gap:5px;flex-wrap:nowrap}.nb .prop>.b{padding:6px 10px;gap:6px}}
+/* emojis 3D e símbolos */
+.edt img.em{display:inline-block;width:1.5em;height:1.5em;margin:0 .08em;border-radius:0;vertical-align:-.36em;cursor:pointer}.edt img.em.g{width:3em;height:3em;vertical-align:-.9em}.edt img.em.gg{width:6em;height:6em;vertical-align:-1.2em}
+#emo{flex:1 0 100%;border-top:1px solid var(--linha);margin-top:4px;padding:8px 0 4px}#emo[hidden]{display:none}#emo .lin{flex-wrap:nowrap}#eq{flex:1;min-height:40px!important;padding:6px 12px!important}
+.ect{padding:8px 0;scrollbar-width:thin}.ect .pil{min-height:34px;padding:4px 12px}.ect .pil[aria-pressed=true]{background:#04163f;color:#fff}[data-tema=escuro] .ect .pil[aria-pressed=true]{background:#2459b8}
+.egr{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:2px;max-height:216px;overflow-y:auto;overscroll-behavior:contain}.egr button{border:0;background:none;border-radius:12px;min-height:52px;display:grid;place-items:center;padding:4px;color:inherit}.egr button:hover{background:var(--sel)}.egr>p{grid-column:1/-1;padding:12px}
+.e3 img{width:40px;height:40px;display:block}.es{font-size:1.5rem;line-height:1}.es.lo{grid-column:span 4;font-size:1.05rem;white-space:nowrap;overflow:hidden}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.e3 img{transition:transform .15s}.e3:hover img{transform:scale(1.22) translateY(-2px)}}
+@media(max-height:620px) and (min-width:900px){.egr{max-height:160px}}@media(min-width:900px){.nopc .fl .b.q{width:32px}}

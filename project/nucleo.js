@@ -56,6 +56,7 @@ function interpretar(texto, hoje = hojeStr()) {
 /* ---------- 1b. Maiúsculas automáticas ---------- */
 const ABREV = /(^|[\s(])(sr|sra|srs|dr|dra|prof|profa|av|ex|obs|etc|pág|pag|vol|art|tel|cel|no|nº|un|cx|min|máx|máx|aprox|ltda|cia|jr|v|vs|p)\.\s+$/iu;
 function deveMaiuscula(antes) {            // o texto da linha até o cursor pede letra maiúscula?
+  antes = antes.replace(/[\p{So}\p{Extended_Pictographic}\u{1f3fb}-\u{1f3ff}\u200d\ufe0e\ufe0f→←⇒⇐✓•▸►①-⑳❶-❿━─═┈▬]/gu, "");
   if (/^[\s\-*•–"“'(\[\]]*$/.test(antes) || /^\s*\d{1,2}[.)]\s+$/.test(antes)) return true;
   return /[.!?…]["”')\]]*\s+$/.test(antes) && !ABREV.test(antes);
 }
