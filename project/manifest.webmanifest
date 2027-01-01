@@ -1,7 +1,7 @@
 {
  "name": "RBC_Project",
  "short_name": "Project",
- "description": "Notas inteligentes que viram projetos.",
+ "description": "Transforme anotações em projetos com quadro, cronograma Gantt, 5W2H, SWOT e espinha de peixe. Grátis para começar, sem cadastro e sem internet.",
  "lang": "pt-BR",
  "start_url": "./",
  "scope": "./",
