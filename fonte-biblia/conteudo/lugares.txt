@@ -47,3 +47,63 @@ Harã | Haran | Gn 11:31; Gn 12:4 | Onde Abraão morou antes de ir a Canaã. | H
 Babilônia | Babylon | 2Rs 24:15; Dn 4:30; Sl 137:1 | Capital do império que levou Judá ao exílio. | Babilônia, Babylonia, Babel
 Nínive | Nineveh | Jn 1:2; Jn 3:3; Na 1:1 | Capital da Assíria, para onde Jonas foi enviado. | Nínive, Ninive
 Susã | Susa | Ne 1:1; Et 1:2 | Cidade real da Pérsia, cenário do livro de Ester. | Susã, Susan
+Megido | Megiddo | Jz 5:19; 1Rs 9:15; 2Rs 23:29 | Cidade fortificada na passagem entre o litoral e a planície de Jezreel. Muitas batalhas aconteceram ali. | Megid, Mageddo, Megidd
+Hazor | Hazor 1 | Js 11:10-13; Jz 4:2; 1Rs 9:15 | A maior cidade cananeia do norte, tomada por Josué. | Hazor, Hasor, Asor, Azor
+Laquis | Lachish | Js 10:31-32; 2Rs 18:14; Jr 34:7 | Segunda cidade de Judá, tomada pelos assírios em 701 a.C. e pelos babilônios. | Laqui, Lachis
+Gezer | Gezer | Js 16:10; 1Rs 9:15-17 | Cidade na estrada entre o litoral e Jerusalém, dada por Faraó à filha, esposa de Salomão. | Gezer, Gazer, Geser
+Gibeão | Gibeon | Js 9:3-15; Js 10:12; 1Rs 3:4-5 | Cidade que fez aliança com Josué. Ali Salomão pediu sabedoria. | Gibe, Gabaon, Gabaão
+Gilgal | Gilgal 1 | Js 4:19-20; Js 5:9-10 | Primeiro acampamento em Canaã, com as doze pedras do Jordão. | Gilgal, Galgala
+Ai | Ai 1 | Js 7:2-5; Js 8:1-29 | Cidade em que Israel perdeu por causa do pecado de Acã e depois venceu. | Ai, Hai
+Bete-Semes | Beth-shemesh 1 | 1Sm 6:12-20; 2Rs 14:11 | Cidade para onde voltou a arca devolvida pelos filisteus. | Semes, Shemes, Bethsames
+Bete-Seã | Beth-shan | 1Sm 31:10-12; Jz 1:27 | Cidade em cujos muros os filisteus penduraram o corpo de Saul. Depois chamada Citópolis. | Seã, Sean, Shean, San, Bethsan, Sã
+Gate | Gath 1 | 1Sm 17:4; 1Sm 21:10 | Cidade filisteia de Golias. | Gat, Gath, Gete
+Asdode | Ashdod | 1Sm 5:1-5; At 8:40 | Cidade filisteia do templo de Dagom. No Novo Testamento, chama-se Azoto. | Asdod, Azoto, Ashdod, Azot
+Ascalom | Ashkelon | Jz 14:19; 2Sm 1:20 | Porto filisteu na costa do Mediterrâneo. | Ascalom, Asquelom, Ashkelon, Askelon, Ascalão, Ascalon, Asquelon
+Ecrom | Ekron | 1Sm 5:10; 2Rs 1:2 | Cidade filisteia onde se adorava Baal-Zebube. | Ecrom, Ekron, Ecron, Accaron
+Gibeá | Gibeah 1 | Jz 19:14; 1Sm 10:26 | Cidade de Benjamim, terra natal de Saul. | Gibe, Gabaa
+Mispá | Mizpah 3 | 1Sm 7:5-7; Jr 40:6 | Lugar de reunião de Israel nos dias de Samuel. | Misp, Mizp, Masph, Maspha
+Ramá | Ramah 1 | Js 18:25; Jr 31:15 | Cidade de Benjamim, ao norte de Jerusalém, por onde passaram os cativos. | Ram
+En-Gedi | Engedi | 1Sm 24:1; Ct 1:14 | Oásis junto ao mar Morto, refúgio de Davi. | Gedi, Gadi, Engad
+Cades-Barneia | Kadesh-barnea | Nm 13:26; Dt 1:19; Nm 20:1 | Base de Israel no deserto, de onde saíram os espiões. | Cades, Kades
+Gerizim | Mount Gerizim | Dt 11:29; Jo 4:20 | Monte da bênção, perto de Siquém, lugar de culto dos samaritanos. | Gariz, Geriz, Gerizz, monte
+Ebal | Mount Ebal | Dt 27:4; Js 8:30-32 | Monte da maldição, onde Josué ergueu um altar. | Ebal, Hebal
+Monte Moriá | Moriah | Gn 22:2; 2Cr 3:1 | Lugar da prova de Abraão, ligado em Crônicas ao monte do templo. | Mori
+Emaús | Emmaus | Lc 24:13 | Aldeia para onde iam os discípulos quando Jesus ressuscitado os acompanhou. Há mais de uma localização proposta. | Ema, Emma
+Betsaida | Bethsaida 1 | Jo 1:44; Mc 8:22 | Aldeia de pescadores, terra de Pedro, André e Filipe. | Betsaida, Bethsaida
+Corazim | Chorazin | Mt 11:21 | Cidade repreendida por Jesus por não se arrepender. | Corazi, Chorazi, Corozaim
+Cesareia de Filipe | Caesarea Philippi | Mt 16:13-16 | Região ao pé do Hermom, onde Pedro confessou que Jesus é o Cristo. | Filip, Philip, Filipe, Felip
+Sicar | Sychar | Jo 4:5-6 | Povoado samaritano junto ao poço de Jacó. | Sicar, Sychar
+Naim | Nain | Lc 7:11-15 | Povoado da Galileia onde Jesus ressuscitou o filho da viúva. | Naim, Nain
+Arimateia | Arimathea | Mt 27:57; Jo 19:38 | Cidade de José, que cedeu o túmulo a Jesus. | Arimat
+Sarepta | Zarephath | 1Rs 17:9-16; Lc 4:26 | Cidade fenícia da viúva que hospedou Elias. | Sarepta, Zarefat, Zarephath
+Antioquia da Pisídia | Antioch 2 | At 13:14-16; At 14:19 | Cidade do primeiro sermão de Paulo registrado em detalhe. | Antio
+Icônio | Iconium | At 13:51; At 14:1 | Cidade da primeira viagem de Paulo, hoje Konya. | Icôn, Icon, Icó
+Listra | Lystra | At 14:8-19; At 16:1 | Cidade onde Paulo foi apedrejado. Terra de Timóteo. | Listra, Lystra
+Derbe | Derbe | At 14:20; At 16:1 | Última cidade alcançada na primeira viagem. | Derbe
+Perge | Perga | At 13:13; At 14:25 | Cidade da Panfília onde João Marcos deixou o grupo. | Perg
+Trôade | Troas | At 16:8-11; At 20:6 | Porto em que Paulo teve a visão do homem macedônio. | Trôad, Troad, Tróad, Trôa, Troa
+Mileto | Miletus | At 20:17 | Porto da despedida de Paulo dos presbíteros de Éfeso. | Milet
+Bereia | Berea | At 17:10-12 | Cidade cujos ouvintes conferiam tudo nas Escrituras. | Bere, Bero
+Anfípolis | Amphipolis | At 17:1 | Cidade da Macedônia no caminho para Tessalônica. | Anf, Amph
+Neápolis | Neapolis | At 16:11 | Porto de Filipos, primeira parada de Paulo na Europa. | Neápol, Neapol
+Cencreia | Cenchreae | At 18:18; Rm 16:1 | Porto de Corinto, onde servia Febe. | Cencr, Cenchr
+Salamina | Salamis | At 13:5 | Cidade de Chipre onde Barnabé e Saulo começaram a pregar. | Salamin
+Pafos | Paphos | At 13:6-12 | Sede do governo em Chipre, onde o procônsul creu. | Pafos, Paphos
+Colossos | Colossae | Cl 1:2 | Cidade do vale do Lico que recebeu a carta de Paulo. | Coloss, Colosso
+Tiatira | Thyatira | At 16:14; Ap 2:18 | Terra de Lídia e uma das sete igrejas. | Tiatir, Thyatir
+Sardes | Sardis | Ap 3:1 | Antiga capital da Lídia e uma das sete igrejas. | Sard
+Filadélfia | Philadelphia | Ap 3:7 | Igreja elogiada pela fidelidade, com uma porta aberta. | Filad, Philad
+Rodes | Rhodes 1 | At 21:1 | Ilha por onde Paulo passou na volta da terceira viagem. | Rod, Rhod
+Mirra, na Lícia | Myra | At 27:5-6 | Porto onde Paulo mudou de navio a caminho de Roma. | Mirra, Myra, Mira
+Bons Portos | Fair Havens | At 27:8 | Porto de Creta em que Paulo aconselhou passar o inverno. | Portos
+Siracusa | Syracuse | At 28:12 | Cidade da Sicília onde o navio parou por três dias. | Siracus, Syracus
+Putéoli | Puteoli | At 28:13 | Porto italiano em que Paulo encontrou irmãos. | Put, Pozz
+Ramessés | Rameses | Êx 1:11; Êx 12:37 | Cidade-armazém do Egito de onde Israel partiu. | Rames, Ramess
+Sucote, no Egito | Succoth 2 | Êx 12:37; Êx 13:20 | Primeira parada depois da saída do Egito. | Sucot, Succot, Socoth, Socot
+Mara | Marah | Êx 15:23-25 | Lugar das águas amargas que ficaram doces. | Mara
+Elim | Elim | Êx 15:27; Nm 33:9 | Acampamento com doze fontes e setenta palmeiras. | Elim
+Refidim | Rephidim | Êx 17:1-8 | Lugar da água da rocha e da luta contra Amaleque. | Ref, Raph
+Eziom-Geber | Ezion-geber | Nm 33:35; 1Rs 9:26 | Porto no golfo de Ácaba, usado pela frota de Salomão. | Geber, Gaber
+Mênfis | Memphis | Os 9:6; Jr 46:14 | Antiga capital do Egito, também chamada Nofe. | Mênfis, Memphis, Menfis, Mêmfis, Mêmphis, Nof, Noph
+Tebas (Nô) | Thebes | Na 3:8; Jr 46:25 | Grande cidade do sul do Egito. Sua queda serviu de aviso a Nínive. | Nô, No, Tebas, Thebas, Amom, Amon
+Dotã | Dothan | Gn 37:17; 2Rs 6:13 | Lugar onde José foi vendido e Eliseu foi cercado pelos sírios. | Dot, Doth
