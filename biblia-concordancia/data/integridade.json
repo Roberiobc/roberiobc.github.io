@@ -76,23 +76,28 @@
    "rev": 1
   },
   "data/ref/mapa.json": {
-   "sha": "02748129e1179d53ad7ae7fa904819467eb72039a181d5e50bca5032153bea97",
-   "bytes": 37222,
-   "rev": 1
+   "sha": "ea9c5fb351b7f0d6e6210675b6f6110742bcbb46c087476c90b5da7a7b84e9e2",
+   "bytes": 45980,
+   "rev": 2
   },
   "data/ref/refs.json": {
    "sha": "96ffe9755f346e7bbe5c21110b68d040dd6bcf14f9e0c34f34d5a88a16bed13b",
    "bytes": 1471688,
    "rev": 1
   },
+  "data/study/capitulos.json": {
+   "sha": "e7c93423f799d92aece21de374534ffadb82ce587845223635fc5b851425cc12",
+   "bytes": 107792,
+   "rev": 1
+  },
   "data/study/enciclopedia.json": {
-   "sha": "8df24765158c32ba25257ec5cbe4c607cde252957b3f374eaa0469b6fdfec315",
-   "bytes": 42253,
+   "sha": "bec46675a8c433094890d53416a83a3d167dd02458d513ab5347f9d8a36f186d",
+   "bytes": 107821,
    "rev": 1
   },
   "data/study/mestres.json": {
-   "sha": "d7b112781e1ecb6b1d8abe4b6e933b37734bda4e73cdc3e19897c4d8b107c2cf",
-   "bytes": 34529,
+   "sha": "87efced8a663b0d1fc4c0b37fd34d5ec1e8a56a182879f989c1f655b9df105a5",
+   "bytes": 80463,
    "rev": 1
   },
   "data/study/notes.json": {
